@@ -232,6 +232,7 @@ var NutrientsPersist = (function () {
     GUEST_MISC_DEFICIENCIES_AMINO: "nutrients_guest_misc_deficiencies_amino",
     GUEST_AMINO_DEFICIENCIES: "nutrients_guest_amino_deficiencies",
     GUEST_NUTRIENT_EXCESS: "nutrients_guest_nutrient_excess",
+    GUEST_NUTRIENT_EXCESS_THRESHOLD: "nutrients_guest_nutrient_excess_threshold",
     GUEST_COVERAGE_CLICK_ACTION: "nutrients_guest_coverage_click_action",
     ORPHAN_LEGACY: "nutrients_orphan_legacy",
     EXERCISE_DEFINITIONS: "nutrients_exercise_definitions",
@@ -290,6 +291,7 @@ var NutrientsPersist = (function () {
       miscDeficienciesAmino: "essential",
       aminoDeficiencies: true,
       nutrientExcess: false,
+      nutrientExcessThreshold: 100,
       coverageClickAction: "info",
       coverageClickActionV2: false,
       dayWordWrap: true,
@@ -1185,6 +1187,44 @@ var NutrientsPersist = (function () {
     return safeSet(KEYS.GUEST_NUTRIENT_EXCESS, JSON.stringify(next));
   }
 
+  var DEFAULT_NUTRIENT_EXCESS_THRESHOLD = 100;
+  var NUTRIENT_EXCESS_THRESHOLDS = {
+    100: true,
+    105: true,
+    110: true,
+    115: true,
+    120: true,
+    150: true,
+    175: true,
+    200: true,
+    225: true,
+    250: true,
+  };
+
+  function normalizeNutrientExcessThreshold(value) {
+    var n = typeof value === "number" ? value : parseInt(value, 10);
+    return NUTRIENT_EXCESS_THRESHOLDS[n] ? n : DEFAULT_NUTRIENT_EXCESS_THRESHOLD;
+  }
+
+  function getNutrientExcessThreshold() {
+    if (currentUserId()) {
+      return normalizeNutrientExcessThreshold(getSetting("nutrientExcessThreshold"));
+    }
+    var raw = safeGet(KEYS.GUEST_NUTRIENT_EXCESS_THRESHOLD);
+    if (raw == null || raw === "") return DEFAULT_NUTRIENT_EXCESS_THRESHOLD;
+    try {
+      return normalizeNutrientExcessThreshold(JSON.parse(raw));
+    } catch (e) {
+      return normalizeNutrientExcessThreshold(raw);
+    }
+  }
+
+  function setNutrientExcessThreshold(value) {
+    var next = normalizeNutrientExcessThreshold(value);
+    if (currentUserId()) return setSetting("nutrientExcessThreshold", next);
+    return safeSet(KEYS.GUEST_NUTRIENT_EXCESS_THRESHOLD, JSON.stringify(next));
+  }
+
   var DEFAULT_COVERAGE_CLICK_ACTION = "info";
   var COVERAGE_CLICK_ACTIONS = { jump: true, yours: true, other: true, info: true };
 
@@ -1464,6 +1504,8 @@ var NutrientsPersist = (function () {
     setAminoDeficiencies: setAminoDeficiencies,
     getNutrientExcess: getNutrientExcess,
     setNutrientExcess: setNutrientExcess,
+    getNutrientExcessThreshold: getNutrientExcessThreshold,
+    setNutrientExcessThreshold: setNutrientExcessThreshold,
     getCoverageClickAction: getCoverageClickAction,
     setCoverageClickAction: setCoverageClickAction,
     hasSeenStarterGuide: hasSeenStarterGuide,

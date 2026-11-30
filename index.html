@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrients — Week meals</title>
-  <link rel="stylesheet" href="styles.css?t=1795688200">
+  <link rel="stylesheet" href="styles.css?t=1795688600">
 </head>
 <body class="show-daily-intake-icons day-entry-guided">
   <svg class="app-icon-symbols" width="0" height="0" aria-hidden="true" focusable="false">
@@ -645,10 +645,16 @@
               </button>
             </div>
             <div class="dashboard__micro-toggle-group dashboard__micro-toggle-group--deficiency" role="group" aria-label="Excess">
-              <button type="button" id="dashboard-micro-excess-toggle" class="analysis-nonstored-toggle" data-nutrient-excess-toggle aria-pressed="false" title="When on, stacked bars add a black range for nutrients over 100% of the daily target.">
-                <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
-                <span class="analysis-nonstored-toggle__label">Excess</span>
-              </button>
+              <span class="nutrient-excess-control">
+                <button type="button" id="dashboard-micro-excess-toggle" class="analysis-nonstored-toggle" data-nutrient-excess-toggle aria-pressed="false" title="When on, stacked bars add a black range for nutrients over 100% of the daily target.">
+                  <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
+                  <span class="analysis-nonstored-toggle__label">Excess</span>
+                </button>
+                <button type="button" class="nutrient-excess-threshold__btn" data-nutrient-excess-threshold-menu aria-expanded="false" aria-haspopup="menu" aria-controls="nutrient-excess-threshold-menu" aria-label="Excess threshold: Greater than 100% (default). Choose how far over the daily target counts as excess." title="Choose excess cutoff">
+                  <span class="nutrient-excess-threshold__sep" aria-hidden="true"></span>
+                  <span class="nutrient-excess-threshold__chevron" aria-hidden="true"></span>
+                </button>
+              </span>
             </div>
           </div>
           <div class="dashboard__micro-sticky-filters">
@@ -1000,6 +1006,49 @@
         <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-misc-deficiencies-amino="all" aria-checked="false">
           <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
           <span class="misc-deficiencies-amino-menu__text">All amino acids</span>
+        </button>
+      </div>
+      <div id="nutrient-excess-threshold-menu" class="misc-deficiencies-amino-menu" role="menu" aria-labelledby="nutrient-excess-threshold-menu-label" hidden>
+        <p id="nutrient-excess-threshold-menu-label" class="misc-deficiencies-amino-menu__label">Excess</p>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="100" aria-checked="true">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 100% (default)</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="105" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 105%</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="110" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 110%</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="115" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 115%</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="120" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 120%</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="150" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 150%</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="175" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 175%</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="200" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 200%</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="225" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 225%</span>
+        </button>
+        <button type="button" class="misc-deficiencies-amino-menu__item" role="menuitemradio" data-nutrient-excess-threshold="250" aria-checked="false">
+          <span class="misc-deficiencies-amino-menu__check" aria-hidden="true"></span>
+          <span class="misc-deficiencies-amino-menu__text">Greater than 250%</span>
         </button>
       </div>
       <button type="button" id="guided-finish-popover" class="day__finish-rearrange-popover" hidden>
@@ -3892,8 +3941,8 @@
 
   <script src="demographic-dv.js?t=1786025202"></script>
   <script src="longevity-dv.js?t=1784087916"></script>
-  <script src="persist.js?t=1794842500"></script>
-  <script src="app.js?t=1795688300"></script>
+  <script src="persist.js?t=1795688800"></script>
+  <script src="app.js?t=1795688800"></script>
   <script
     src="harness-ai.js"
     defer

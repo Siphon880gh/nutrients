@@ -10244,11 +10244,87 @@ button.dashboard__longevity-name:focus-visible {
 }
 
 .amino-deficiencies-control,
-.misc-deficiencies-control,
-.nutrient-excess-control {
+.misc-deficiencies-control {
   display: inline-flex;
   align-items: center;
   gap: 0.12rem;
+}
+
+.nutrient-excess-control {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.nutrient-excess-control > .analysis-nonstored-toggle {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right-width: 0;
+}
+
+.nutrient-excess-threshold__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0;
+  padding: 0 0.42rem 0 0;
+  border: 1px solid #d4d4d0;
+  border-left-width: 0;
+  border-radius: 0 999px 999px 0;
+  background: #fff;
+  color: #5c6b7a;
+  cursor: pointer;
+}
+
+.nutrient-excess-threshold__sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 0.28rem 0.02rem 0.28rem 0;
+  background: #b0b0aa;
+}
+
+.nutrient-excess-control:has(> .analysis-nonstored-toggle[aria-pressed="true"]) > .nutrient-excess-threshold__btn {
+  border-color: #a8d4b4;
+  background: #f3faf5;
+  color: #14632c;
+}
+
+.nutrient-excess-control:has(> .analysis-nonstored-toggle[aria-pressed="true"]) > .nutrient-excess-threshold__btn > .nutrient-excess-threshold__sep {
+  background: #7eaf90;
+}
+
+.nutrient-excess-control:has(> .analysis-nonstored-toggle:hover) > .nutrient-excess-threshold__btn,
+.nutrient-excess-control:has(> .nutrient-excess-threshold__btn:hover) > .analysis-nonstored-toggle,
+.nutrient-excess-control:has(> .nutrient-excess-threshold__btn:focus-visible) > .analysis-nonstored-toggle,
+.nutrient-excess-threshold__btn:hover,
+.nutrient-excess-threshold__btn:focus-visible,
+.nutrient-excess-threshold__btn[aria-expanded="true"] {
+  border-color: #9eb0c2;
+}
+
+.nutrient-excess-threshold__btn:hover,
+.nutrient-excess-threshold__btn:focus-visible,
+.nutrient-excess-threshold__btn[aria-expanded="true"] {
+  color: #1f3a58;
+}
+
+.nutrient-excess-threshold__btn:focus-visible {
+  outline: 2px solid #3d6b9e;
+  outline-offset: 2px;
+}
+
+.nutrient-excess-threshold__chevron {
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-top: -0.18rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.nutrient-excess-threshold__btn[aria-expanded="true"] .nutrient-excess-threshold__chevron {
+  margin-top: 0.12rem;
+  transform: rotate(225deg);
 }
 
 .misc-deficiencies-amino__btn {

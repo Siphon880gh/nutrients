@@ -341,6 +341,8 @@
   // Default on: amino acids count in shortfall bars and requirements.
   var aminoDeficienciesOn = true;
   var nutrientExcessOn = false;
+  var nutrientExcessThreshold = 100;
+  var NUTRIENT_EXCESS_THRESHOLD_OPTIONS = [100, 105, 110, 115, 120, 150, 175, 200, 225, 250];
   var analysisDailyNonstoredNameQuery = "";
   // Want more: low % = sad → high % = happy. Want less: high % = sad → low % = happy.
   var LONGEVITY_ANALYSIS_AVG_BANDS = [
@@ -21167,6 +21169,22 @@
       var bandId = pill.getAttribute("data-analysis-pill-band") || "";
       counts[bandId] = (counts[bandId] || 0) + 1;
     });
+    if (nutrientExcessOn) {
+      var excessRows = longevityAnalysisReportEl.querySelectorAll(
+        ".analysis-nutrient-board__excess .longevity-analysis-report__nutrient-row"
+      );
+      var excessCount = 0;
+      Array.prototype.forEach.call(excessRows, function (row) {
+        if (
+          analysisNonStoredOnly &&
+          row.getAttribute("data-nonstored") !== "true"
+        ) {
+          return;
+        }
+        excessCount += 1;
+      });
+      counts[ANALYSIS_EXCESS_AIM_BAND.id] = excessCount;
+    }
     var activeGone = false;
     var btns = longevityAnalysisReportEl.querySelectorAll(
       '[data-longevity-analysis-band-kind="aim"]'
@@ -21490,6 +21508,7 @@
     if (!el || !anchor) return;
     hideMiscDeficienciesHelp();
     hideMiscDeficienciesAminoMenu();
+    hideNutrientExcessThresholdMenu();
     longevityAnalysisEmojiHintAnchor = anchor;
     el.hidden = false;
     syncLongevityAnalysisEmojiHintButtons();
@@ -21520,7 +21539,7 @@
     var aimRow = longevityAnalysisFilterRowHtml(
       "aim",
       "Want more",
-      LONGEVITY_ANALYSIS_AVG_BANDS,
+      analysisAimStackBands(),
       aimBandCounts,
       showStack,
       coverageKey
@@ -21886,8 +21905,31 @@
     return "When on, shortfall bars and requirements include amino acids. Turn off to hide them. The menu chooses essential amino acids only or all amino acids.";
   }
 
+  function normalizeNutrientExcessThreshold(value) {
+    var n = typeof value === "number" ? value : parseInt(value, 10);
+    return NUTRIENT_EXCESS_THRESHOLD_OPTIONS.indexOf(n) === -1 ? 100 : n;
+  }
+
+  function applyNutrientExcessThreshold() {
+    ANALYSIS_EXCESS_AIM_BAND.min = nutrientExcessThreshold;
+    ANALYSIS_EXCESS_AIM_BAND.label = ">" + nutrientExcessThreshold + "%";
+  }
+
+  function nutrientExcessThresholdLabel() {
+    return (
+      "Greater than " +
+      nutrientExcessThreshold +
+      "%" +
+      (nutrientExcessThreshold === 100 ? " (default)" : "")
+    );
+  }
+
   function nutrientExcessToggleTitle() {
-    return "When on, stacked bars add a black range for nutrients over 100% of the daily target.";
+    return (
+      "When on, stacked bars add a black range for nutrients over " +
+      nutrientExcessThreshold +
+      "% of the daily target."
+    );
   }
 
   function isMiscDeficiencyKey(key) {
@@ -21944,8 +21986,20 @@
 
   function nutrientExcessToggleAriaLabel() {
     return nutrientExcessOn
-      ? "Excess is on. Stacked bars include nutrients over 100% of target as a black range. Turn off to hide them."
-      : "Excess is off. Nutrients over 100% of target are hidden from stacked bars. Turn on to show them.";
+      ? "Excess is on. Stacked bars include nutrients over " +
+          nutrientExcessThreshold +
+          "% of target as a black range. Turn off to hide them."
+      : "Excess is off. Nutrients over " +
+          nutrientExcessThreshold +
+          "% of target are hidden from stacked bars. Turn on to show them.";
+  }
+
+  function nutrientExcessChevronAriaLabel() {
+    return (
+      "Excess threshold: " +
+      nutrientExcessThresholdLabel() +
+      ". Choose how far over the daily target counts as excess."
+    );
   }
 
   function miscDeficienciesHelpHtml() {
@@ -21959,8 +22013,12 @@
       "<strong>Misc deficiencies</strong><br>" +
       "When on, shortfall bars and requirements include flavonoids, antioxidants, polyphenols, fiber, and chloride. Turn off to hide those groups. Chloride deficiency is rare; most intake comes from salt." +
       "<br><br><strong>Excess</strong><br>" +
-      "When on, stacked bars add a black range for nutrients over 100% of the daily target. Excess is " +
+      "When on, stacked bars add a black range for nutrients over " +
+      nutrientExcessThreshold +
+      "% of the daily target. The menu chooses greater than 100% (default), 105%, 110%, 115%, 120%, 150%, 175%, 200%, 225%, or 250%. Excess is " +
       (nutrientExcessOn ? "on" : "off") +
+      ", set to " +
+      escapeHtml(nutrientExcessThresholdLabel()) +
       "."
     );
   }
@@ -21975,8 +22033,10 @@
 
   var MISC_DEFICIENCIES_HELP_POPOVER_ID = "misc-deficiencies-help-popover";
   var MISC_DEFICIENCIES_AMINO_MENU_ID = "misc-deficiencies-amino-menu";
+  var NUTRIENT_EXCESS_THRESHOLD_MENU_ID = "nutrient-excess-threshold-menu";
   var miscDeficienciesHelpAnchor = null;
   var miscDeficienciesAminoMenuAnchor = null;
+  var nutrientExcessThresholdMenuAnchor = null;
 
   function miscDeficienciesToggleHtml() {
     return (
@@ -22053,10 +22113,24 @@
     );
   }
 
+  function nutrientExcessThresholdBtnHtml() {
+    return (
+      '<button type="button" class="nutrient-excess-threshold__btn" data-nutrient-excess-threshold-menu aria-expanded="false" aria-haspopup="menu" aria-controls="' +
+      NUTRIENT_EXCESS_THRESHOLD_MENU_ID +
+      '" aria-label="' +
+      escapeAttr(nutrientExcessChevronAriaLabel()) +
+      '" title="Choose excess cutoff">' +
+      '<span class="nutrient-excess-threshold__sep" aria-hidden="true"></span>' +
+      '<span class="nutrient-excess-threshold__chevron" aria-hidden="true"></span>' +
+      "</button>"
+    );
+  }
+
   function nutrientExcessControlHtml() {
     return (
       '<span class="nutrient-excess-control">' +
       nutrientExcessToggleHtml() +
+      nutrientExcessThresholdBtnHtml() +
       "</span>"
     );
   }
@@ -22139,6 +22213,7 @@
     var el = miscDeficienciesHelpPopoverEl();
     if (!el || !anchor) return;
     hideLongevityAnalysisEmojiHint();
+    hideNutrientExcessThresholdMenu();
     el.innerHTML = miscDeficienciesHelpHtml();
     miscDeficienciesHelpAnchor = anchor;
     el.hidden = false;
@@ -22222,6 +22297,7 @@
     if (!el || !anchor) return;
     hideLongevityAnalysisEmojiHint();
     hideMiscDeficienciesHelp();
+    hideNutrientExcessThresholdMenu();
     miscDeficienciesAminoMenuAnchor = anchor;
     syncMiscDeficienciesAminoMenuUi();
     el.hidden = false;
@@ -22242,6 +22318,93 @@
       return;
     }
     showMiscDeficienciesAminoMenu(anchor);
+  }
+
+  function nutrientExcessThresholdMenuEl() {
+    return document.getElementById(NUTRIENT_EXCESS_THRESHOLD_MENU_ID);
+  }
+
+  function isNutrientExcessThresholdMenuOpen() {
+    var el = nutrientExcessThresholdMenuEl();
+    return !!(el && !el.hidden);
+  }
+
+  function syncNutrientExcessThresholdMenuUi() {
+    var menu = nutrientExcessThresholdMenuEl();
+    if (menu) {
+      var items = menu.querySelectorAll("[data-nutrient-excess-threshold]");
+      Array.prototype.forEach.call(items, function (item) {
+        var selected =
+          item.getAttribute("data-nutrient-excess-threshold") ===
+          String(nutrientExcessThreshold);
+        item.setAttribute("aria-checked", selected ? "true" : "false");
+      });
+    }
+    var open = isNutrientExcessThresholdMenuOpen();
+    var btns = document.querySelectorAll("[data-nutrient-excess-threshold-menu]");
+    Array.prototype.forEach.call(btns, function (btn) {
+      btn.setAttribute(
+        "aria-expanded",
+        open && btn === nutrientExcessThresholdMenuAnchor ? "true" : "false"
+      );
+      btn.setAttribute("aria-label", nutrientExcessChevronAriaLabel());
+    });
+  }
+
+  function hideNutrientExcessThresholdMenu() {
+    var el = nutrientExcessThresholdMenuEl();
+    if (el) el.hidden = true;
+    nutrientExcessThresholdMenuAnchor = null;
+    syncNutrientExcessThresholdMenuUi();
+  }
+
+  function positionNutrientExcessThresholdMenu(anchor) {
+    var el = nutrientExcessThresholdMenuEl();
+    if (!el || el.hidden || !anchor) return;
+    var margin = 8;
+    el.style.left = "0px";
+    el.style.top = "0px";
+    var width = el.offsetWidth;
+    var height = el.offsetHeight;
+    var rect = anchor.getBoundingClientRect();
+    var left = rect.left;
+    var top = rect.bottom + 4;
+    if (left + width > window.innerWidth - margin) {
+      left = window.innerWidth - width - margin;
+    }
+    if (top + height > window.innerHeight - margin) {
+      top = rect.top - height - 4;
+    }
+    el.style.left = Math.max(margin, left) + "px";
+    el.style.top = Math.max(margin, top) + "px";
+  }
+
+  function showNutrientExcessThresholdMenu(anchor) {
+    var el = nutrientExcessThresholdMenuEl();
+    if (!el || !anchor) return;
+    hideLongevityAnalysisEmojiHint();
+    hideMiscDeficienciesHelp();
+    hideMiscDeficienciesAminoMenu();
+    nutrientExcessThresholdMenuAnchor = anchor;
+    syncNutrientExcessThresholdMenuUi();
+    el.hidden = false;
+    syncNutrientExcessThresholdMenuUi();
+    positionNutrientExcessThresholdMenu(anchor);
+    var selected = el.querySelector(
+      '[data-nutrient-excess-threshold="' + nutrientExcessThreshold + '"]'
+    );
+    if (selected) selected.focus();
+  }
+
+  function toggleNutrientExcessThresholdMenu(anchor) {
+    if (
+      isNutrientExcessThresholdMenuOpen() &&
+      nutrientExcessThresholdMenuAnchor === anchor
+    ) {
+      hideNutrientExcessThresholdMenu();
+      return;
+    }
+    showNutrientExcessThresholdMenu(anchor);
   }
 
   function rerenderMiscDeficienciesViews() {
@@ -22273,6 +22436,7 @@
       btn.setAttribute("aria-label", nutrientExcessToggleAriaLabel());
       btn.setAttribute("title", nutrientExcessToggleTitle());
     });
+    syncNutrientExcessThresholdMenuUi();
     var help = miscDeficienciesHelpPopoverEl();
     if (help && !help.hidden) {
       help.innerHTML = miscDeficienciesHelpHtml();
@@ -22287,6 +22451,7 @@
     miscDeficienciesAminoMode = "essential";
     aminoDeficienciesOn = true;
     nutrientExcessOn = false;
+    nutrientExcessThreshold = 100;
     if (persist && persist.getMiscDeficiencies) {
       miscDeficienciesOn = persist.getMiscDeficiencies() !== false;
     }
@@ -22296,6 +22461,12 @@
     if (persist && persist.getNutrientExcess) {
       nutrientExcessOn = persist.getNutrientExcess() === true;
     }
+    if (persist && persist.getNutrientExcessThreshold) {
+      nutrientExcessThreshold = normalizeNutrientExcessThreshold(
+        persist.getNutrientExcessThreshold()
+      );
+    }
+    applyNutrientExcessThreshold();
     if (persist && persist.getMiscDeficienciesAmino) {
       miscDeficienciesAminoMode = normalizeMiscDeficienciesAminoMode(
         persist.getMiscDeficienciesAmino()
@@ -22328,9 +22499,16 @@
     }
   }
 
+  function saveNutrientExcessThresholdPreference() {
+    if (persist && persist.setNutrientExcessThreshold) {
+      persist.setNutrientExcessThreshold(nutrientExcessThreshold);
+    }
+  }
+
   function setMiscDeficienciesOn(next) {
     next = next !== false;
     if (miscDeficienciesOn === next) {
+      hideNutrientExcessThresholdMenu();
       syncMiscDeficienciesToggleUi();
       return;
     }
@@ -22338,6 +22516,7 @@
     saveMiscDeficienciesPreference();
     hideMiscDeficienciesHelp();
     hideMiscDeficienciesAminoMenu();
+    hideNutrientExcessThresholdMenu();
     syncMiscDeficienciesToggleUi();
     rerenderMiscDeficienciesViews();
   }
@@ -22346,6 +22525,7 @@
     next = normalizeMiscDeficienciesAminoMode(next);
     if (miscDeficienciesAminoMode === next) {
       hideMiscDeficienciesAminoMenu();
+      hideNutrientExcessThresholdMenu();
       syncMiscDeficienciesToggleUi();
       return;
     }
@@ -22353,6 +22533,7 @@
     saveMiscDeficienciesAminoPreference();
     hideMiscDeficienciesHelp();
     hideMiscDeficienciesAminoMenu();
+    hideNutrientExcessThresholdMenu();
     syncMiscDeficienciesToggleUi();
     rerenderMiscDeficienciesViews();
   }
@@ -22364,6 +22545,7 @@
   function setAminoDeficienciesOn(next) {
     next = next !== false;
     if (aminoDeficienciesOn === next) {
+      hideNutrientExcessThresholdMenu();
       syncMiscDeficienciesToggleUi();
       return;
     }
@@ -22371,6 +22553,7 @@
     saveAminoDeficienciesPreference();
     hideMiscDeficienciesHelp();
     hideMiscDeficienciesAminoMenu();
+    hideNutrientExcessThresholdMenu();
     syncMiscDeficienciesToggleUi();
     rerenderMiscDeficienciesViews();
   }
@@ -22382,6 +22565,7 @@
   function setNutrientExcessOn(next) {
     next = !!next;
     if (nutrientExcessOn === next) {
+      hideNutrientExcessThresholdMenu();
       syncMiscDeficienciesToggleUi();
       return;
     }
@@ -22389,12 +22573,30 @@
     saveNutrientExcessPreference();
     hideMiscDeficienciesHelp();
     hideMiscDeficienciesAminoMenu();
+    hideNutrientExcessThresholdMenu();
     syncMiscDeficienciesToggleUi();
     rerenderMiscDeficienciesViews();
   }
 
   function toggleNutrientExcess() {
     setNutrientExcessOn(!nutrientExcessOn);
+  }
+
+  function setNutrientExcessThreshold(next) {
+    next = normalizeNutrientExcessThreshold(next);
+    if (nutrientExcessThreshold === next) {
+      hideNutrientExcessThresholdMenu();
+      syncMiscDeficienciesToggleUi();
+      return;
+    }
+    nutrientExcessThreshold = next;
+    applyNutrientExcessThreshold();
+    saveNutrientExcessThresholdPreference();
+    hideMiscDeficienciesHelp();
+    hideMiscDeficienciesAminoMenu();
+    hideNutrientExcessThresholdMenu();
+    syncMiscDeficienciesToggleUi();
+    rerenderMiscDeficienciesViews();
   }
 
   var MICRO_ANALYSIS_SECTIONS = [
@@ -22959,7 +23161,7 @@
       var buckets = bySection[section.id] || { aim: [], limit: [] };
       (buckets.aim || []).forEach(function (entry) {
         if (!entry || !entry.key || seen[entry.key]) return;
-        if (!(entry.pct > 100)) return;
+        if (!(entry.pct > nutrientExcessThreshold)) return;
         seen[entry.key] = true;
         list.push(entry);
       });
@@ -22985,8 +23187,8 @@
       " nutrient" +
       (entries.length === 1 ? "" : "s");
     var basis = averaged
-      ? "over 100% of the daily target · " + countLabel
-      : ">100% · " + countLabel;
+      ? "over " + nutrientExcessThreshold + "% of the daily target · " + countLabel
+      : ">" + nutrientExcessThreshold + "% · " + countLabel;
     var note = averaged
       ? '<p class="analysis-nutrient-board__excess-note">Each percent is this week’s intake divided by the days in the average, then compared with one day’s target.</p>' +
         '<div class="analysis-nutrient-board__excess-head">' +
@@ -23210,12 +23412,18 @@
     var feelCells = showShortfallFeel
       ? microAnalysisFeelCellsHtml(entry, limiting)
       : "";
+    var excessNonStoredAttr =
+      !limiting && microRequiresDailyIntake(entry.key)
+        ? ' data-nonstored="true"'
+        : "";
     return (
       '<div class="longevity-analysis-report__nutrient-row' +
       (showShortfallFeel
         ? " longevity-analysis-report__nutrient-row--feel"
         : "") +
-      '">' +
+      '"' +
+      excessNonStoredAttr +
+      ">" +
       '<span class="longevity-analysis-report__nutrient-main">' +
       '<span class="longevity-analysis-report__nutrient-name">' +
       escapeHtml(entry.label || "Untitled") +
@@ -23412,15 +23620,10 @@
     }
 
     // Range badges count the same nutrients as the pills below, including fiber and amino acids.
-    LONGEVITY_ANALYSIS_AVG_BANDS.forEach(function (b) {
-      aimBandCounts[b.id] = 0;
-    });
+    // The excess range is the nutrients over the cutoff, which the pills leave out.
+    aimBandCounts = analysisAimBandCounts(bySection);
     LONGEVITY_ANALYSIS_LIMIT_BANDS.forEach(function (b) {
       limitBandCounts[b.id] = 0;
-    });
-    analysisNutrientPillEntries(bySection, false).forEach(function (entry) {
-      var band = microAnalysisNutrientBandForPct(entry.pct, false);
-      if (band && aimBandCounts[band.id] != null) aimBandCounts[band.id] += 1;
     });
     analysisNutrientPillEntries(bySection, true).forEach(function (entry) {
       var band = microAnalysisNutrientBandForPct(entry.pct, true);
@@ -23887,7 +24090,9 @@
             (isCurrentWeek()
               ? " (Monday through today). "
               : " (Monday–Sunday). ") +
-            "Excess means that daily average is over 100%. “Want more” section averages treat values over 100% as 100%. “Want less” shows % of the daily max with no cap (over 100% = over the ceiling).",
+            "Excess means that daily average is over " +
+            nutrientExcessThreshold +
+            "%. “Want more” section averages treat values over 100% as 100%. “Want less” shows % of the daily max with no cap (over 100% = over the ceiling).",
         }
       );
     } else if (kind === "micro-day") {
@@ -30924,6 +31129,23 @@
   }
 
   document.addEventListener("click", function (e) {
+    var excessThresholdItem = e.target.closest("[data-nutrient-excess-threshold]");
+    if (
+      excessThresholdItem &&
+      e.target.closest("#" + NUTRIENT_EXCESS_THRESHOLD_MENU_ID)
+    ) {
+      e.preventDefault();
+      setNutrientExcessThreshold(
+        excessThresholdItem.getAttribute("data-nutrient-excess-threshold")
+      );
+      return;
+    }
+    var excessThresholdBtn = e.target.closest("[data-nutrient-excess-threshold-menu]");
+    if (excessThresholdBtn) {
+      e.preventDefault();
+      toggleNutrientExcessThresholdMenu(excessThresholdBtn);
+      return;
+    }
     var aminoItem = e.target.closest("[data-misc-deficiencies-amino]");
     if (
       aminoItem &&
@@ -30955,6 +31177,12 @@
     }
     if (!e.target.closest("#" + MISC_DEFICIENCIES_AMINO_MENU_ID)) {
       hideMiscDeficienciesAminoMenu();
+    }
+    if (
+      !e.target.closest("#" + NUTRIENT_EXCESS_THRESHOLD_MENU_ID) &&
+      !e.target.closest("[data-nutrient-excess-threshold-menu]")
+    ) {
+      hideNutrientExcessThresholdMenu();
     }
     var helpBtn = e.target.closest("[data-misc-deficiencies-help]");
     if (helpBtn) {
@@ -30995,6 +31223,9 @@
   window.addEventListener("resize", function () {
     if (isMiscDeficienciesAminoMenuOpen()) {
       positionMiscDeficienciesAminoMenu(miscDeficienciesAminoMenuAnchor);
+    }
+    if (isNutrientExcessThresholdMenuOpen()) {
+      positionNutrientExcessThresholdMenu(nutrientExcessThresholdMenuAnchor);
     }
     if (isMiscDeficienciesHelpOpen()) {
       positionMiscDeficienciesHelp(miscDeficienciesHelpAnchor);
@@ -31045,6 +31276,45 @@
         e.stopPropagation();
         setMiscDeficienciesAminoMode(
           items[idx].getAttribute("data-misc-deficiencies-amino")
+        );
+      }
+    });
+  }
+
+  var nutrientExcessThresholdMenuElRef = document.getElementById(
+    NUTRIENT_EXCESS_THRESHOLD_MENU_ID
+  );
+  if (nutrientExcessThresholdMenuElRef) {
+    nutrientExcessThresholdMenuElRef.addEventListener("keydown", function (e) {
+      var items = Array.prototype.slice.call(
+        nutrientExcessThresholdMenuElRef.querySelectorAll(
+          "[data-nutrient-excess-threshold]"
+        )
+      );
+      var idx = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!items.length) return;
+        var nextIdx =
+          e.key === "ArrowDown"
+            ? (idx + 1) % items.length
+            : (idx - 1 + items.length) % items.length;
+        items[nextIdx].focus();
+        return;
+      }
+      if (e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!items.length) return;
+        items[e.key === "Home" ? 0 : items.length - 1].focus();
+        return;
+      }
+      if ((e.key === "Enter" || e.key === " ") && idx >= 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        setNutrientExcessThreshold(
+          items[idx].getAttribute("data-nutrient-excess-threshold")
         );
       }
     });
@@ -45690,6 +45960,15 @@
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
+    if (isNutrientExcessThresholdMenuOpen()) {
+      e.preventDefault();
+      var excessThresholdAnchor = nutrientExcessThresholdMenuAnchor;
+      hideNutrientExcessThresholdMenu();
+      if (excessThresholdAnchor && document.contains(excessThresholdAnchor)) {
+        excessThresholdAnchor.focus();
+      }
+      return;
+    }
     if (isMiscDeficienciesAminoMenuOpen()) {
       e.preventDefault();
       var aminoAnchor = miscDeficienciesAminoMenuAnchor;
