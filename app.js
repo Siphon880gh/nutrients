@@ -712,6 +712,9 @@
         if (copyBtn) copyBtn.focus();
         return;
       }
+      // Web targets open with the prompt prefilled (prompt-targets.js); too-long prompts open the plain site.
+      var T = window.WengPromptTargets;
+      if (T) url = T.webUrl(url === CLAUDE_URL ? "claude-web" : "chatgpt-web", getText() || "") || url;
       window.open(url, "_blank", "noopener,noreferrer");
     }
     return { sync: sync, markCopied: markCopied, openIfReady: openIfReady };
