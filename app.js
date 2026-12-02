@@ -244,6 +244,82 @@
   var microGapsModalSubtitleEl = document.getElementById("micro-gaps-modal-subtitle");
   var microGapsModalHintEl = document.getElementById("micro-gaps-modal-hint");
   var microGapsModeLegendEl = document.getElementById("micro-gaps-mode-legend");
+  var microGapsRecurringBandsEl = document.getElementById("micro-gaps-recurring-bands");
+  var microGapsRecurringSummaryEl = document.getElementById("micro-gaps-recurring-summary");
+  var microGapsRecurringBandOptionsEl = document.getElementById("micro-gaps-recurring-band-options");
+  var recurringDeficiencyModalEl = document.getElementById("recurring-deficiency-modal");
+  var recurringDeficiencySubtitleEl = document.getElementById("recurring-deficiency-modal-subtitle");
+  var recurringDeficiencyStepDetailsEl = document.getElementById("recurring-deficiency-step-details");
+  var recurringDeficiencyTabNonstoredBtn = document.getElementById("recurring-deficiency-tab-nonstored");
+  var recurringDeficiencyTabOverallBtn = document.getElementById("recurring-deficiency-tab-overall");
+  var recurringDeficiencyTabNonstoredCountEl = document.getElementById("recurring-deficiency-tab-nonstored-count");
+  var recurringDeficiencyTabOverallCountEl = document.getElementById("recurring-deficiency-tab-overall-count");
+  var recurringDeficiencyAdvancedToggleBtn = document.getElementById("recurring-deficiency-advanced-toggle");
+  var recurringDeficiencyToolsEl = document.getElementById("recurring-deficiency-tools");
+  var recurringDeficiencyToolBtnRanges = document.getElementById("recurring-deficiency-tool-btn-ranges");
+  var recurringDeficiencyToolBtnIgnored = document.getElementById("recurring-deficiency-tool-btn-ignored");
+  var recurringDeficiencyRangesPanelEl = document.getElementById("recurring-deficiency-ranges-panel");
+  var recurringDeficiencyRangesSummaryValEl = document.getElementById("recurring-deficiency-ranges-summary-val");
+  var recurringDeficiencyWarnBandsEl = document.getElementById("recurring-deficiency-warn-bands");
+  var recurringDeficiencyEmptyEl = document.getElementById("recurring-deficiency-empty");
+  var recurringDeficiencyNonstoredSectionEl = document.getElementById("recurring-deficiency-nonstored-section");
+  var recurringDeficiencyNonstoredListEl = document.getElementById("recurring-deficiency-nonstored-list");
+  var recurringDeficiencyOverallSectionEl = document.getElementById("recurring-deficiency-overall-section");
+  var recurringDeficiencyOverallListEl = document.getElementById("recurring-deficiency-overall-list");
+  var recurringDeficiencyIgnoredSectionEl = document.getElementById("recurring-deficiency-ignored-section");
+  var recurringDeficiencyIgnoredNavCountEl = document.getElementById("recurring-deficiency-ignored-nav-count");
+  var recurringDeficiencyIgnoredCountEl = document.getElementById("recurring-deficiency-ignored-count");
+  var recurringDeficiencyIgnoredEmptyEl = document.getElementById("recurring-deficiency-ignored-empty");
+  var recurringDeficiencyIgnoredListEl = document.getElementById("recurring-deficiency-ignored-list");
+  var recurringDeficiencyPromptBoxEl = document.getElementById("recurring-deficiency-prompt-box");
+  var recurringDeficiencyPromptBandsEl = document.getElementById("recurring-deficiency-prompt-bands");
+  var recurringDeficiencyOpenPromptBtn = document.getElementById("recurring-deficiency-open-prompt");
+  var recurringDeficiencyPromptNoteEl = document.getElementById("recurring-deficiency-prompt-note");
+  var recurringDeficiencyNeverShowEl = document.getElementById("recurring-deficiency-never-show");
+  var recurringDeficiencyModalDoneBtn = document.getElementById("recurring-deficiency-modal-done");
+  var recurringDeficiencyBannerEl = document.getElementById("recurring-deficiency-banner");
+  var recurringDeficiencyBannerSubtitleEl = document.getElementById("recurring-deficiency-banner-subtitle");
+  var recurringDeficiencyBannerCloseBtn = document.getElementById("recurring-deficiency-banner-close");
+  var recurringDeficiencyBannerNonstoredBtn = document.getElementById("recurring-deficiency-banner-nonstored");
+  var recurringDeficiencyBannerNonstoredCountEl = document.getElementById("recurring-deficiency-banner-nonstored-count");
+  var recurringDeficiencyBannerOverallBtn = document.getElementById("recurring-deficiency-banner-overall");
+  var recurringDeficiencyBannerOverallCountEl = document.getElementById("recurring-deficiency-banner-overall-count");
+  var recurringDeficiencyBannerReviewBtn = document.getElementById("recurring-deficiency-banner-review");
+  var recurringDeficiencyBannerDismissBtn = document.getElementById("recurring-deficiency-banner-dismiss");
+  var recurringDeficiencyBannerNeverShowEl = document.getElementById("recurring-deficiency-banner-never-show");
+  var recurringDeficiencyTileEl = document.getElementById("recurring-deficiency-tile");
+  var recurringDeficiencyTileOpenBtn = document.getElementById("recurring-deficiency-tile-open");
+  var recurringDeficiencyTileMetaEl = document.getElementById("recurring-deficiency-tile-meta");
+  var recurringDeficiencyTileCountdownEl = document.getElementById("recurring-deficiency-tile-countdown");
+  var recurringDeficiencyTileBarEl = document.getElementById("recurring-deficiency-tile-bar");
+  var recurringDeficiencyTileCloseBtn = document.getElementById("recurring-deficiency-tile-close");
+  var settingsRecurringBandsEl = document.getElementById("settings-recurring-bands");
+  var settingsRecurringOpenBtn = document.getElementById("settings-recurring-open");
+  var settingsRecurringStatusEl = document.getElementById("settings-recurring-status");
+  var settingsRecurringIgnoredListEl = document.getElementById("settings-recurring-ignored-list");
+  var settingsRecurringIgnoredClearBtn = document.getElementById("settings-recurring-ignored-clear");
+  var settingsRecurringIgnoreSelectEl = document.getElementById("settings-recurring-ignore-select");
+  var settingsRecurringIgnoreAddBtn = document.getElementById("settings-recurring-ignore-add");
+  var RECURRING_DEFICIENCY_BANDS = [
+    { id: "0-20", label: "0–20%", min: 0, max: 20, maxInclusive: false, color: "red" },
+    { id: "20-50", label: "20–50%", min: 20, max: 50, maxInclusive: false, color: "orange" },
+    { id: "50-75", label: "50–75%", min: 50, max: 75, maxInclusive: false, color: "yellow" },
+    { id: "75-85", label: "75–85%", min: 75, max: 85, maxInclusive: false, color: "lime" },
+  ];
+  var DEFAULT_RECURRING_DEFICIENCY_BANDS = ["0-20", "20-50", "50-75"];
+  var RECURRING_DEFICIENCY_MIN_DAYS = 3;
+  var RECURRING_DEFICIENCY_TILE_MS = 3000;
+  var recurringDeficiencyBands = DEFAULT_RECURRING_DEFICIENCY_BANDS.slice();
+  var recurringDeficiencyMutedWeekKey = null;
+  var recurringDeficiencyIgnoredKeys = [];
+  var recurringDeficiencyPromptBands = null;
+  var recurringDeficiencyLastReport = null;
+  var recurringDeficiencyTileTimer = null;
+  var recurringDeficiencyTileRemainingMs = RECURRING_DEFICIENCY_TILE_MS;
+  var recurringDeficiencyTileDeadline = 0;
+  var recurringDeficiencyActiveTab = "nonstored";
+  var recurringDeficiencyAdvancedOpen = false;
+  var recurringDeficiencyActiveTool = "ranges";
   var healthTimelineModalTitleEl = document.getElementById("health-timeline-modal-title");
   var healthTimelineModalSubtitleEl = document.getElementById(
     "health-timeline-modal-subtitle"
@@ -438,6 +514,18 @@
   var settingsOpenBtn = document.getElementById("settings-open");
   var settingsModalEl = document.getElementById("settings-modal");
   var settingsModalDoneBtn = document.getElementById("settings-modal-done");
+  var settingsModalTabsEl = document.getElementById("settings-modal-tabs");
+  var settingsTabGeneralBtn = document.getElementById("settings-tab-general");
+  var settingsTabNutrientsBtn = document.getElementById("settings-tab-nutrients");
+  var settingsPanelGeneralEl = document.getElementById("settings-panel-general");
+  var settingsPanelNutrientsEl = document.getElementById("settings-panel-nutrients");
+  var settingsSimplerOptionsEl = document.getElementById("settings-simpler-options");
+  var settingsActiveTab = "general";
+  var appSimplerOptions = {
+    hideLongevity: false,
+    hideExercise: false,
+    hideNutrients: false,
+  };
   var authLoggedOutEl = document.getElementById("auth-logged-out");
   var authLoggedInEl = document.getElementById("auth-logged-in");
   var authUserEmailEl = document.getElementById("auth-user-email");
@@ -4978,34 +5066,1350 @@
     return parts.join("\n");
   }
 
+  function normalizeRecurringDeficiencyBandIds(ids) {
+    var seen = {};
+    (Array.isArray(ids) ? ids : []).forEach(function (id) {
+      seen[String(id)] = true;
+    });
+    return RECURRING_DEFICIENCY_BANDS.map(function (b) {
+      return b.id;
+    }).filter(function (id) {
+      return !!seen[id];
+    });
+  }
+
+  function recurringDeficiencyBandById(id) {
+    for (var i = 0; i < RECURRING_DEFICIENCY_BANDS.length; i++) {
+      if (RECURRING_DEFICIENCY_BANDS[i].id === id) {
+        return RECURRING_DEFICIENCY_BANDS[i];
+      }
+    }
+    return null;
+  }
+
+  function normalizeRecurringDeficiencyIgnoredKeys(keys) {
+    var out = [];
+    var seen = {};
+    (Array.isArray(keys) ? keys : []).forEach(function (k) {
+      if (typeof k !== "string") return;
+      var clean = k.trim();
+      if (!clean || seen[clean]) return;
+      seen[clean] = true;
+      out.push(clean);
+    });
+    return out;
+  }
+
+  function isRecurringDeficiencyKeyIgnored(key) {
+    return recurringDeficiencyIgnoredKeys.indexOf(String(key || "")) !== -1;
+  }
+
+  function recurringDeficiencyLabelForKey(key) {
+    var k = String(key || "");
+    if (!k) return "";
+    for (var i = 0; i < MICRO_ALL_FIELDS.length; i++) {
+      if (MICRO_ALL_FIELDS[i].key === k) return MICRO_ALL_FIELDS[i].label || k;
+    }
+    var lf = longevityFieldByKey(k);
+    if (lf && lf.label) return lf.label;
+    var df = microDisplayFieldByKey(k);
+    if (df && df.label) return df.label;
+    return k;
+  }
+
+  function loadRecurringDeficiencyPreference() {
+    if (persist && persist.getRecurringDeficiencyWarning) {
+      var saved = persist.getRecurringDeficiencyWarning();
+      recurringDeficiencyBands = normalizeRecurringDeficiencyBandIds(saved.bands);
+      recurringDeficiencyMutedWeekKey = saved.mutedWeekKey || null;
+      recurringDeficiencyIgnoredKeys = normalizeRecurringDeficiencyIgnoredKeys(
+        saved.ignoredKeys
+      );
+      return;
+    }
+    recurringDeficiencyBands = DEFAULT_RECURRING_DEFICIENCY_BANDS.slice();
+    recurringDeficiencyMutedWeekKey = null;
+    recurringDeficiencyIgnoredKeys = [];
+  }
+
+  function saveRecurringDeficiencyPreference() {
+    if (persist && persist.setRecurringDeficiencyWarning) {
+      persist.setRecurringDeficiencyWarning({
+        bands: recurringDeficiencyBands.slice(),
+        mutedWeekKey: recurringDeficiencyMutedWeekKey,
+        ignoredKeys: recurringDeficiencyIgnoredKeys.slice(),
+      });
+    }
+  }
+
+  function isRecurringDeficiencyMutedForCurrentWeek(nowDate) {
+    var thisWeekMonKey = toDateKey(mondayOf(nowDate || new Date()));
+    return !!(
+      recurringDeficiencyMutedWeekKey &&
+      recurringDeficiencyMutedWeekKey === thisWeekMonKey
+    );
+  }
+
+  function recurringDeficiencyWeekWindow(nowDate) {
+    var now = nowDate ? new Date(nowDate.getTime()) : new Date();
+    var todayKey = toDateKey(now);
+    var todayMon = mondayOf(now);
+    var thisWeekMonKey = toDateKey(todayMon);
+    var dowMon0 = (now.getDay() + 6) % 7; // Mon=0 ... Wed=2, Thu=3 ... Sun=6
+    var week2IsCurrent = dowMon0 >= 3;
+    var week1MonKey = toDateKey(addDays(todayMon, week2IsCurrent ? -7 : -14));
+    var week2MonKey = week2IsCurrent
+      ? thisWeekMonKey
+      : toDateKey(addDays(todayMon, -7));
+    return {
+      thisWeekMonKey: thisWeekMonKey,
+      todayKey: todayKey,
+      week1MonKey: week1MonKey,
+      week2MonKey: week2MonKey,
+      week2IsCurrent: week2IsCurrent,
+      week1Label: formatWeekRangeLabel(week1MonKey),
+      week2Label: formatWeekRangeLabel(week2MonKey),
+    };
+  }
+
+  function recurringDayMealText(dateKey) {
+    if (viewedWeekStart) {
+      var viewedKeys = weekDateKeys(viewedWeekStart);
+      var idx = viewedKeys.indexOf(dateKey);
+      if (idx !== -1 && DAYS[idx]) {
+        var el = document.getElementById(DAYS[idx].id);
+        if (el) return el.value || "";
+      }
+    }
+    return dayMealsByDate[dateKey] || "";
+  }
+
+  function recurringWeekDaysData(mondayKey, isCurrentWeek, todayKey) {
+    var keys = weekDateKeys(mondayKey);
+    var eligibleDays = [];
+    var loggedDays = [];
+    var sumMicro = emptyMicroTotals();
+    var sumLongevity = emptyLongevityTotals();
+
+    keys.forEach(function (dateKey) {
+      if (ignoredDaysByDate && ignoredDaysByDate[dateKey]) return;
+      if (isCurrentWeek && dateKey > todayKey) return;
+      var rawText = recurringDayMealText(dateKey);
+      var cleaned = dayMealsTextWithoutComments(rawText).trim();
+      var hasMeals = cleaned.length > 0;
+      if (isCurrentWeek && dateKey === todayKey && !hasMeals) return;
+      var microTotals = hasMeals ? microTotalsFromText(rawText) : emptyMicroTotals();
+      var longevityTotals = hasMeals
+        ? longevityTotalsFromText(rawText)
+        : emptyLongevityTotals();
+      var dayObj = {
+        dateKey: dateKey,
+        hasMeals: hasMeals,
+        microTotals: microTotals,
+        longevityTotals: longevityTotals,
+      };
+      eligibleDays.push(dayObj);
+      if (hasMeals) {
+        loggedDays.push(dayObj);
+        sumMicro = addMicroTotals(sumMicro, microTotals);
+        sumLongevity = addLongevityTotals(sumLongevity, longevityTotals);
+      }
+    });
+
+    return {
+      mondayKey: mondayKey,
+      eligibleDays: eligibleDays,
+      loggedDays: loggedDays,
+      sumMicro: sumMicro,
+      sumLongevity: sumLongevity,
+      avgDivisor: eligibleDays.length,
+    };
+  }
+
+  function recurringDeficiencyCandidateFields() {
+    var restoreMore = microMoreExpanded;
+    microMoreExpanded = true;
+    var fields = microBaseDisplayFields();
+    microMoreExpanded = restoreMore;
+    var seen = {};
+    var out = [];
+    fields.forEach(function (entry) {
+      var key = entry && entry.field && entry.field.key;
+      if (!key || seen[key]) return;
+      if (!shouldIncludeAnalysisKey(key)) return;
+      seen[key] = true;
+      out.push(entry);
+    });
+    return out;
+  }
+
+  function recurringEntryTargetSnapshot(entry, microTotals, longevityTotals, divisor) {
+    var field = entry.field;
+    var isLongevity = entry.source === "longevity";
+    var isDerived = entry.source === "derived";
+    var total = isLongevity
+      ? (longevityTotals && longevityTotals[field.key]) || 0
+      : isDerived
+        ? 0
+        : field.key === "fiber"
+          ? fiberTotalFromParts(microTotals)
+          : (microTotals && microTotals[field.key]) || 0;
+    var dailyAmount = isDerived ? 0 : divisor > 0 ? total / divisor : 0;
+    var targetDisplay = isDerived
+      ? microDerivedRowTargetDisplay(field.key, microTotals, true)
+      : microRowTargetDisplay(field, dailyAmount, entry.source, null);
+    var pct = targetDisplay && targetDisplay.pct;
+    if (pct == null || !isFinite(pct)) return null;
+    if (analysisSkipsUnscoredCeiling(targetDisplay)) return null;
+    if (microAnalysisEntryIsLimit(entry, targetDisplay)) return null;
+    return {
+      pct: pct,
+      dailyAmount: dailyAmount,
+      targetDisplay: targetDisplay,
+    };
+  }
+
+  function computeRecurringDeficienciesReport(nowDate) {
+    var win = recurringDeficiencyWeekWindow(nowDate);
+    var week1 = recurringWeekDaysData(win.week1MonKey, false, win.todayKey);
+    var week2 = recurringWeekDaysData(
+      win.week2MonKey,
+      win.week2IsCurrent,
+      win.todayKey
+    );
+
+    var enabledBands = RECURRING_DEFICIENCY_BANDS.filter(function (b) {
+      return recurringDeficiencyBands.indexOf(b.id) !== -1;
+    });
+    var enabledBandMap = {};
+    enabledBands.forEach(function (b) {
+      enabledBandMap[b.id] = b;
+    });
+
+    var nonStoredByBand = {};
+    var overallByBand = {};
+    var ignoredNonStoredByKey = {};
+    var ignoredOverallByKey = {};
+    RECURRING_DEFICIENCY_BANDS.forEach(function (b) {
+      nonStoredByBand[b.id] = [];
+      overallByBand[b.id] = [];
+    });
+
+    var candidates = recurringDeficiencyCandidateFields();
+    var hasWeeklyData =
+      week1.loggedDays.length > 0 &&
+      week2.loggedDays.length > 0 &&
+      week1.avgDivisor > 0 &&
+      week2.avgDivisor > 0;
+    var hasNonStoredData =
+      week1.loggedDays.length >= RECURRING_DEFICIENCY_MIN_DAYS &&
+      week2.loggedDays.length >= RECURRING_DEFICIENCY_MIN_DAYS;
+
+    if (enabledBands.length && hasNonStoredData) {
+      candidates.forEach(function (entry) {
+        var key = entry.field.key;
+        if (!microRequiresDailyIntake(key)) return;
+        var w1Pcts = [];
+        var w2Pcts = [];
+        var kindLabel = "";
+        var i, snap;
+        for (i = 0; i < week1.loggedDays.length; i++) {
+          snap = recurringEntryTargetSnapshot(
+            entry,
+            week1.loggedDays[i].microTotals,
+            week1.loggedDays[i].longevityTotals,
+            1
+          );
+          if (!snap) return;
+          if (!kindLabel && snap.targetDisplay.kindLabel) {
+            kindLabel = snap.targetDisplay.kindLabel;
+          }
+          w1Pcts.push(snap.pct);
+        }
+        for (i = 0; i < week2.loggedDays.length; i++) {
+          snap = recurringEntryTargetSnapshot(
+            entry,
+            week2.loggedDays[i].microTotals,
+            week2.loggedDays[i].longevityTotals,
+            1
+          );
+          if (!snap) return;
+          if (!kindLabel && snap.targetDisplay.kindLabel) {
+            kindLabel = snap.targetDisplay.kindLabel;
+          }
+          w2Pcts.push(snap.pct);
+        }
+
+        for (var b = 0; b < enabledBands.length; b++) {
+          var band = enabledBands[b];
+          var w1Count = 0;
+          var w2Count = 0;
+          var w1Sum = 0;
+          var w2Sum = 0;
+          for (i = 0; i < w1Pcts.length; i++) {
+            w1Sum += w1Pcts[i];
+            if (w1Pcts[i] < band.max) w1Count += 1;
+          }
+          for (i = 0; i < w2Pcts.length; i++) {
+            w2Sum += w2Pcts[i];
+            if (w2Pcts[i] < band.max) w2Count += 1;
+          }
+          if (
+            w1Count >= RECURRING_DEFICIENCY_MIN_DAYS &&
+            w2Count >= RECURRING_DEFICIENCY_MIN_DAYS
+          ) {
+            var nsRec = {
+              key: key,
+              label: entry.field.label || key,
+              unit: entry.field.unit || "",
+              bandId: band.id,
+              bandLabel: band.label,
+              w1Days: w1Count,
+              w1TotalDays: w1Pcts.length,
+              w2Days: w2Count,
+              w2TotalDays: w2Pcts.length,
+              w1AvgPct: w1Sum / w1Pcts.length,
+              w2AvgPct: w2Sum / w2Pcts.length,
+              kindLabel: kindLabel,
+            };
+            if (isRecurringDeficiencyKeyIgnored(key)) {
+              ignoredNonStoredByKey[key] = nsRec;
+            } else {
+              nonStoredByBand[band.id].push(nsRec);
+            }
+            break;
+          }
+        }
+      });
+    }
+
+    if (enabledBands.length && hasWeeklyData) {
+      candidates.forEach(function (entry) {
+        var key = entry.field.key;
+        var snap1 = recurringEntryTargetSnapshot(
+          entry,
+          week1.sumMicro,
+          week1.sumLongevity,
+          week1.avgDivisor
+        );
+        var snap2 = recurringEntryTargetSnapshot(
+          entry,
+          week2.sumMicro,
+          week2.sumLongevity,
+          week2.avgDivisor
+        );
+        if (!snap1 || !snap2) return;
+        var band1 = longevityAnalysisBandForPct(
+          snap1.pct,
+          RECURRING_DEFICIENCY_BANDS
+        );
+        var band2 = longevityAnalysisBandForPct(
+          snap2.pct,
+          RECURRING_DEFICIENCY_BANDS
+        );
+        if (band1 && band2 && band1.id === band2.id && enabledBandMap[band1.id]) {
+          var ovRec = {
+            key: key,
+            label: entry.field.label || key,
+            unit: entry.field.unit || "",
+            bandId: band1.id,
+            bandLabel: band1.label,
+            w1Pct: snap1.pct,
+            w2Pct: snap2.pct,
+            w1Daily: snap1.dailyAmount,
+            w2Daily: snap2.dailyAmount,
+            kindLabel: snap2.targetDisplay.kindLabel || "",
+            nonStored: !!microRequiresDailyIntake(key),
+          };
+          if (isRecurringDeficiencyKeyIgnored(key)) {
+            ignoredOverallByKey[key] = ovRec;
+          } else {
+            overallByBand[band1.id].push(ovRec);
+          }
+        }
+      });
+    }
+
+    var nonStoredTotal = 0;
+    var overallTotal = 0;
+    var warnedBandIds = [];
+    RECURRING_DEFICIENCY_BANDS.forEach(function (band) {
+      nonStoredByBand[band.id].sort(function (a, b) {
+        var avgA = (a.w1AvgPct + a.w2AvgPct) / 2;
+        var avgB = (b.w1AvgPct + b.w2AvgPct) / 2;
+        if (avgA !== avgB) return avgA - avgB;
+        return a.label.localeCompare(b.label);
+      });
+      overallByBand[band.id].sort(function (a, b) {
+        var avgA = (a.w1Pct + a.w2Pct) / 2;
+        var avgB = (b.w1Pct + b.w2Pct) / 2;
+        if (avgA !== avgB) return avgA - avgB;
+        return a.label.localeCompare(b.label);
+      });
+      var nCount = nonStoredByBand[band.id].length;
+      var oCount = overallByBand[band.id].length;
+      nonStoredTotal += nCount;
+      overallTotal += oCount;
+      if (nCount > 0 || oCount > 0) warnedBandIds.push(band.id);
+    });
+
+    return {
+      window: win,
+      week1: week1,
+      week2: week2,
+      enabledBandIds: enabledBands.map(function (b) {
+        return b.id;
+      }),
+      warnedBandIds: warnedBandIds,
+      nonStoredByBand: nonStoredByBand,
+      overallByBand: overallByBand,
+      ignoredNonStoredByKey: ignoredNonStoredByKey,
+      ignoredOverallByKey: ignoredOverallByKey,
+      ignoredKeys: recurringDeficiencyIgnoredKeys.slice(),
+      nonStoredTotal: nonStoredTotal,
+      overallTotal: overallTotal,
+      hasData: hasWeeklyData,
+      hasWarnings: nonStoredTotal > 0 || overallTotal > 0,
+    };
+  }
+
+  function renderSettingsRecurringIgnoreSelect() {
+    if (!settingsRecurringIgnoreSelectEl) return;
+    var candidates = recurringDeficiencyCandidateFields();
+    var items = [];
+    var seen = {};
+    candidates.forEach(function (entry) {
+      var field = entry && entry.field;
+      var key = field && field.key;
+      if (!key || seen[key]) return;
+      if (isRecurringDeficiencyKeyIgnored(key)) return;
+      if (entry.source === "longevity" && field.limiting) return;
+      if (entry.source !== "longevity" && entry.source !== "derived") {
+        if (microHasNoStandaloneRef(key)) return;
+        if (studyMaxMicroRef(key)) return;
+        if (LONGEVITY_MICRO_LIMITING_KEYS[key]) return;
+      }
+      seen[key] = true;
+      items.push({
+        key: key,
+        label: field.label || recurringDeficiencyLabelForKey(key),
+      });
+    });
+    items.sort(function (a, b) {
+      return a.label.localeCompare(b.label);
+    });
+    var prevVal = settingsRecurringIgnoreSelectEl.value || "";
+    var html =
+      '<option value="">' +
+      (items.length ? "Select a nutrient to ignore…" : "All nutrients ignored") +
+      "</option>";
+    items.forEach(function (item) {
+      html +=
+        '<option value="' +
+        escapeAttr(item.key) +
+        '">' +
+        escapeHtml(item.label) +
+        "</option>";
+    });
+    settingsRecurringIgnoreSelectEl.innerHTML = html;
+    if (
+      prevVal &&
+      items.some(function (it) {
+        return it.key === prevVal;
+      })
+    ) {
+      settingsRecurringIgnoreSelectEl.value = prevVal;
+    } else {
+      settingsRecurringIgnoreSelectEl.value = "";
+    }
+    settingsRecurringIgnoreSelectEl.disabled = !items.length;
+    if (settingsRecurringIgnoreAddBtn) {
+      settingsRecurringIgnoreAddBtn.disabled =
+        !settingsRecurringIgnoreSelectEl.value;
+    }
+  }
+
+  function renderSettingsRecurringIgnoredList() {
+    renderSettingsRecurringIgnoreSelect();
+    if (settingsRecurringIgnoredClearBtn) {
+      settingsRecurringIgnoredClearBtn.hidden =
+        recurringDeficiencyIgnoredKeys.length < 2;
+    }
+    if (!settingsRecurringIgnoredListEl) return;
+    if (!recurringDeficiencyIgnoredKeys.length) {
+      settingsRecurringIgnoredListEl.innerHTML =
+        '<p class="settings-modal__recurring-ignored-empty">None ignored. Choose a nutrient above to ignore, or ignore individual deficiencies from the Recurring nutrient deficiencies modal.</p>';
+      return;
+    }
+    var sorted = recurringDeficiencyIgnoredKeys
+      .map(function (key) {
+        return { key: key, label: recurringDeficiencyLabelForKey(key) };
+      })
+      .sort(function (a, b) {
+        return a.label.localeCompare(b.label);
+      });
+    settingsRecurringIgnoredListEl.innerHTML = sorted
+      .map(function (item) {
+        return (
+          '<span class="settings-modal__recurring-ignored-chip">' +
+          "<span>" +
+          escapeHtml(item.label) +
+          "</span>" +
+          '<button type="button" class="settings-modal__recurring-ignored-remove" data-recurring-unignore-key="' +
+          escapeAttr(item.key) +
+          '" aria-label="Stop ignoring ' +
+          escapeAttr(item.label) +
+          '">×</button>' +
+          "</span>"
+        );
+      })
+      .join("");
+  }
+
+  function syncRecurringDeficiencyBandInputs() {
+    var containers = [recurringDeficiencyWarnBandsEl, settingsRecurringBandsEl];
+    containers.forEach(function (root) {
+      if (!root) return;
+      var boxes = root.querySelectorAll('input[type="checkbox"][data-recurring-band]');
+      for (var i = 0; i < boxes.length; i++) {
+        var id = boxes[i].getAttribute("data-recurring-band");
+        boxes[i].checked = recurringDeficiencyBands.indexOf(id) !== -1;
+      }
+    });
+    if (settingsRecurringStatusEl) {
+      if (!recurringDeficiencyBands.length) {
+        settingsRecurringStatusEl.textContent = "Warnings off (no ranges selected).";
+      } else if (isRecurringDeficiencyMutedForCurrentWeek()) {
+        settingsRecurringStatusEl.textContent =
+          "Minimized on load until next week.";
+      } else {
+        settingsRecurringStatusEl.textContent = "Active on app load.";
+      }
+    }
+    renderSettingsRecurringIgnoredList();
+  }
+
+  function recurringDeficiencyBandGroupsHtml(byBand, kind) {
+    var parts = [];
+    RECURRING_DEFICIENCY_BANDS.forEach(function (band) {
+      var items = byBand[band.id] || [];
+      if (!items.length) return;
+      var rows = items.map(function (item) {
+        var meta =
+          kind === "nonstored"
+            ? "Wk 1: " +
+              item.w1Days +
+              "/" +
+              item.w1TotalDays +
+              "d (avg " +
+              Math.round(item.w1AvgPct) +
+              "%) · Wk 2: " +
+              item.w2Days +
+              "/" +
+              item.w2TotalDays +
+              "d (avg " +
+              Math.round(item.w2AvgPct) +
+              "%)"
+            : "Wk 1: " +
+              Math.round(item.w1Pct) +
+              "% · Wk 2: " +
+              Math.round(item.w2Pct) +
+              "%";
+        return (
+          '<li class="recurring-deficiency-band-group__item">' +
+          '<span class="recurring-deficiency-band-group__name">' +
+          escapeHtml(item.label) +
+          "</span>" +
+          '<span class="recurring-deficiency-band-group__right">' +
+          '<span class="recurring-deficiency-band-group__meta">' +
+          escapeHtml(meta) +
+          "</span>" +
+          '<button type="button" class="recurring-deficiency-band-group__ignore" data-recurring-ignore-key="' +
+          escapeAttr(item.key) +
+          '" title="Ignore ' +
+          escapeAttr(item.label) +
+          ' in recurring deficiency warnings"' +
+          (recurringDeficiencyAdvancedOpen ? "" : " hidden") +
+          ">Ignore</button>" +
+          "</span>" +
+          "</li>"
+        );
+      });
+      parts.push(
+        '<div class="recurring-deficiency-band-group">' +
+          '<div class="recurring-deficiency-band-group__head recurring-deficiency-band-group__head--' +
+          escapeAttr(band.color) +
+          '">' +
+          "<span>" +
+          escapeHtml(band.label) +
+          "</span>" +
+          '<span class="recurring-deficiency-band-group__count">' +
+          items.length +
+          " nutrient" +
+          (items.length === 1 ? "" : "s") +
+          "</span>" +
+          "</div>" +
+          '<ul class="recurring-deficiency-band-group__list">' +
+          rows.join("") +
+          "</ul>" +
+          "</div>"
+      );
+    });
+    return parts.join("");
+  }
+
+  function syncRecurringDeficiencyPromptBandsForReport(report, resetToAll) {
+    var warned = (report && report.warnedBandIds) || [];
+    if (resetToAll || !Array.isArray(recurringDeficiencyPromptBands)) {
+      recurringDeficiencyPromptBands = warned.slice();
+      return;
+    }
+    recurringDeficiencyPromptBands = warned.filter(function (id) {
+      return recurringDeficiencyPromptBands.indexOf(id) !== -1;
+    });
+  }
+
+  function renderRecurringDeficiencyPromptBandCheckboxes(container, report) {
+    if (!container) return;
+    var warned = (report && report.warnedBandIds) || [];
+    var selected = Array.isArray(recurringDeficiencyPromptBands)
+      ? recurringDeficiencyPromptBands
+      : warned;
+    container.innerHTML = warned
+      .map(function (id) {
+        var band = recurringDeficiencyBandById(id);
+        if (!band) return "";
+        var checked = selected.indexOf(id) !== -1;
+        return (
+          '<label class="recurring-deficiency__band-check recurring-deficiency__band-check--' +
+          escapeAttr(band.color) +
+          '">' +
+          '<input type="checkbox" data-recurring-prompt-band="' +
+          escapeAttr(band.id) +
+          '"' +
+          (checked ? " checked" : "") +
+          ">" +
+          "<span>" +
+          escapeHtml(band.label) +
+          "</span>" +
+          "</label>"
+        );
+      })
+      .join("");
+  }
+
+  function recurringSelectedDeficiencyCounts(report) {
+    var selected = Array.isArray(recurringDeficiencyPromptBands)
+      ? recurringDeficiencyPromptBands
+      : [];
+    var nonStored = 0;
+    var overall = 0;
+    if (report) {
+      selected.forEach(function (id) {
+        nonStored += (report.nonStoredByBand[id] || []).length;
+        overall += (report.overallByBand[id] || []).length;
+      });
+    }
+    return { nonStored: nonStored, overall: overall, total: nonStored + overall };
+  }
+
+  function syncRecurringDeficiencyPromptControls(report) {
+    var counts = recurringSelectedDeficiencyCounts(report);
+    if (recurringDeficiencyOpenPromptBtn) {
+      recurringDeficiencyOpenPromptBtn.disabled = counts.total === 0;
+    }
+    if (recurringDeficiencyPromptNoteEl) {
+      if (counts.total === 0) {
+        recurringDeficiencyPromptNoteEl.textContent =
+          "Select at least one % range above.";
+      } else {
+        var bits = [];
+        if (counts.nonStored) bits.push(counts.nonStored + " non-storage");
+        if (counts.overall) bits.push(counts.overall + " overall weekly");
+        recurringDeficiencyPromptNoteEl.textContent =
+          bits.join(" · ") + " selected";
+      }
+    }
+  }
+
+  function recurringDeficiencyEnabledRangesLabel() {
+    if (!recurringDeficiencyBands.length) return "None";
+    return recurringDeficiencyBands
+      .map(function (id) {
+        var b = recurringDeficiencyBandById(id);
+        return b ? b.label : id;
+      })
+      .join(", ");
+  }
+
+  function syncRecurringDeficiencyNeverShowInputs() {
+    var muted = isRecurringDeficiencyMutedForCurrentWeek();
+    if (recurringDeficiencyNeverShowEl) {
+      recurringDeficiencyNeverShowEl.checked = muted;
+    }
+    if (recurringDeficiencyBannerNeverShowEl) {
+      recurringDeficiencyBannerNeverShowEl.checked = muted;
+    }
+  }
+
+  function setRecurringDeficiencyMutedThisWeek(muted) {
+    recurringDeficiencyMutedWeekKey = muted
+      ? toDateKey(mondayOf(new Date()))
+      : null;
+    saveRecurringDeficiencyPreference();
+    syncRecurringDeficiencyNeverShowInputs();
+    syncRecurringDeficiencyBandInputs();
+  }
+
+  function syncRecurringDeficiencyToolsUi(report) {
+    var r = report || recurringDeficiencyLastReport;
+    var hasWarnings = !!(r && r.hasWarnings);
+    var advOn = !!recurringDeficiencyAdvancedOpen;
+
+    if (recurringDeficiencyPromptBoxEl) {
+      recurringDeficiencyPromptBoxEl.hidden = !hasWarnings;
+    }
+    if (recurringDeficiencyAdvancedToggleBtn) {
+      recurringDeficiencyAdvancedToggleBtn.setAttribute(
+        "aria-pressed",
+        advOn ? "true" : "false"
+      );
+    }
+    if (recurringDeficiencyToolsEl) {
+      recurringDeficiencyToolsEl.hidden = !advOn;
+    }
+    if (recurringDeficiencyModalEl) {
+      var ignoreBtns = recurringDeficiencyModalEl.querySelectorAll(
+        "[data-recurring-ignore-key]"
+      );
+      for (var i = 0; i < ignoreBtns.length; i++) {
+        ignoreBtns[i].hidden = !advOn;
+      }
+    }
+
+    var active =
+      recurringDeficiencyActiveTool === "ignored" ? "ignored" : "ranges";
+    var items = [
+      { id: "ranges", btn: recurringDeficiencyToolBtnRanges, panel: recurringDeficiencyRangesPanelEl },
+      { id: "ignored", btn: recurringDeficiencyToolBtnIgnored, panel: recurringDeficiencyIgnoredSectionEl },
+    ];
+    items.forEach(function (it) {
+      var isOn = it.id === active;
+      if (it.btn) {
+        it.btn.setAttribute("aria-selected", isOn ? "true" : "false");
+      }
+      if (it.panel) {
+        it.panel.hidden = !isOn;
+      }
+    });
+  }
+
+  function syncRecurringDeficiencyModalTabsUi(report) {
+    var r = report || recurringDeficiencyLastReport;
+    var hasWarnings = !!(r && r.hasWarnings);
+
+    if (recurringDeficiencyStepDetailsEl) {
+      recurringDeficiencyStepDetailsEl.hidden = !hasWarnings;
+    }
+    if (recurringDeficiencyRangesSummaryValEl) {
+      recurringDeficiencyRangesSummaryValEl.textContent =
+        recurringDeficiencyEnabledRangesLabel();
+    }
+
+    var showNonstored = recurringDeficiencyActiveTab !== "overall";
+    if (recurringDeficiencyTabNonstoredBtn) {
+      recurringDeficiencyTabNonstoredBtn.setAttribute(
+        "aria-selected",
+        showNonstored ? "true" : "false"
+      );
+    }
+    if (recurringDeficiencyTabOverallBtn) {
+      recurringDeficiencyTabOverallBtn.setAttribute(
+        "aria-selected",
+        showNonstored ? "false" : "true"
+      );
+    }
+    if (recurringDeficiencyNonstoredSectionEl) {
+      recurringDeficiencyNonstoredSectionEl.hidden = !showNonstored;
+    }
+    if (recurringDeficiencyOverallSectionEl) {
+      recurringDeficiencyOverallSectionEl.hidden = showNonstored;
+    }
+    syncRecurringDeficiencyToolsUi(r);
+  }
+
+  function renderRecurringDeficiencyModal(report, resetPromptBands) {
+    recurringDeficiencyLastReport = report || computeRecurringDeficienciesReport();
+    var r = recurringDeficiencyLastReport;
+    syncRecurringDeficiencyBandInputs();
+    syncRecurringDeficiencyPromptBandsForReport(r, !!resetPromptBands);
+
+    if (recurringDeficiencySubtitleEl) {
+      var w = r.window;
+      recurringDeficiencySubtitleEl.textContent =
+        "Week 1 (" +
+        w.week1Label +
+        ") vs Week 2 (" +
+        w.week2Label +
+        (w.week2IsCurrent ? ", in progress" : "") +
+        ")";
+    }
+
+    syncRecurringDeficiencyNeverShowInputs();
+
+    if (recurringDeficiencyTabNonstoredCountEl) {
+      recurringDeficiencyTabNonstoredCountEl.textContent = String(r.nonStoredTotal);
+    }
+    if (recurringDeficiencyTabOverallCountEl) {
+      recurringDeficiencyTabOverallCountEl.textContent = String(r.overallTotal);
+    }
+    if (recurringDeficiencyNonstoredListEl) {
+      recurringDeficiencyNonstoredListEl.innerHTML =
+        r.nonStoredTotal > 0
+          ? recurringDeficiencyBandGroupsHtml(r.nonStoredByBand, "nonstored")
+          : '<p class="recurring-deficiency-modal__empty">No non-storage nutrients fell low on 3+ days in both weeks for the selected ranges.</p>';
+    }
+    if (recurringDeficiencyOverallListEl) {
+      recurringDeficiencyOverallListEl.innerHTML =
+        r.overallTotal > 0
+          ? recurringDeficiencyBandGroupsHtml(r.overallByBand, "overall")
+          : '<p class="recurring-deficiency-modal__empty">No overall weekly averages landed in the same selected range in both weeks.</p>';
+    }
+
+    if (recurringDeficiencyEmptyEl) {
+      var hasIgnoredMatches =
+        Object.keys(r.ignoredNonStoredByKey || {}).length > 0 ||
+        Object.keys(r.ignoredOverallByKey || {}).length > 0;
+      if (r.hasWarnings) {
+        recurringDeficiencyEmptyEl.hidden = true;
+        recurringDeficiencyEmptyEl.textContent = "";
+      } else {
+        recurringDeficiencyEmptyEl.hidden = false;
+        if (!r.enabledBandIds.length) {
+          recurringDeficiencyEmptyEl.textContent =
+            "No % DV ranges are selected. Turn on Advanced above to choose ranges to check for recurring deficiencies.";
+        } else if (!r.hasData) {
+          recurringDeficiencyEmptyEl.textContent =
+            "Log meals in both comparison weeks to check for recurring deficiencies across two weeks.";
+        } else if (hasIgnoredMatches) {
+          recurringDeficiencyEmptyEl.textContent =
+            "All recurring deficiencies in the selected % DV ranges are currently ignored. Turn on Advanced above to restore them.";
+        } else {
+          recurringDeficiencyEmptyEl.textContent =
+            "No recurring deficiencies found in the selected % DV ranges for these two weeks.";
+        }
+      }
+    }
+
+    var ignoredKeys = r.ignoredKeys || [];
+    if (recurringDeficiencyIgnoredNavCountEl) {
+      recurringDeficiencyIgnoredNavCountEl.textContent = String(ignoredKeys.length);
+      recurringDeficiencyIgnoredNavCountEl.hidden = ignoredKeys.length === 0;
+    }
+    if (recurringDeficiencyIgnoredCountEl) {
+      recurringDeficiencyIgnoredCountEl.textContent = ignoredKeys.length
+        ? ignoredKeys.length + " ignored"
+        : "";
+    }
+    if (recurringDeficiencyIgnoredEmptyEl) {
+      recurringDeficiencyIgnoredEmptyEl.hidden = ignoredKeys.length > 0;
+    }
+    if (recurringDeficiencyIgnoredListEl) {
+      if (!ignoredKeys.length) {
+        recurringDeficiencyIgnoredListEl.innerHTML = "";
+      } else {
+        var ignoredRows = ignoredKeys
+          .map(function (key) {
+            var ns = r.ignoredNonStoredByKey && r.ignoredNonStoredByKey[key];
+            var ov = r.ignoredOverallByKey && r.ignoredOverallByKey[key];
+            var label =
+              (ns && ns.label) ||
+              (ov && ov.label) ||
+              recurringDeficiencyLabelForKey(key);
+            var metaParts = [];
+            if (ns) {
+              metaParts.push("3+d: " + ns.bandLabel);
+            }
+            if (ov) {
+              metaParts.push(
+                "Weekly: " +
+                  ov.bandLabel +
+                  " (" +
+                  Math.round(ov.w1Pct) +
+                  "% / " +
+                  Math.round(ov.w2Pct) +
+                  "%)"
+              );
+            }
+            var activeInWindow = !!(ns || ov);
+            return {
+              key: key,
+              label: label,
+              activeInWindow: activeInWindow,
+              meta: activeInWindow
+                ? metaParts.join(" · ")
+                : "No recurring deficit in these 2 weeks",
+            };
+          })
+          .sort(function (a, b) {
+            if (a.activeInWindow !== b.activeInWindow) {
+              return a.activeInWindow ? -1 : 1;
+            }
+            return a.label.localeCompare(b.label);
+          });
+        recurringDeficiencyIgnoredListEl.innerHTML = ignoredRows
+          .map(function (row) {
+            return (
+              '<li class="recurring-deficiency-modal__ignored-item">' +
+              '<span class="recurring-deficiency-modal__ignored-name">' +
+              escapeHtml(row.label) +
+              "</span>" +
+              '<span class="recurring-deficiency-modal__ignored-right">' +
+              '<span class="recurring-deficiency-modal__ignored-meta">' +
+              escapeHtml(row.meta) +
+              "</span>" +
+              '<button type="button" class="recurring-deficiency-modal__ignored-restore" data-recurring-unignore-key="' +
+              escapeAttr(row.key) +
+              '">Restore</button>' +
+              "</span>" +
+              "</li>"
+            );
+          })
+          .join("");
+      }
+    }
+
+    if (recurringDeficiencyPromptBoxEl && r.hasWarnings) {
+      renderRecurringDeficiencyPromptBandCheckboxes(
+        recurringDeficiencyPromptBandsEl,
+        r
+      );
+      syncRecurringDeficiencyPromptControls(r);
+    }
+
+    syncRecurringDeficiencyModalTabsUi(r);
+  }
+
+  function hideRecurringDeficiencyBanner() {
+    if (recurringDeficiencyBannerEl) {
+      recurringDeficiencyBannerEl.hidden = true;
+    }
+  }
+
+  function showRecurringDeficiencyBanner(report) {
+    if (appSimplerOptions.hideNutrients) return;
+    if (!recurringDeficiencyBannerEl || !report || !report.hasWarnings) return;
+    hideRecurringDeficiencyTile();
+    recurringDeficiencyLastReport = report;
+    if (recurringDeficiencyBannerSubtitleEl) {
+      var w = report.window;
+      recurringDeficiencyBannerSubtitleEl.textContent =
+        w.week1Label +
+        " vs " +
+        w.week2Label +
+        (w.week2IsCurrent ? " (in progress)" : "");
+    }
+    if (recurringDeficiencyBannerNonstoredBtn) {
+      recurringDeficiencyBannerNonstoredBtn.classList.toggle(
+        "recurring-deficiency-banner__type--clear",
+        report.nonStoredTotal === 0
+      );
+    }
+    if (recurringDeficiencyBannerNonstoredCountEl) {
+      recurringDeficiencyBannerNonstoredCountEl.textContent =
+        report.nonStoredTotal > 0 ? String(report.nonStoredTotal) : "0";
+    }
+    if (recurringDeficiencyBannerOverallBtn) {
+      recurringDeficiencyBannerOverallBtn.classList.toggle(
+        "recurring-deficiency-banner__type--clear",
+        report.overallTotal === 0
+      );
+    }
+    if (recurringDeficiencyBannerOverallCountEl) {
+      recurringDeficiencyBannerOverallCountEl.textContent =
+        report.overallTotal > 0 ? String(report.overallTotal) : "0";
+    }
+    syncRecurringDeficiencyNeverShowInputs();
+    recurringDeficiencyBannerEl.hidden = false;
+  }
+
+  function renderRecurringDeficiencyTileCountdown(remainingMs) {
+    var clamped = Math.max(0, Math.min(RECURRING_DEFICIENCY_TILE_MS, remainingMs));
+    var secs = Math.max(1, Math.ceil(clamped / 1000));
+    if (recurringDeficiencyTileCountdownEl) {
+      recurringDeficiencyTileCountdownEl.textContent = clamped > 0 ? secs + "s" : "0s";
+    }
+    if (recurringDeficiencyTileBarEl) {
+      var ratio = RECURRING_DEFICIENCY_TILE_MS > 0 ? clamped / RECURRING_DEFICIENCY_TILE_MS : 0;
+      recurringDeficiencyTileBarEl.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    }
+  }
+
+  function clearRecurringDeficiencyTileTimer() {
+    if (recurringDeficiencyTileTimer != null) {
+      window.clearInterval(recurringDeficiencyTileTimer);
+      recurringDeficiencyTileTimer = null;
+    }
+  }
+
+  function pauseRecurringDeficiencyTileTimer() {
+    if (recurringDeficiencyTileTimer != null && recurringDeficiencyTileDeadline > 0) {
+      recurringDeficiencyTileRemainingMs = Math.max(
+        0,
+        recurringDeficiencyTileDeadline - Date.now()
+      );
+      renderRecurringDeficiencyTileCountdown(recurringDeficiencyTileRemainingMs);
+    }
+    clearRecurringDeficiencyTileTimer();
+  }
+
+  function hideRecurringDeficiencyTile() {
+    clearRecurringDeficiencyTileTimer();
+    recurringDeficiencyTileDeadline = 0;
+    recurringDeficiencyTileRemainingMs = RECURRING_DEFICIENCY_TILE_MS;
+    if (recurringDeficiencyTileEl) {
+      recurringDeficiencyTileEl.hidden = true;
+    }
+  }
+
+  function startRecurringDeficiencyTileTimer(resetFull) {
+    clearRecurringDeficiencyTileTimer();
+    if (resetFull || recurringDeficiencyTileRemainingMs <= 0) {
+      recurringDeficiencyTileRemainingMs = RECURRING_DEFICIENCY_TILE_MS;
+    }
+    recurringDeficiencyTileDeadline =
+      Date.now() + recurringDeficiencyTileRemainingMs;
+    renderRecurringDeficiencyTileCountdown(recurringDeficiencyTileRemainingMs);
+    recurringDeficiencyTileTimer = window.setInterval(function () {
+      var remaining = recurringDeficiencyTileDeadline - Date.now();
+      recurringDeficiencyTileRemainingMs = Math.max(0, remaining);
+      renderRecurringDeficiencyTileCountdown(recurringDeficiencyTileRemainingMs);
+      if (remaining <= 0) {
+        hideRecurringDeficiencyTile();
+      }
+    }, 50);
+  }
+
+  function showRecurringDeficiencyTile(report) {
+    if (appSimplerOptions.hideNutrients) return;
+    if (!recurringDeficiencyTileEl || !report || !report.hasWarnings) return;
+    hideRecurringDeficiencyBanner();
+    recurringDeficiencyLastReport = report;
+    if (recurringDeficiencyTileMetaEl) {
+      var parts = [];
+      if (report.nonStoredTotal) {
+        parts.push(report.nonStoredTotal + " non-storage (3+ days)");
+      }
+      if (report.overallTotal) {
+        parts.push(report.overallTotal + " weekly");
+      }
+      recurringDeficiencyTileMetaEl.textContent =
+        parts.join(" · ") + " — click to view";
+    }
+    recurringDeficiencyTileEl.hidden = false;
+    startRecurringDeficiencyTileTimer(true);
+  }
+
+  function openRecurringDeficiencyModal(report, initialTab) {
+    if (appSimplerOptions.hideNutrients) return;
+    if (!recurringDeficiencyModalEl) return;
+    hideRecurringDeficiencyBanner();
+    hideRecurringDeficiencyTile();
+    if (settingsModalEl && !settingsModalEl.hidden) closeSettingsModal();
+    if (microGapsModalEl && !microGapsModalEl.hidden) closeMicroGapsModal();
+    var r = report || computeRecurringDeficienciesReport();
+    if (initialTab === "nonstored" || initialTab === "overall") {
+      recurringDeficiencyActiveTab = initialTab;
+    } else {
+      recurringDeficiencyActiveTab =
+        r.nonStoredTotal > 0 ? "nonstored" : "overall";
+    }
+    recurringDeficiencyAdvancedOpen = false;
+    recurringDeficiencyActiveTool =
+      !r.hasWarnings && r.ignoredKeys && r.ignoredKeys.length
+        ? "ignored"
+        : "ranges";
+    renderRecurringDeficiencyModal(r, true);
+    recurringDeficiencyModalEl.hidden = false;
+    updateBodyModalOpen();
+    if (r.hasWarnings && recurringDeficiencyActiveTab === "overall" && recurringDeficiencyTabOverallBtn) {
+      recurringDeficiencyTabOverallBtn.focus();
+    } else if (r.hasWarnings && recurringDeficiencyTabNonstoredBtn) {
+      recurringDeficiencyTabNonstoredBtn.focus();
+    } else if (recurringDeficiencyModalDoneBtn) {
+      recurringDeficiencyModalDoneBtn.focus();
+    }
+  }
+
+  function closeRecurringDeficiencyModal() {
+    if (!recurringDeficiencyModalEl) return;
+    recurringDeficiencyModalEl.hidden = true;
+    updateBodyModalOpen();
+  }
+
+  function maybeShowRecurringDeficiencyWarningOnBoot() {
+    hideRecurringDeficiencyBanner();
+    hideRecurringDeficiencyTile();
+    if (appSimplerOptions.hideNutrients) return;
+    if (!keywords.length) return;
+    if (starterGuideEl && !starterGuideEl.hidden) return;
+    if (document.body.classList.contains("modal-open")) return;
+    var report = computeRecurringDeficienciesReport();
+    if (!report.hasWarnings) return;
+    if (isRecurringDeficiencyMutedForCurrentWeek()) {
+      showRecurringDeficiencyTile(report);
+    } else {
+      showRecurringDeficiencyBanner(report);
+    }
+  }
+
+  function buildRecurringDeficienciesAiPrompt() {
+    var report =
+      recurringDeficiencyLastReport || computeRecurringDeficienciesReport();
+    var selectedIds = Array.isArray(recurringDeficiencyPromptBands)
+      ? recurringDeficiencyPromptBands
+      : report.warnedBandIds.slice();
+    if (!selectedIds.length) {
+      return "Select at least one deficiency % range above to build the prompt.";
+    }
+
+    var demo = demographicLabelForPrompt();
+    var mode = getMicroGapsMode();
+    var w = report.window;
+    var selectedLabels = selectedIds
+      .map(function (id) {
+        var b = recurringDeficiencyBandById(id);
+        return b ? b.label : id;
+      })
+      .join(", ");
+
+    var parts = [
+      "I track meals Mon–Sun in a weekly nutrition log for a " +
+        demo +
+        " profile.",
+      "Across two consecutive weeks — Week 1 (" +
+        w.week1Label +
+        ") and Week 2 (" +
+        w.week2Label +
+        (w.week2IsCurrent ? ", in progress" : "") +
+        ") — I have recurring micronutrient deficiencies in the selected % DV ranges: " +
+        selectedLabels +
+        ".",
+      "",
+    ];
+
+    var nonStoredLines = [];
+    selectedIds.forEach(function (id) {
+      var band = recurringDeficiencyBandById(id);
+      var items = report.nonStoredByBand[id] || [];
+      if (!items.length || !band) return;
+      nonStoredLines.push("Band " + band.label + " (under " + band.max + "% on 3+ days in both weeks):");
+      items.forEach(function (item) {
+        nonStoredLines.push(
+          "- " +
+            item.label +
+            ": Week 1 " +
+            item.w1Days +
+            "/" +
+            item.w1TotalDays +
+            " days (avg " +
+            Math.round(item.w1AvgPct) +
+            "%), Week 2 " +
+            item.w2Days +
+            "/" +
+            item.w2TotalDays +
+            " days (avg " +
+            Math.round(item.w2AvgPct) +
+            "%)" +
+            (item.kindLabel ? " [" + item.kindLabel + "]" : "")
+        );
+      });
+    });
+
+    if (nonStoredLines.length) {
+      parts.push(
+        "Recurring non-storage nutrient shortfalls (body stores these poorly, so they need steady daily intake rather than occasional large doses):"
+      );
+      parts.push(nonStoredLines.join("\n"));
+      parts.push("");
+    }
+
+    var overallLines = [];
+    selectedIds.forEach(function (id) {
+      var band = recurringDeficiencyBandById(id);
+      var items = report.overallByBand[id] || [];
+      if (!items.length || !band) return;
+      overallLines.push("Band " + band.label + " (same weekly average range in both weeks):");
+      items.forEach(function (item) {
+        var w1Amt = item.unit
+          ? " (" + fmtNum(item.w1Daily) + " " + item.unit + "/day)"
+          : "";
+        var w2Amt = item.unit
+          ? " (" + fmtNum(item.w2Daily) + " " + item.unit + "/day)"
+          : "";
+        overallLines.push(
+          "- " +
+            item.label +
+            ": Week 1 avg " +
+            Math.round(item.w1Pct) +
+            "%" +
+            w1Amt +
+            ", Week 2 avg " +
+            Math.round(item.w2Pct) +
+            "%" +
+            w2Amt +
+            (item.kindLabel ? " [" + item.kindLabel + "]" : "")
+        );
+      });
+    });
+
+    if (overallLines.length) {
+      parts.push("Recurring overall weekly nutrient deficiencies (same % DV band in both weeks):");
+      parts.push(overallLines.join("\n"));
+      parts.push("");
+    }
+
+    if (mode === "reeat") {
+      var weeks = getMicroGapsWeeksLookback();
+      var foods = microGapsSelectedReeatFoods();
+      parts.push(
+        "How can I fix these recurring two-week nutrient gaps? Pay special attention to daily consistency for any non-storage nutrients listed above."
+      );
+      parts.push("");
+      parts.push(
+        "I want to close these gaps by eating more of foods I have available at home. The list below is drawn from foods I logged in the last " +
+          weeks +
+          " week" +
+          (weeks === 1 ? "" : "s") +
+          ". It is not necessarily the food that got me to this nutrition status — it is food I have on hand that I can eat more of:"
+      );
+      if (foods.length) {
+        foods.forEach(function (name) {
+          parts.push("- " + name);
+        });
+      } else {
+        parts.push("- (none selected)");
+      }
+      parts.push("");
+      parts.push(
+        "Prefer suggesting more of these foods. For each suggestion, include how many times per week (or daily for non-storage nutrients), a typical serving size, and which recurring gaps it mainly helps. Also include 1–2 alternate food options for food and taste variety (from this list first when possible)."
+      );
+      parts.push(
+        "Only if a gap cannot be closed with these foods — because they lack the needed types of nutrients, or filling it would require an unreasonable amount of eating — then suggest other foods besides this list. When you do that, note clearly that I have no choice and must add something outside these foods."
+      );
+    } else {
+      var pref = microGapsPreferenceText();
+      var additional =
+        microGapsAdditionalEl && microGapsAdditionalEl.value.trim();
+      parts.push(
+        "How can I fix these recurring two-week nutrient gaps? Suggest specific foods I can add to my week. For each food, include how many times per week (or daily for non-storage nutrients), a typical serving size, and which recurring gaps it mainly helps. Also include 1–2 alternate food options per suggestion for food and taste variety. Keep suggestions practical for my preferences."
+      );
+      parts.push("");
+      parts.push("Dietary preferences: " + pref + ".");
+      if (additional) {
+        parts.push(additional);
+      }
+    }
+
+    var foodName = customGapFoodDefinitionName();
+    parts.push("");
+    parts.push(
+      "Reply in plain language first. Use short sections or a simple list."
+    );
+    parts.push("");
+    parts.push(
+      "Then return JSON I can import as a food definition. Return one JSON array with a single object, and no markdown fences or commentary around the JSON. Paste that array into Food definitions → Import all, using Amend, so it is added and my other foods stay."
+    );
+    parts.push(
+      'The name must be exactly "' +
+        foodName +
+        '". Amounts are for one serving of that custom food: the nutrients still short of the daily target, so logging it once closes those gaps for an average day. Include protein, carbs, and fats for that serving. Put micro amounts in micros. When the same key also belongs in longevity, store the number in micros and set longevity[key] to true. Omit a key only when that serving would not contain it. A Nutrition Facts label is not complete: estimate B vitamins and the other vitamins and minerals the FDA does not require on the label from composition data. Use the structure below, and replace the example name and the zeros with this food.'
+    );
+    parts.push("");
+    parts.push(jsonSchemaExample());
+    parts.push("");
+    parts.push(nutrientListForPrompt());
+    parts.push("");
+    parts.push(
+      "If the food you add is a known food — a specific restaurant or food-app menu item, a branded product, or one of the customization choices I pasted — put that identification in the notes field of its JSON object, such as the restaurant or app, the item name, and the chosen options."
+    );
+
+    return parts.join("\n");
+  }
+
   function gapsPromptText() {
-    return aiPromptScope === "longevity"
-      ? buildLongevityGapsAiPrompt()
-      : buildMicroGapsAiPrompt();
+    if (aiPromptScope === "longevity") return buildLongevityGapsAiPrompt();
+    if (aiPromptScope === "recurringDeficiencies") {
+      return buildRecurringDeficienciesAiPrompt();
+    }
+    return buildMicroGapsAiPrompt();
+  }
+
+  function syncMicroGapsRecurringBandsUi() {
+    var recurring = aiPromptScope === "recurringDeficiencies";
+    if (!microGapsRecurringBandsEl) return;
+    microGapsRecurringBandsEl.hidden = !recurring;
+    if (!recurring) return;
+    var report =
+      recurringDeficiencyLastReport || computeRecurringDeficienciesReport();
+    recurringDeficiencyLastReport = report;
+    renderRecurringDeficiencyPromptBandCheckboxes(
+      microGapsRecurringBandOptionsEl,
+      report
+    );
+    if (microGapsRecurringSummaryEl) {
+      var counts = recurringSelectedDeficiencyCounts(report);
+      if (counts.total === 0) {
+        microGapsRecurringSummaryEl.textContent = "No ranges selected";
+      } else {
+        var bits = [];
+        if (counts.nonStored) bits.push(counts.nonStored + " non-storage");
+        if (counts.overall) bits.push(counts.overall + " overall weekly");
+        microGapsRecurringSummaryEl.textContent = bits.join(" · ");
+      }
+    }
   }
 
   function syncGapsPromptChrome() {
     var longevity = aiPromptScope === "longevity";
+    var recurring = aiPromptScope === "recurringDeficiencies";
+    var report = recurring
+      ? recurringDeficiencyLastReport || computeRecurringDeficienciesReport()
+      : null;
     if (microGapsModalTitleEl) {
       microGapsModalTitleEl.textContent = longevity
         ? "Shift the longevity pattern"
-        : "Fill micronutrient gaps";
+        : recurring
+          ? "Fill recurring deficiency gaps"
+          : "Fill micronutrient gaps";
     }
     if (microGapsModalSubtitleEl) {
       microGapsModalSubtitleEl.textContent = longevity
         ? "Food changes for healthy years (Mon–Sun)"
-        : "Suggestions for your week (Mon–Sun)";
+        : recurring && report
+          ? "Week 1 (" +
+            report.window.week1Label +
+            ") vs Week 2 (" +
+            report.window.week2Label +
+            (report.window.week2IsCurrent ? ", in progress" : "") +
+            ")"
+          : "Suggestions for your week (Mon–Sun)";
     }
     if (microGapsModalHintEl) {
       microGapsModalHintEl.textContent = longevity
         ? "Builds a prompt from your longevity and wellness pattern — fats, omegas, carb quality, and protective compounds — rather than a micronutrient checklist. Copy it, then use ChatGPT or Claude for prevention-minded food ideas you can add to your day notes."
-        : "Builds a prompt from your current week averages and % DV. Copy it, then use ChatGPT or Claude for food ideas you can add to your day notes.";
+        : recurring
+          ? "Builds a prompt from your selected recurring two-week deficiency ranges. Copy it, then use ChatGPT or Claude for food ideas you can add to your week."
+          : "Builds a prompt from your current week averages and % DV. Copy it, then use ChatGPT or Claude for food ideas you can add to your day notes.";
     }
     if (microGapsModeLegendEl) {
       microGapsModeLegendEl.textContent = longevity
         ? "How to shift the pattern"
-        : "How to fill gaps";
+        : recurring
+          ? "How to fill recurring gaps"
+          : "How to fill gaps";
     }
+    syncMicroGapsRecurringBandsUi();
   }
 
   function renderMicroGapsAiPreview() {
@@ -12018,9 +13422,18 @@
 
   function openGapsPromptModal(scope) {
     if (!microGapsModalEl) return;
-    aiPromptScope = scope === "longevity" ? "longevity" : "micro";
+    aiPromptScope =
+      scope === "longevity"
+        ? "longevity"
+        : scope === "recurringDeficiencies"
+          ? "recurringDeficiencies"
+          : "micro";
     syncGapsPromptChrome();
 
+    if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) {
+      closeRecurringDeficiencyModal();
+    }
+    hideRecurringDeficiencyBanner();
     if (activeImportId) closeImportModal();
     if (importAllModalEl && !importAllModalEl.hidden) closeImportAllModal();
     if (importAllMealsModalEl && !importAllMealsModalEl.hidden) {
@@ -12085,6 +13498,10 @@
     openGapsPromptModal("longevity");
   }
 
+  function openRecurringDeficienciesGapsModal() {
+    openGapsPromptModal("recurringDeficiencies");
+  }
+
   function setImportAiPanelOpen(open) {
     if (!importAiPanelEl || !importAiToggleBtn) return;
     importAiPanelEl.hidden = !open;
@@ -12147,6 +13564,7 @@
       (addFoodMealPickerModalEl && !addFoodMealPickerModalEl.hidden) ||
       (weekQuizModalEl && !weekQuizModalEl.hidden) ||
       isFavoritesSidebarOpen() ||
+      (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) ||
       (microGapsModalEl && !microGapsModalEl.hidden) ||
       (healthTimelineModalEl && !healthTimelineModalEl.hidden) ||
       (dayFoodsAiModalEl && !dayFoodsAiModalEl.hidden) ||
@@ -22414,6 +23832,9 @@
     if (longevityAnalysisModalEl && !longevityAnalysisModalEl.hidden) {
       renderAnalysisModal();
     }
+    if (settingsModalEl && !settingsModalEl.hidden) {
+      renderSettingsRecurringIgnoredList();
+    }
   }
 
   function syncMiscDeficienciesToggleUi() {
@@ -25649,6 +27070,7 @@
   }
 
   function applyInitialLongevityHash() {
+    if (appSimplerOptions.hideLongevity) return;
     var sectionKey = longevitySectionFromHash();
     if (!sectionKey) return;
     longevityNavPendingHashSection = sectionKey;
@@ -27273,6 +28695,8 @@
     loadDayHighlightsPreference();
     loadDiaryCoverageMutePreference();
     loadMiscDeficienciesPreference();
+    loadRecurringDeficiencyPreference();
+    loadAppSimplerOptions();
     loadCoverageClickActionPreference();
     loadDayWordWrapPreference();
     loadDayEntryAdvancedPreference();
@@ -27309,6 +28733,8 @@
     syncDayEntryModeUi();
     syncSettingsTdeeInput();
     syncSettingsMacroSplitInput();
+    syncRecurringDeficiencyBandInputs();
+    applyAppSimplerOptionsUi();
     setSettingsWeightUnit(settingsWeightUnit);
     updateKeywordReorderUi();
     updateKeywordCaloriesUi();
@@ -27324,9 +28750,15 @@
 
   function afterAuthSessionChange() {
     hideStarterGuide();
+    hideRecurringDeficiencyBanner();
+    hideRecurringDeficiencyTile();
+    if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) {
+      closeRecurringDeficiencyModal();
+    }
     loadPersistedAppState();
     applyLoadedAppStateToUi();
     maybeAutoImportSampleFoodsAndShowStarterGuide();
+    maybeShowRecurringDeficiencyWarningOnBoot();
   }
 
   function submitAuthSignup() {
@@ -27363,12 +28795,167 @@
     afterAuthSessionChange();
   }
 
+  function normalizeAppSimplerOptionsState(value) {
+    return {
+      hideLongevity: !!(value && value.hideLongevity),
+      hideExercise: !!(value && value.hideExercise),
+      hideNutrients: !!(value && value.hideNutrients),
+    };
+  }
+
+  function loadAppSimplerOptions() {
+    if (persist && persist.getAppSimplerOptions) {
+      appSimplerOptions = normalizeAppSimplerOptionsState(
+        persist.getAppSimplerOptions()
+      );
+      return;
+    }
+    appSimplerOptions = normalizeAppSimplerOptionsState(null);
+  }
+
+  function saveAppSimplerOptions() {
+    if (persist && persist.setAppSimplerOptions) {
+      persist.setAppSimplerOptions(appSimplerOptions);
+    }
+  }
+
+  function syncSettingsSimplerInputs() {
+    if (!settingsSimplerOptionsEl) return;
+    var boxes = settingsSimplerOptionsEl.querySelectorAll(
+      'input[type="checkbox"][data-simpler-option]'
+    );
+    for (var i = 0; i < boxes.length; i++) {
+      var key = boxes[i].getAttribute("data-simpler-option");
+      boxes[i].checked = !!appSimplerOptions[key];
+    }
+  }
+
+  function setSettingsActiveTab(tabId) {
+    var next = tabId === "nutrients" && !appSimplerOptions.hideNutrients
+      ? "nutrients"
+      : "general";
+    settingsActiveTab = next;
+    if (settingsTabGeneralBtn) {
+      settingsTabGeneralBtn.setAttribute(
+        "aria-selected",
+        next === "general" ? "true" : "false"
+      );
+    }
+    if (settingsTabNutrientsBtn) {
+      settingsTabNutrientsBtn.hidden = !!appSimplerOptions.hideNutrients;
+      settingsTabNutrientsBtn.setAttribute(
+        "aria-selected",
+        next === "nutrients" ? "true" : "false"
+      );
+    }
+    if (settingsPanelGeneralEl) {
+      settingsPanelGeneralEl.hidden = next !== "general";
+    }
+    if (settingsPanelNutrientsEl) {
+      settingsPanelNutrientsEl.hidden =
+        next !== "nutrients" || !!appSimplerOptions.hideNutrients;
+    }
+    if (next === "nutrients") {
+      syncMiscDeficienciesToggleUi();
+      syncRecurringDeficiencyBandInputs();
+    } else {
+      hideMiscDeficienciesHelp();
+      hideMiscDeficienciesAminoMenu();
+      hideNutrientExcessThresholdMenu();
+    }
+  }
+
+  function applyAppSimplerOptionsUi() {
+    var hideLongevity = !!appSimplerOptions.hideLongevity;
+    var hideExercise = !!appSimplerOptions.hideExercise;
+    var hideNutrients = !!appSimplerOptions.hideNutrients;
+
+    syncSettingsSimplerInputs();
+
+    if (dashboardLongevityToggleEl) {
+      dashboardLongevityToggleEl.hidden = hideLongevity;
+    }
+    if (hideLongevity && longevityPanelOpen) {
+      setLongevityPanelOpen(false);
+    }
+
+    var exerciseDefsBtn = document.getElementById(
+      "dashboard-exercise-definitions-jump"
+    );
+    if (exerciseDefsBtn) {
+      exerciseDefsBtn.hidden = hideExercise;
+    }
+    if (hideExercise && exerciseDefinitionsOpen) {
+      setExerciseDefinitionsOpen(false);
+    }
+
+    document.body.classList.toggle("app-simpler-hide-nutrients", hideNutrients);
+
+    if (dashboardAnalysisToggleEl) {
+      dashboardAnalysisToggleEl.hidden = hideNutrients;
+    }
+
+    if (hideNutrients) {
+      hideDiaryCoveragePopover();
+      hideMiscDeficienciesHelp();
+      hideMiscDeficienciesAminoMenu();
+      hideNutrientExcessThresholdMenu();
+      hideRecurringDeficiencyBanner();
+      hideRecurringDeficiencyTile();
+      hideLongevityAnalysisReturnWidget();
+      if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) {
+        closeRecurringDeficiencyModal();
+      }
+      if (analysisPickerModalEl && !analysisPickerModalEl.hidden) {
+        closeAnalysisPickerModal();
+      }
+      if (longevityAnalysisModalEl && !longevityAnalysisModalEl.hidden) {
+        closeLongevityAnalysisModal();
+      }
+      if (breakfastModalEl && !breakfastModalEl.hidden) {
+        closeBreakfastAnalysisModal();
+      }
+    }
+
+    var coverageSlots = document.querySelectorAll("[data-diary-coverage]");
+    for (var i = 0; i < coverageSlots.length; i++) {
+      coverageSlots[i].hidden = hideNutrients;
+    }
+    if (!hideNutrients) {
+      renderDiaryCoverage();
+      syncMiscDeficienciesToggleUi();
+    }
+
+    setSettingsActiveTab(hideNutrients ? "general" : settingsActiveTab);
+  }
+
+  function setAppSimplerOption(key, enabled) {
+    if (
+      key !== "hideLongevity" &&
+      key !== "hideExercise" &&
+      key !== "hideNutrients"
+    ) {
+      return;
+    }
+    appSimplerOptions[key] = !!enabled;
+    saveAppSimplerOptions();
+    applyAppSimplerOptionsUi();
+  }
+
   function openSettingsModal() {
     if (!settingsModalEl) return;
+    hideRecurringDeficiencyBanner();
+    if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) {
+      closeRecurringDeficiencyModal();
+    }
     syncSettingsTdeeInput();
     setSettingsWeightUnit(settingsWeightUnit);
     syncSettingsWeightInput();
     syncSettingsMacroSplitInput();
+    syncSettingsSimplerInputs();
+    syncMiscDeficienciesToggleUi();
+    syncRecurringDeficiencyBandInputs();
+    setSettingsActiveTab("general");
     settingsModalEl.hidden = false;
     updateBodyModalOpen();
     if (settingsTdeeEl) {
@@ -27379,6 +28966,9 @@
   function closeSettingsModal() {
     if (!settingsModalEl) return;
     hideMaxHrPopover();
+    hideMiscDeficienciesHelp();
+    hideMiscDeficienciesAminoMenu();
+    hideNutrientExcessThresholdMenu();
     readSettingsTdeeFromInput();
     readSettingsMacroSplitFromInput();
     readSettingsWeightFromInput();
@@ -30095,6 +31685,17 @@
   function renderDiaryCoverage() {
     hideDiaryCoveragePopover();
     ensureDiaryCoverageSlots();
+    if (appSimplerOptions.hideNutrients) {
+      var hiddenSlots = document.querySelectorAll("[data-diary-coverage]");
+      for (var h = 0; h < hiddenSlots.length; h++) {
+        hiddenSlots[h].hidden = true;
+      }
+      return;
+    }
+    var visibleSlots = document.querySelectorAll("[data-diary-coverage]");
+    for (var v = 0; v < visibleSlots.length; v++) {
+      visibleSlots[v].hidden = false;
+    }
     var weekSlot = document.querySelector('[data-diary-coverage="week"]');
     if (weekSlot) {
       var weekHasFood = false;
@@ -31143,6 +32744,7 @@
     var excessThresholdBtn = e.target.closest("[data-nutrient-excess-threshold-menu]");
     if (excessThresholdBtn) {
       e.preventDefault();
+      if (appSimplerOptions.hideNutrients) return;
       toggleNutrientExcessThresholdMenu(excessThresholdBtn);
       return;
     }
@@ -31152,6 +32754,7 @@
       e.target.closest("#" + MISC_DEFICIENCIES_AMINO_MENU_ID)
     ) {
       e.preventDefault();
+      if (appSimplerOptions.hideNutrients) return;
       setMiscDeficienciesAminoMode(
         aminoItem.getAttribute("data-misc-deficiencies-amino")
       );
@@ -31160,18 +32763,21 @@
     var aminoBtn = e.target.closest("[data-misc-deficiencies-amino-menu]");
     if (aminoBtn) {
       e.preventDefault();
+      if (appSimplerOptions.hideNutrients) return;
       toggleMiscDeficienciesAminoMenu(aminoBtn);
       return;
     }
     var aminoTrackBtn = e.target.closest("[data-amino-deficiencies-toggle]");
     if (aminoTrackBtn) {
       e.preventDefault();
+      if (appSimplerOptions.hideNutrients) return;
       toggleAminoDeficiencies();
       return;
     }
     var excessBtn = e.target.closest("[data-nutrient-excess-toggle]");
     if (excessBtn) {
       e.preventDefault();
+      if (appSimplerOptions.hideNutrients) return;
       toggleNutrientExcess();
       return;
     }
@@ -31187,6 +32793,7 @@
     var helpBtn = e.target.closest("[data-misc-deficiencies-help]");
     if (helpBtn) {
       e.preventDefault();
+      if (appSimplerOptions.hideNutrients) return;
       toggleMiscDeficienciesHelp(helpBtn);
       return;
     }
@@ -31202,6 +32809,7 @@
     var btn = e.target.closest("[data-misc-deficiencies-toggle]");
     if (!btn) return;
     e.preventDefault();
+    if (appSimplerOptions.hideNutrients) return;
     toggleMiscDeficiencies();
   });
 
@@ -45813,6 +47421,313 @@
     microGapsModalDoneBtn.addEventListener("click", closeMicroGapsModal);
   }
 
+  function handleRecurringDeficiencyBandToggle(bandId, checked) {
+    var next = recurringDeficiencyBands.filter(function (id) {
+      return id !== bandId;
+    });
+    if (checked) next.push(bandId);
+    recurringDeficiencyBands = normalizeRecurringDeficiencyBandIds(next);
+    saveRecurringDeficiencyPreference();
+    syncRecurringDeficiencyBandInputs();
+    if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) {
+      var report = computeRecurringDeficienciesReport();
+      if (checked && Array.isArray(recurringDeficiencyPromptBands)) {
+        if (
+          report.warnedBandIds.indexOf(bandId) !== -1 &&
+          recurringDeficiencyPromptBands.indexOf(bandId) === -1
+        ) {
+          recurringDeficiencyPromptBands = normalizeRecurringDeficiencyBandIds(
+            recurringDeficiencyPromptBands.concat([bandId])
+          );
+        }
+      }
+      renderRecurringDeficiencyModal(report, false);
+    } else if (recurringDeficiencyBannerEl && !recurringDeficiencyBannerEl.hidden) {
+      var bannerReport = computeRecurringDeficienciesReport();
+      if (bannerReport.hasWarnings) {
+        showRecurringDeficiencyBanner(bannerReport);
+      } else {
+        hideRecurringDeficiencyBanner();
+      }
+    }
+  }
+
+  function refreshRecurringDeficiencyAfterIgnoreChange() {
+    saveRecurringDeficiencyPreference();
+    syncRecurringDeficiencyBandInputs();
+    if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) {
+      var report = computeRecurringDeficienciesReport();
+      renderRecurringDeficiencyModal(report, false);
+    } else if (recurringDeficiencyBannerEl && !recurringDeficiencyBannerEl.hidden) {
+      var bannerReport = computeRecurringDeficienciesReport();
+      if (bannerReport.hasWarnings) {
+        showRecurringDeficiencyBanner(bannerReport);
+      } else {
+        hideRecurringDeficiencyBanner();
+      }
+    }
+  }
+
+  function ignoreRecurringDeficiencyKey(key) {
+    var k = String(key || "").trim();
+    if (!k) return;
+    if (recurringDeficiencyIgnoredKeys.indexOf(k) === -1) {
+      recurringDeficiencyIgnoredKeys = normalizeRecurringDeficiencyIgnoredKeys(
+        recurringDeficiencyIgnoredKeys.concat([k])
+      );
+    }
+    refreshRecurringDeficiencyAfterIgnoreChange();
+  }
+
+  function unignoreRecurringDeficiencyKey(key) {
+    var k = String(key || "").trim();
+    if (!k) return;
+    recurringDeficiencyIgnoredKeys = recurringDeficiencyIgnoredKeys.filter(
+      function (id) {
+        return id !== k;
+      }
+    );
+    refreshRecurringDeficiencyAfterIgnoreChange();
+  }
+
+  function clearIgnoredRecurringDeficiencies() {
+    if (!recurringDeficiencyIgnoredKeys.length) return;
+    recurringDeficiencyIgnoredKeys = [];
+    refreshRecurringDeficiencyAfterIgnoreChange();
+  }
+
+  if (recurringDeficiencyModalDoneBtn) {
+    recurringDeficiencyModalDoneBtn.addEventListener(
+      "click",
+      closeRecurringDeficiencyModal
+    );
+  }
+
+  if (recurringDeficiencyModalEl) {
+    recurringDeficiencyModalEl.addEventListener("click", function (e) {
+      if (e.target.closest('[data-action="close-recurring-deficiency-modal"]')) {
+        closeRecurringDeficiencyModal();
+        return;
+      }
+      if (e.target.closest("#recurring-deficiency-advanced-toggle")) {
+        recurringDeficiencyAdvancedOpen = !recurringDeficiencyAdvancedOpen;
+        syncRecurringDeficiencyToolsUi(recurringDeficiencyLastReport);
+        if (recurringDeficiencyAdvancedOpen && recurringDeficiencyToolsEl) {
+          recurringDeficiencyToolsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        return;
+      }
+      var ignoreBtn = e.target.closest("[data-recurring-ignore-key]");
+      if (ignoreBtn && recurringDeficiencyAdvancedOpen) {
+        ignoreRecurringDeficiencyKey(
+          ignoreBtn.getAttribute("data-recurring-ignore-key")
+        );
+        return;
+      }
+      var restoreBtn = e.target.closest("[data-recurring-unignore-key]");
+      if (restoreBtn) {
+        unignoreRecurringDeficiencyKey(
+          restoreBtn.getAttribute("data-recurring-unignore-key")
+        );
+        return;
+      }
+      var tabBtn = e.target.closest("[data-recurring-tab]");
+      if (tabBtn) {
+        var nextTab = tabBtn.getAttribute("data-recurring-tab");
+        recurringDeficiencyActiveTab = nextTab === "overall" ? "overall" : "nonstored";
+        syncRecurringDeficiencyModalTabsUi(recurringDeficiencyLastReport);
+        return;
+      }
+      var toolBtn = e.target.closest("[data-recurring-tool]");
+      if (toolBtn) {
+        var nextTool = toolBtn.getAttribute("data-recurring-tool");
+        if (nextTool === "ranges" || nextTool === "ignored") {
+          recurringDeficiencyActiveTool = nextTool;
+          syncRecurringDeficiencyToolsUi(recurringDeficiencyLastReport);
+        }
+      }
+    });
+    recurringDeficiencyModalEl.addEventListener("change", function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t.getAttribute && t.getAttribute("data-recurring-band") != null) {
+        handleRecurringDeficiencyBandToggle(
+          t.getAttribute("data-recurring-band"),
+          !!t.checked
+        );
+        return;
+      }
+      if (t.getAttribute && t.getAttribute("data-recurring-prompt-band") != null) {
+        var boxes = recurringDeficiencyPromptBandsEl
+          ? recurringDeficiencyPromptBandsEl.querySelectorAll(
+              'input[type="checkbox"][data-recurring-prompt-band]'
+            )
+          : [];
+        var picked = [];
+        for (var i = 0; i < boxes.length; i++) {
+          if (boxes[i].checked) {
+            picked.push(boxes[i].getAttribute("data-recurring-prompt-band"));
+          }
+        }
+        recurringDeficiencyPromptBands = normalizeRecurringDeficiencyBandIds(picked);
+        syncRecurringDeficiencyPromptControls(recurringDeficiencyLastReport);
+        return;
+      }
+      if (t === recurringDeficiencyNeverShowEl) {
+        setRecurringDeficiencyMutedThisWeek(!!t.checked);
+      }
+    });
+  }
+
+  if (recurringDeficiencyBannerEl) {
+    recurringDeficiencyBannerEl.addEventListener("click", function (e) {
+      var tabTarget = e.target.closest("[data-recurring-banner-tab]");
+      if (tabTarget) {
+        var tab = tabTarget.getAttribute("data-recurring-banner-tab");
+        openRecurringDeficiencyModal(recurringDeficiencyLastReport, tab);
+      }
+    });
+  }
+
+  if (recurringDeficiencyBannerReviewBtn) {
+    recurringDeficiencyBannerReviewBtn.addEventListener("click", function () {
+      openRecurringDeficiencyModal(recurringDeficiencyLastReport);
+    });
+  }
+
+  if (recurringDeficiencyBannerDismissBtn) {
+    recurringDeficiencyBannerDismissBtn.addEventListener(
+      "click",
+      hideRecurringDeficiencyBanner
+    );
+  }
+
+  if (recurringDeficiencyBannerCloseBtn) {
+    recurringDeficiencyBannerCloseBtn.addEventListener(
+      "click",
+      hideRecurringDeficiencyBanner
+    );
+  }
+
+  if (recurringDeficiencyBannerNeverShowEl) {
+    recurringDeficiencyBannerNeverShowEl.addEventListener("change", function () {
+      setRecurringDeficiencyMutedThisWeek(!!recurringDeficiencyBannerNeverShowEl.checked);
+    });
+  }
+
+  if (recurringDeficiencyOpenPromptBtn) {
+    recurringDeficiencyOpenPromptBtn.addEventListener("click", function () {
+      if (recurringDeficiencyOpenPromptBtn.disabled) return;
+      openRecurringDeficienciesGapsModal();
+    });
+  }
+
+  if (recurringDeficiencyTileOpenBtn) {
+    recurringDeficiencyTileOpenBtn.addEventListener("click", function () {
+      openRecurringDeficiencyModal(recurringDeficiencyLastReport);
+    });
+  }
+
+  if (recurringDeficiencyTileCloseBtn) {
+    recurringDeficiencyTileCloseBtn.addEventListener("click", function () {
+      hideRecurringDeficiencyTile();
+    });
+  }
+
+  if (recurringDeficiencyTileEl) {
+    recurringDeficiencyTileEl.addEventListener("mouseenter", pauseRecurringDeficiencyTileTimer);
+    recurringDeficiencyTileEl.addEventListener("focusin", pauseRecurringDeficiencyTileTimer);
+    recurringDeficiencyTileEl.addEventListener("mouseleave", function () {
+      if (recurringDeficiencyTileEl && !recurringDeficiencyTileEl.hidden) {
+        startRecurringDeficiencyTileTimer(false);
+      }
+    });
+    recurringDeficiencyTileEl.addEventListener("focusout", function (e) {
+      if (
+        recurringDeficiencyTileEl &&
+        !recurringDeficiencyTileEl.hidden &&
+        !recurringDeficiencyTileEl.contains(e.relatedTarget)
+      ) {
+        startRecurringDeficiencyTileTimer(false);
+      }
+    });
+  }
+
+  if (settingsRecurringBandsEl) {
+    settingsRecurringBandsEl.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute("data-recurring-band") != null) {
+        handleRecurringDeficiencyBandToggle(
+          t.getAttribute("data-recurring-band"),
+          !!t.checked
+        );
+      }
+    });
+  }
+
+  if (settingsRecurringOpenBtn) {
+    settingsRecurringOpenBtn.addEventListener("click", function () {
+      openRecurringDeficiencyModal();
+    });
+  }
+
+  if (settingsRecurringIgnoredListEl) {
+    settingsRecurringIgnoredListEl.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-recurring-unignore-key]");
+      if (btn) {
+        unignoreRecurringDeficiencyKey(
+          btn.getAttribute("data-recurring-unignore-key")
+        );
+      }
+    });
+  }
+
+  if (settingsRecurringIgnoredClearBtn) {
+    settingsRecurringIgnoredClearBtn.addEventListener(
+      "click",
+      clearIgnoredRecurringDeficiencies
+    );
+  }
+
+  if (settingsRecurringIgnoreSelectEl) {
+    settingsRecurringIgnoreSelectEl.addEventListener("change", function () {
+      if (settingsRecurringIgnoreAddBtn) {
+        settingsRecurringIgnoreAddBtn.disabled =
+          !settingsRecurringIgnoreSelectEl.value;
+      }
+    });
+  }
+
+  if (settingsRecurringIgnoreAddBtn) {
+    settingsRecurringIgnoreAddBtn.addEventListener("click", function () {
+      var key =
+        settingsRecurringIgnoreSelectEl &&
+        settingsRecurringIgnoreSelectEl.value;
+      if (!key) return;
+      ignoreRecurringDeficiencyKey(key);
+    });
+  }
+
+  if (settingsModalTabsEl) {
+    settingsModalTabsEl.addEventListener("click", function (e) {
+      var tab = e.target.closest("[data-settings-tab]");
+      if (!tab || tab.hidden) return;
+      setSettingsActiveTab(tab.getAttribute("data-settings-tab"));
+    });
+  }
+
+  if (settingsSimplerOptionsEl) {
+    settingsSimplerOptionsEl.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute("data-simpler-option")) {
+        setAppSimplerOption(
+          t.getAttribute("data-simpler-option"),
+          !!t.checked
+        );
+      }
+    });
+  }
+
   if (microGapsModalEl) {
     microGapsModalEl.addEventListener("click", function (e) {
       if (e.target.closest('[data-action="close-micro-gaps-modal"]')) {
@@ -45828,6 +47743,23 @@
       }
       if (t === microGapsWeeksEl) {
         renderMicroGapsReeatFoods();
+        renderMicroGapsAiPreview();
+        return;
+      }
+      if (t.getAttribute && t.getAttribute("data-recurring-prompt-band") != null) {
+        var bandBoxes = microGapsRecurringBandOptionsEl
+          ? microGapsRecurringBandOptionsEl.querySelectorAll(
+              'input[type="checkbox"][data-recurring-prompt-band]'
+            )
+          : [];
+        var picked = [];
+        for (var bIdx = 0; bIdx < bandBoxes.length; bIdx++) {
+          if (bandBoxes[bIdx].checked) {
+            picked.push(bandBoxes[bIdx].getAttribute("data-recurring-prompt-band"));
+          }
+        }
+        recurringDeficiencyPromptBands = normalizeRecurringDeficiencyBandIds(picked);
+        syncMicroGapsRecurringBandsUi();
         renderMicroGapsAiPreview();
         return;
       }
@@ -46170,6 +48102,10 @@
     }
     if (microGapsModalEl && !microGapsModalEl.hidden) {
       closeMicroGapsModal();
+      return;
+    }
+    if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) {
+      closeRecurringDeficiencyModal();
       return;
     }
     if (tdeeHrZonesModalEl && !tdeeHrZonesModalEl.hidden) {
@@ -47729,12 +49665,13 @@
       return;
     }
     if (e.key === "l" || e.key === "L") {
-      if (!dashboardLongevityToggleEl) return;
+      if (appSimplerOptions.hideLongevity || !dashboardLongevityToggleEl) return;
       e.preventDefault();
       dashboardLongevityToggleEl.click();
       return;
     }
     if (e.key === "a" || e.key === "A") {
+      if (appSimplerOptions.hideNutrients) return;
       e.preventDefault();
       if (dashboardAnalysisToggleEl) dashboardAnalysisToggleEl.click();
       else toggleAnalysisShortcut();
@@ -50321,6 +52258,7 @@
     applyLoadedAppStateToUi();
     applyInitialLongevityHash();
     if (!maybeAutoImportSampleFoodsAndShowStarterGuide()) maybeScrollToFoodEntryOnBoot();
+    maybeShowRecurringDeficiencyWarningOnBoot();
   }
 
   loadAppConfig(function () {

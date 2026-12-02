@@ -234,6 +234,8 @@ var NutrientsPersist = (function () {
     GUEST_NUTRIENT_EXCESS: "nutrients_guest_nutrient_excess",
     GUEST_NUTRIENT_EXCESS_THRESHOLD: "nutrients_guest_nutrient_excess_threshold",
     GUEST_COVERAGE_CLICK_ACTION: "nutrients_guest_coverage_click_action",
+    GUEST_RECURRING_DEFICIENCY_WARNING: "nutrients_guest_recurring_deficiency_warning",
+    GUEST_APP_SIMPLER_OPTIONS: "nutrients_guest_app_simpler_options",
     ORPHAN_LEGACY: "nutrients_orphan_legacy",
     EXERCISE_DEFINITIONS: "nutrients_exercise_definitions",
     DAY_EXERCISES: "nutrients_day_exercises",
@@ -316,6 +318,16 @@ var NutrientsPersist = (function () {
       experimentalWeek: null,
       breakfastFoods: [],
       breakfastMissingBelowPct: null,
+      recurringDeficiencyWarning: {
+        bands: ["0-20", "20-50", "50-75"],
+        mutedWeekKey: null,
+        ignoredKeys: [],
+      },
+      appSimplerOptions: {
+        hideLongevity: false,
+        hideExercise: false,
+        hideNutrients: false,
+      },
     };
   }
 
@@ -1300,6 +1312,99 @@ var NutrientsPersist = (function () {
     }
   }
 
+  var RECURRING_DEFICIENCY_BAND_IDS = ["0-20", "20-50", "50-75", "75-85"];
+  var DEFAULT_RECURRING_DEFICIENCY_BANDS = ["0-20", "20-50", "50-75"];
+
+  function normalizeRecurringDeficiencyWarning(value) {
+    var src = value && typeof value === "object" ? value : null;
+    var bands;
+    if (src && Array.isArray(src.bands)) {
+      var seen = {};
+      src.bands.forEach(function (id) {
+        seen[String(id)] = true;
+      });
+      bands = RECURRING_DEFICIENCY_BAND_IDS.filter(function (id) {
+        return !!seen[id];
+      });
+    } else {
+      bands = DEFAULT_RECURRING_DEFICIENCY_BANDS.slice();
+    }
+    var mutedWeekKey =
+      src &&
+      typeof src.mutedWeekKey === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(src.mutedWeekKey)
+        ? src.mutedWeekKey
+        : null;
+    var ignoredKeys = [];
+    if (src && Array.isArray(src.ignoredKeys)) {
+      var seenIgnored = {};
+      src.ignoredKeys.forEach(function (k) {
+        if (typeof k !== "string") return;
+        var clean = k.trim();
+        if (!clean || seenIgnored[clean]) return;
+        seenIgnored[clean] = true;
+        ignoredKeys.push(clean);
+      });
+    }
+    return {
+      bands: bands,
+      mutedWeekKey: mutedWeekKey,
+      ignoredKeys: ignoredKeys,
+    };
+  }
+
+  function getRecurringDeficiencyWarning() {
+    if (currentUserId()) {
+      return normalizeRecurringDeficiencyWarning(
+        getSetting("recurringDeficiencyWarning")
+      );
+    }
+    var raw = safeGet(KEYS.GUEST_RECURRING_DEFICIENCY_WARNING);
+    if (!raw) return normalizeRecurringDeficiencyWarning(null);
+    try {
+      return normalizeRecurringDeficiencyWarning(JSON.parse(raw));
+    } catch (e) {
+      return normalizeRecurringDeficiencyWarning(null);
+    }
+  }
+
+  function setRecurringDeficiencyWarning(value) {
+    var next = normalizeRecurringDeficiencyWarning(value);
+    if (currentUserId()) {
+      return setSetting("recurringDeficiencyWarning", next);
+    }
+    return safeSet(KEYS.GUEST_RECURRING_DEFICIENCY_WARNING, JSON.stringify(next));
+  }
+
+  function normalizeAppSimplerOptions(value) {
+    return {
+      hideLongevity: !!(value && value.hideLongevity),
+      hideExercise: !!(value && value.hideExercise),
+      hideNutrients: !!(value && value.hideNutrients),
+    };
+  }
+
+  function getAppSimplerOptions() {
+    if (currentUserId()) {
+      return normalizeAppSimplerOptions(getSetting("appSimplerOptions"));
+    }
+    var raw = safeGet(KEYS.GUEST_APP_SIMPLER_OPTIONS);
+    if (!raw) return normalizeAppSimplerOptions(null);
+    try {
+      return normalizeAppSimplerOptions(JSON.parse(raw));
+    } catch (e) {
+      return normalizeAppSimplerOptions(null);
+    }
+  }
+
+  function setAppSimplerOptions(value) {
+    var next = normalizeAppSimplerOptions(value);
+    if (currentUserId()) {
+      return setSetting("appSimplerOptions", next);
+    }
+    return safeSet(KEYS.GUEST_APP_SIMPLER_OPTIONS, JSON.stringify(next));
+  }
+
   var SKIP_TEXT_MIGRATION_KEYS = {
     nutrients_users: true,
     nutrients_session: true,
@@ -1510,5 +1615,9 @@ var NutrientsPersist = (function () {
     setCoverageClickAction: setCoverageClickAction,
     hasSeenStarterGuide: hasSeenStarterGuide,
     markStarterGuideSeen: markStarterGuideSeen,
+    getRecurringDeficiencyWarning: getRecurringDeficiencyWarning,
+    setRecurringDeficiencyWarning: setRecurringDeficiencyWarning,
+    getAppSimplerOptions: getAppSimplerOptions,
+    setAppSimplerOptions: setAppSimplerOptions,
   };
 })();

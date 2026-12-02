@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrients — Week meals</title>
-  <link rel="stylesheet" href="styles.css?t=1795688600">
+  <link rel="stylesheet" href="styles.css?t=1796220001">
 </head>
 <body class="show-daily-intake-icons day-entry-guided">
   <svg class="app-icon-symbols" width="0" height="0" aria-hidden="true" focusable="false">
@@ -2116,6 +2116,50 @@
     <span>Saved</span>
   </div>
 
+  <div id="recurring-deficiency-banner" class="recurring-deficiency-banner" role="region" aria-label="Recurring nutrient deficiencies warning" hidden>
+    <div class="recurring-deficiency-banner__head">
+      <span class="recurring-deficiency-banner__badge" aria-hidden="true">!</span>
+      <div class="recurring-deficiency-banner__title-wrap">
+        <strong class="recurring-deficiency-banner__title">Recurring nutrient deficiencies</strong>
+        <span id="recurring-deficiency-banner-subtitle" class="recurring-deficiency-banner__subtitle"></span>
+      </div>
+      <button type="button" id="recurring-deficiency-banner-close" class="recurring-deficiency-banner__close" aria-label="Dismiss recurring deficiency warning">×</button>
+    </div>
+    <div class="recurring-deficiency-banner__types">
+      <button type="button" id="recurring-deficiency-banner-nonstored" class="recurring-deficiency-banner__type" data-recurring-banner-tab="nonstored">
+        <span class="recurring-deficiency-banner__type-label">Non-storage (3+ days/wk)</span>
+        <span id="recurring-deficiency-banner-nonstored-count" class="recurring-deficiency-banner__type-count"></span>
+      </button>
+      <button type="button" id="recurring-deficiency-banner-overall" class="recurring-deficiency-banner__type" data-recurring-banner-tab="overall">
+        <span class="recurring-deficiency-banner__type-label">Weekly averages (same range)</span>
+        <span id="recurring-deficiency-banner-overall-count" class="recurring-deficiency-banner__type-count"></span>
+      </button>
+    </div>
+    <div class="recurring-deficiency-banner__actions">
+      <button type="button" id="recurring-deficiency-banner-review" class="recurring-deficiency-banner__review">Review</button>
+      <button type="button" id="recurring-deficiency-banner-dismiss" class="recurring-deficiency-banner__dismiss">Dismiss</button>
+    </div>
+    <label class="recurring-deficiency-banner__mute">
+      <input type="checkbox" id="recurring-deficiency-banner-never-show">
+      <span>Never show this again <span class="recurring-deficiency-banner__mute-sub">(brief tile on load until next week)</span></span>
+    </label>
+  </div>
+
+  <div id="recurring-deficiency-tile" class="recurring-deficiency-tile" role="status" aria-live="polite" hidden>
+    <button type="button" id="recurring-deficiency-tile-open" class="recurring-deficiency-tile__btn">
+      <span class="recurring-deficiency-tile__badge" aria-hidden="true">!</span>
+      <span class="recurring-deficiency-tile__text">
+        <span class="recurring-deficiency-tile__title-row">
+          <strong class="recurring-deficiency-tile__title">Recurring deficiencies</strong>
+          <span id="recurring-deficiency-tile-countdown" class="recurring-deficiency-tile__countdown" aria-hidden="true">3s</span>
+        </span>
+        <span id="recurring-deficiency-tile-meta" class="recurring-deficiency-tile__meta"></span>
+      </span>
+    </button>
+    <button type="button" id="recurring-deficiency-tile-close" class="recurring-deficiency-tile__close" aria-label="Dismiss recurring deficiency notice">×</button>
+    <span id="recurring-deficiency-tile-bar" class="recurring-deficiency-tile__bar" aria-hidden="true"></span>
+  </div>
+
   <div id="import-all-meals-modal" class="modal" hidden>
     <div class="modal__backdrop" data-action="close-import-all-meals-modal"></div>
     <div class="modal__panel modal__panel--wide" role="dialog" aria-modal="true" aria-labelledby="import-all-meals-modal-title">
@@ -2498,6 +2542,13 @@
       </header>
       <div class="import-modal__body">
         <p id="micro-gaps-modal-hint" class="import-modal__hint">Builds a prompt from your current week averages and % DV. Copy it, then use ChatGPT or Claude for food ideas you can add to your day notes.</p>
+        <div id="micro-gaps-recurring-bands" class="micro-gaps-modal__recurring-bands" hidden>
+          <div class="micro-gaps-modal__recurring-bands-head">
+            <span class="import-ai-panel__label">Deficiency ranges to include</span>
+            <span id="micro-gaps-recurring-summary" class="micro-gaps-modal__recurring-summary"></span>
+          </div>
+          <div id="micro-gaps-recurring-band-options" class="recurring-deficiency__band-checks" role="group" aria-label="Deficiency percent ranges for prompt builder"></div>
+        </div>
         <fieldset class="import-all-mode micro-gaps-modal__mode">
           <legend id="micro-gaps-mode-legend" class="import-all-mode__legend">How to fill gaps</legend>
           <label class="import-all-mode__option">
@@ -2589,6 +2640,115 @@
   <div id="micro-gaps-additional-help-popover" class="micro-gaps-additional-help-popover" role="note" hidden>
     <p class="micro-gaps-additional-help-popover__text">Ordering from a food app with build-your-own options? Copy the customization choices (bases, proteins, toppings, sauces) from the app and paste them here. The AI will pick the choices that best fill your nutrient gaps.</p>
     <img class="micro-gaps-additional-help-popover__img" src="assets/fill-gaps-order-customization-example.jpg" width="1200" height="700" alt="A restaurant app's Custom Organic Bowl options on the left, and the same choices pasted into this box on the right.">
+  </div>
+
+  <div id="recurring-deficiency-modal" class="modal" hidden>
+    <div class="modal__backdrop" data-action="close-recurring-deficiency-modal"></div>
+    <div class="modal__panel modal__panel--wide recurring-deficiency-modal__panel" role="dialog" aria-modal="true" aria-labelledby="recurring-deficiency-modal-title">
+      <header class="modal__header recurring-deficiency-modal__header">
+        <div class="recurring-deficiency-modal__title-row">
+          <span class="recurring-deficiency-modal__warn-badge" aria-hidden="true">!</span>
+          <div class="recurring-deficiency-modal__title-copy">
+            <h3 id="recurring-deficiency-modal-title" class="modal__title">Recurring nutrient deficiencies</h3>
+            <p id="recurring-deficiency-modal-subtitle" class="modal__subtitle"></p>
+          </div>
+          <div class="recurring-deficiency-modal__header-tools">
+            <button type="button" id="recurring-deficiency-advanced-toggle" class="recurring-deficiency-modal__advanced-btn" aria-pressed="false" aria-controls="recurring-deficiency-tools" title="Show % range settings and Ignore controls">
+              <svg class="btn-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><use href="#icon-sliders"></use></svg>
+              <span>Advanced</span>
+            </button>
+            <button type="button" class="recurring-deficiency-modal__close-x" data-action="close-recurring-deficiency-modal" aria-label="Close">×</button>
+          </div>
+        </div>
+      </header>
+      <div class="recurring-deficiency-modal__body">
+        <p id="recurring-deficiency-empty" class="recurring-deficiency-modal__empty" hidden></p>
+
+        <div id="recurring-deficiency-step-details" class="recurring-deficiency-details">
+          <div class="recurring-deficiency-tabs" role="tablist" aria-label="Recurring deficiency types">
+            <button type="button" id="recurring-deficiency-tab-nonstored" class="recurring-deficiency-tabs__tab" role="tab" aria-selected="true" aria-controls="recurring-deficiency-nonstored-section" data-recurring-tab="nonstored">
+              <span>Non-storage (3+ days)</span>
+              <span id="recurring-deficiency-tab-nonstored-count" class="recurring-deficiency-tabs__count">0</span>
+            </button>
+            <button type="button" id="recurring-deficiency-tab-overall" class="recurring-deficiency-tabs__tab" role="tab" aria-selected="false" aria-controls="recurring-deficiency-overall-section" data-recurring-tab="overall">
+              <span>Weekly averages</span>
+              <span id="recurring-deficiency-tab-overall-count" class="recurring-deficiency-tabs__count">0</span>
+            </button>
+          </div>
+          <section id="recurring-deficiency-nonstored-section" class="recurring-deficiency-modal__section" role="tabpanel" aria-labelledby="recurring-deficiency-tab-nonstored">
+            <p class="recurring-deficiency-modal__section-hint">Nutrients your body stores poorly that consistently fell under the range ceiling on at least 3 logged days in both weeks.</p>
+            <div id="recurring-deficiency-nonstored-list" class="recurring-deficiency-modal__groups"></div>
+          </section>
+          <section id="recurring-deficiency-overall-section" class="recurring-deficiency-modal__section" role="tabpanel" aria-labelledby="recurring-deficiency-tab-overall" hidden>
+            <p class="recurring-deficiency-modal__section-hint">All scored nutrients whose weekly average %&nbsp;DV consistently landed in the exact same deficiency range in both weeks.</p>
+            <div id="recurring-deficiency-overall-list" class="recurring-deficiency-modal__groups"></div>
+          </section>
+        </div>
+
+        <section id="recurring-deficiency-prompt-box" class="recurring-deficiency-modal__prompt" aria-label="Ask AI for foods to add to your life">
+          <div class="recurring-deficiency-modal__prompt-head">
+            <span class="recurring-deficiency-modal__prompt-label">Ask AI for foods to add to your life</span>
+            <p class="recurring-deficiency-modal__prompt-sub">Choose % ranges to send to the Prompt Builder so you can ask ChatGPT or Claude for practical foods and variety alternates.</p>
+            <div id="recurring-deficiency-prompt-bands" class="recurring-deficiency__band-checks" role="group" aria-label="Percent ranges to include when asking AI for foods to add"></div>
+          </div>
+          <div class="recurring-deficiency-modal__prompt-actions">
+            <button type="button" id="recurring-deficiency-open-prompt" class="recurring-deficiency-modal__prompt-cta">
+              <span class="recurring-deficiency-modal__prompt-cta-icon" aria-hidden="true">✦</span>
+              <span>Ask AI for foods to add</span>
+            </button>
+            <span id="recurring-deficiency-prompt-note" class="recurring-deficiency-modal__prompt-note"></span>
+          </div>
+        </section>
+
+        <div id="recurring-deficiency-tools" class="recurring-deficiency-tools" hidden>
+          <div class="recurring-deficiency-tools__nav" role="tablist" aria-label="Advanced settings" aria-orientation="vertical">
+            <button type="button" id="recurring-deficiency-tool-btn-ranges" class="recurring-deficiency-tools__nav-btn" role="tab" aria-selected="true" aria-controls="recurring-deficiency-ranges-panel" data-recurring-tool="ranges">
+              <span class="recurring-deficiency-tools__dot" aria-hidden="true"></span>
+              <span class="recurring-deficiency-tools__nav-label">Track % ranges</span>
+            </button>
+            <button type="button" id="recurring-deficiency-tool-btn-ignored" class="recurring-deficiency-tools__nav-btn" role="tab" aria-selected="false" aria-controls="recurring-deficiency-ignored-section" data-recurring-tool="ignored">
+              <span class="recurring-deficiency-tools__dot" aria-hidden="true"></span>
+              <span class="recurring-deficiency-tools__nav-label">Ignored</span>
+              <span id="recurring-deficiency-ignored-nav-count" class="recurring-deficiency-tools__nav-count" hidden>0</span>
+            </button>
+          </div>
+          <div class="recurring-deficiency-tools__stage">
+            <section id="recurring-deficiency-ranges-panel" class="recurring-deficiency-tools__panel" role="tabpanel" aria-labelledby="recurring-deficiency-tool-btn-ranges" data-recurring-tool-panel="ranges">
+              <div class="recurring-deficiency-tools__panel-head">
+                <span class="recurring-deficiency-modal__prompt-label">Track how deficient (%&nbsp;DV ranges)</span>
+                <span id="recurring-deficiency-ranges-summary-val" class="recurring-deficiency-modal__ranges-summary-val"></span>
+              </div>
+              <p class="recurring-deficiency-modal__prompt-sub">Choose which %&nbsp;DV ranges trigger recurring warnings and appear above.</p>
+              <div id="recurring-deficiency-warn-bands" class="recurring-deficiency__band-checks" role="group" aria-label="Adjust warned percent ranges">
+                <label class="recurring-deficiency__band-check recurring-deficiency__band-check--red"><input type="checkbox" data-recurring-band="0-20" checked><span>0–20%</span></label>
+                <label class="recurring-deficiency__band-check recurring-deficiency__band-check--orange"><input type="checkbox" data-recurring-band="20-50" checked><span>20–50%</span></label>
+                <label class="recurring-deficiency__band-check recurring-deficiency__band-check--yellow"><input type="checkbox" data-recurring-band="50-75" checked><span>50–75%</span></label>
+                <label class="recurring-deficiency__band-check recurring-deficiency__band-check--lime"><input type="checkbox" data-recurring-band="75-85"><span>75–85%</span></label>
+              </div>
+            </section>
+
+            <section id="recurring-deficiency-ignored-section" class="recurring-deficiency-tools__panel recurring-deficiency-modal__ignored" role="tabpanel" aria-labelledby="recurring-deficiency-tool-btn-ignored" data-recurring-tool-panel="ignored" hidden>
+              <div class="recurring-deficiency-modal__ignored-head">
+                <span id="recurring-deficiency-ignored-title" class="recurring-deficiency-modal__ignored-title">Ignored deficiencies</span>
+                <span id="recurring-deficiency-ignored-count" class="recurring-deficiency-modal__ignored-count"></span>
+              </div>
+              <p id="recurring-deficiency-ignored-empty" class="recurring-deficiency-modal__ignored-empty" hidden>No deficiencies ignored. Click Ignore on any nutrient above, or manage ignored items in Settings.</p>
+              <ul id="recurring-deficiency-ignored-list" class="recurring-deficiency-modal__ignored-list"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+      <footer class="modal__footer modal__footer--split recurring-deficiency-modal__footer">
+        <div class="recurring-deficiency-modal__footer-row">
+          <label class="recurring-deficiency-modal__mute">
+            <input type="checkbox" id="recurring-deficiency-never-show">
+            <span>Never show this again <span class="recurring-deficiency-modal__mute-sub">(minimized tile on load until next week)</span></span>
+          </label>
+          <button type="button" id="recurring-deficiency-modal-done" class="recurring-deficiency-modal__close-btn">Close</button>
+        </div>
+        <p class="recurring-deficiency-modal__footer-tip"><strong>Tip:</strong> The <strong>Misc deficiencies</strong> and <strong>Amino acid deficiencies</strong> toggles on the week view affect which nutrients are checked here.</p>
+      </footer>
+    </div>
   </div>
 
   <div id="micro-def-modal" class="modal" hidden>
@@ -3356,7 +3516,12 @@
       <header class="modal__header">
         <h3 id="settings-modal-title" class="modal__title">Settings</h3>
       </header>
+      <div id="settings-modal-tabs" class="settings-modal__tabs" role="tablist" aria-label="Settings sections">
+        <button type="button" id="settings-tab-general" class="settings-modal__tab" role="tab" aria-selected="true" aria-controls="settings-panel-general" data-settings-tab="general">General</button>
+        <button type="button" id="settings-tab-nutrients" class="settings-modal__tab" role="tab" aria-selected="false" aria-controls="settings-panel-nutrients" data-settings-tab="nutrients">Nutrients</button>
+      </div>
       <div class="settings-modal__body">
+        <div id="settings-panel-general" class="settings-modal__panel" role="tabpanel" aria-labelledby="settings-tab-general" data-settings-panel="general">
         <section class="settings-modal__section" aria-labelledby="settings-sex-heading">
           <h4 id="settings-sex-heading" class="settings-modal__heading" style="margin-top:10px;">Sex</h4>
           <p class="demographic__hint">Daily values for micro requirements (% DV). Percentages use the targets in <code>demographic-dv.js</code> for your selection.</p>
@@ -3431,6 +3596,98 @@
           </div>
           <div id="settings-macro-split-preview" class="settings-modal__macro-split-preview" hidden></div>
         </section>
+        <section class="settings-modal__section" aria-labelledby="settings-simpler-heading">
+          <h4 id="settings-simpler-heading" class="settings-modal__heading">Make the app simpler with these options:</h4>
+          <div id="settings-simpler-options" class="settings-modal__simpler-list">
+            <label class="settings-modal__simpler-option">
+              <input type="checkbox" id="settings-simpler-longevity" data-simpler-option="hideLongevity">
+              <span class="settings-modal__simpler-copy">
+                <span class="settings-modal__simpler-label">I don&rsquo;t care about longevity</span>
+                <span class="settings-modal__simpler-desc">Hides the Longevity and wellness tab.</span>
+              </span>
+            </label>
+            <label class="settings-modal__simpler-option">
+              <input type="checkbox" id="settings-simpler-exercise" data-simpler-option="hideExercise">
+              <span class="settings-modal__simpler-copy">
+                <span class="settings-modal__simpler-label">I don&rsquo;t care to track exercise</span>
+                <span class="settings-modal__simpler-desc">Hides the Exercise Definitions tab.</span>
+              </span>
+            </label>
+            <label class="settings-modal__simpler-option">
+              <input type="checkbox" id="settings-simpler-nutrients" data-simpler-option="hideNutrients">
+              <span class="settings-modal__simpler-copy">
+                <span class="settings-modal__simpler-label">I don&rsquo;t care about nutrients</span>
+                <span class="settings-modal__simpler-desc">Hides the stacked nutrient bars above each day and the week, hides Misc / Amino acid / Excess toggles, hides the Run Analysis tab, and turns off recurring deficiency warnings.</span>
+              </span>
+            </label>
+          </div>
+        </section>
+        </div>
+        <div id="settings-panel-nutrients" class="settings-modal__panel" role="tabpanel" aria-labelledby="settings-tab-nutrients" data-settings-panel="nutrients" hidden>
+        <section id="settings-nutrients-toggles-section" class="settings-modal__section" aria-labelledby="settings-nutrients-toggles-heading">
+          <h4 id="settings-nutrients-toggles-heading" class="settings-modal__heading" style="margin-top:10px;">Nutrient toggles</h4>
+          <p class="settings-modal__hint">Choose whether amino acids, miscellaneous nutrients, and excess (&gt;100%) appear in stacked bars, requirements, and recurring deficiency checks.</p>
+          <div id="settings-nutrients-toggles" class="settings-modal__nutrients-toggles misc-deficiencies-toggle-group">
+            <span class="amino-deficiencies-control">
+              <button type="button" id="settings-amino-toggle" class="analysis-nonstored-toggle" data-amino-deficiencies-toggle aria-pressed="true" title="When on, shortfall bars and requirements include amino acids. Turn off to hide them. The menu chooses essential amino acids only or all amino acids.">
+                <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
+                <span class="analysis-nonstored-toggle__label">Amino acid deficiencies</span>
+              </button>
+              <button type="button" class="misc-deficiencies-amino__btn" data-misc-deficiencies-amino-menu aria-expanded="false" aria-haspopup="menu" aria-controls="misc-deficiencies-amino-menu" aria-label="Amino acid deficiencies: Essential amino acids only. Change which amino acids appear in shortfall bars and requirements." title="Choose essential or all amino acids">
+                <span class="misc-deficiencies-amino__chevron" aria-hidden="true"></span>
+              </button>
+            </span>
+            <span class="misc-deficiencies-control">
+              <button type="button" id="settings-misc-toggle" class="analysis-nonstored-toggle" data-misc-deficiencies-toggle aria-pressed="true" title="When on, shortfall bars and requirements include flavonoids, antioxidants, polyphenols, fiber, and chloride. Turn off to hide those groups.">
+                <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
+                <span class="analysis-nonstored-toggle__label">Misc deficiencies</span>
+              </button>
+              <button type="button" class="misc-deficiencies-help__btn" data-misc-deficiencies-help aria-expanded="false" aria-controls="misc-deficiencies-help-popover" aria-label="About Misc deficiencies" title="About Misc deficiencies">
+                <svg class="misc-deficiencies-help__icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+                  <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
+                  <path d="M8 7.1v4.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>
+                  <circle cx="8" cy="4.75" r="0.7" fill="currentColor"></circle>
+                </svg>
+              </button>
+            </span>
+            <span class="nutrient-excess-control">
+              <button type="button" id="settings-excess-toggle" class="analysis-nonstored-toggle" data-nutrient-excess-toggle aria-pressed="false" title="When on, stacked bars add a black range for nutrients over 100% of the daily target.">
+                <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
+                <span class="analysis-nonstored-toggle__label">Excess</span>
+              </button>
+              <button type="button" class="nutrient-excess-threshold__btn" data-nutrient-excess-threshold-menu aria-expanded="false" aria-haspopup="menu" aria-controls="nutrient-excess-threshold-menu" aria-label="Excess threshold: Greater than 100% (default). Choose how far over the daily target counts as excess." title="Choose excess cutoff">
+                <span class="nutrient-excess-threshold__sep" aria-hidden="true"></span>
+                <span class="nutrient-excess-threshold__chevron" aria-hidden="true"></span>
+              </button>
+            </span>
+          </div>
+        </section>
+        <section class="settings-modal__section" aria-labelledby="settings-recurring-deficiency-heading">
+          <h4 id="settings-recurring-deficiency-heading" class="settings-modal__heading">Consistent deficient nutrients (weeks or 3+ days)</h4>
+          <p class="settings-modal__hint">Warn on app load when the same micronutrient shortfalls repeat across two weeks (non-storage nutrients on 3+ days in both weeks, or overall weekly averages in the same %&nbsp;DV range).</p>
+          <div id="settings-recurring-bands" class="recurring-deficiency__band-checks" role="group" aria-label="Warned deficiency percent ranges">
+            <label class="recurring-deficiency__band-check recurring-deficiency__band-check--red"><input type="checkbox" data-recurring-band="0-20" checked><span>0–20%</span></label>
+            <label class="recurring-deficiency__band-check recurring-deficiency__band-check--orange"><input type="checkbox" data-recurring-band="20-50" checked><span>20–50%</span></label>
+            <label class="recurring-deficiency__band-check recurring-deficiency__band-check--yellow"><input type="checkbox" data-recurring-band="50-75" checked><span>50–75%</span></label>
+            <label class="recurring-deficiency__band-check recurring-deficiency__band-check--lime"><input type="checkbox" data-recurring-band="75-85"><span>75–85%</span></label>
+          </div>
+          <div class="settings-modal__recurring-actions">
+            <button type="button" id="settings-recurring-open" class="settings-modal__calc-link">Check &amp; open warning</button>
+            <span id="settings-recurring-status" class="settings-modal__field-note"></span>
+          </div>
+          <div class="settings-modal__recurring-ignored">
+            <div class="settings-modal__recurring-ignored-head">
+              <span class="settings-modal__recurring-ignored-label">Ignored deficiencies</span>
+              <button type="button" id="settings-recurring-ignored-clear" class="settings-modal__recurring-ignored-clear" hidden>Clear all</button>
+            </div>
+            <div class="settings-modal__recurring-ignore-add-row">
+              <select id="settings-recurring-ignore-select" class="settings-modal__select settings-modal__recurring-ignore-select" aria-label="Choose nutrient to ignore"></select>
+              <button type="button" id="settings-recurring-ignore-add" class="settings-modal__recurring-ignore-add-btn" disabled>Ignore</button>
+            </div>
+            <div id="settings-recurring-ignored-list" class="settings-modal__recurring-ignored-list"></div>
+          </div>
+        </section>
+        </div>
       </div>
       <footer class="modal__footer">
         <button type="button" id="settings-modal-done" class="modal__done">Done</button>
@@ -3941,8 +4198,8 @@
 
   <script src="demographic-dv.js?t=1786025202"></script>
   <script src="longevity-dv.js?t=1784087916"></script>
-  <script src="persist.js?t=1795688800"></script>
-  <script src="app.js?t=1795688800"></script>
+  <script src="persist.js?t=1796220000"></script>
+  <script src="app.js?t=1796220001"></script>
   <script
     src="harness-ai.js"
     defer

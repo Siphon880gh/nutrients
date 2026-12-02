@@ -252,6 +252,16 @@ One settings document per user:
   },
   breakfastFoods: string[]          // Breakfast analysis: food definition names checked as the usual breakfast; servings come from the day picked each run
   breakfastMissingBelowPct: null | 10 | 20 | 33  // Breakfast analysis: a nutrient under this percent of its daily target counts as missing. null counts only a complete miss (no amount)
+  recurringDeficiencyWarning: {     // Startup 2-week recurring deficiency warning prefs (guest fallback: nutrients_guest_recurring_deficiency_warning)
+    bands: Array<"0-20" | "20-50" | "50-75" | "75-85">, // enabled % DV bands; default ["0-20", "20-50", "50-75"]
+    mutedWeekKey: string | null,    // Monday YYYY-MM-DD when "Never show this again" was ticked (resets next calendar week)
+    ignoredKeys: string[]           // nutrient keys ignored from recurring deficiency warnings (shown muted in modal & manageable in Settings)
+  },
+  appSimplerOptions: {              // Settings "Make the app simpler with these options:" toggles (guest fallback: nutrients_guest_app_simpler_options)
+    hideLongevity: boolean,         // hide Longevity and wellness tab
+    hideExercise: boolean,          // hide Exercise Definitions tab
+    hideNutrients: boolean          // hide stacked bars at food entry, misc/amino/excess toggles, Run Analysis tab, and recurring deficiency warnings
+  }
 }
 ```
 
