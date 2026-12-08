@@ -320,6 +320,11 @@
   var recurringDeficiencyActiveTab = "nonstored";
   var recurringDeficiencyAdvancedOpen = false;
   var recurringDeficiencyActiveTool = "ranges";
+  var recurringDeficiencyModalLoadingEl = document.getElementById(
+    "recurring-deficiency-modal-loading"
+  );
+  var recurringDeficiencyRefreshSeq = 0;
+  var recurringDeficiencyLoadingTimer = null;
   var healthTimelineModalTitleEl = document.getElementById("health-timeline-modal-title");
   var healthTimelineModalSubtitleEl = document.getElementById(
     "health-timeline-modal-subtitle"
@@ -5153,26 +5158,107 @@
     );
   }
 
-  function recurringDeficiencyWeekWindow(nowDate) {
+  function recurringDeficiencyWeekWindow(nowDate, anchorMondayKey) {
     var now = nowDate ? new Date(nowDate.getTime()) : new Date();
     var todayKey = toDateKey(now);
     var todayMon = mondayOf(now);
     var thisWeekMonKey = toDateKey(todayMon);
-    var dowMon0 = (now.getDay() + 6) % 7; // Mon=0 ... Wed=2, Thu=3 ... Sun=6
-    var week2IsCurrent = dowMon0 >= 3;
-    var week1MonKey = toDateKey(addDays(todayMon, week2IsCurrent ? -7 : -14));
-    var week2MonKey = week2IsCurrent
-      ? thisWeekMonKey
-      : toDateKey(addDays(todayMon, -7));
-    return {
-      thisWeekMonKey: thisWeekMonKey,
-      todayKey: todayKey,
-      week1MonKey: week1MonKey,
-      week2MonKey: week2MonKey,
-      week2IsCurrent: week2IsCurrent,
-      week1Label: formatWeekRangeLabel(week1MonKey),
-      week2Label: formatWeekRangeLabel(week2MonKey),
-    };
+
+    function windowFromWeekPair(week1MonKey, week2MonKey, week2IsCurrent) {
+      return {
+        thisWeekMonKey: thisWeekMonKey,
+        todayKey: todayKey,
+        week1MonKey: week1MonKey,
+        week2MonKey: week2MonKey,
+        week2IsCurrent: !!week2IsCurrent,
+        week1Label: formatWeekRangeLabel(week1MonKey),
+        week2Label: formatWeekRangeLabel(week2MonKey),
+      };
+    }
+
+    function calendarRelativeWindow() {
+      var dowMon0 = (now.getDay() + 6) % 7; // Mon=0 ... Wed=2, Thu=3 ... Sun=6
+      var week2IsCurrent = dowMon0 >= 3;
+      var week1MonKey = toDateKey(addDays(todayMon, week2IsCurrent ? -7 : -14));
+      var week2MonKey = week2IsCurrent
+        ? thisWeekMonKey
+        : toDateKey(addDays(todayMon, -7));
+      return windowFromWeekPair(week1MonKey, week2MonKey, week2IsCurrent);
+    }
+
+    if (anchorMondayKey) {
+      if (anchorMondayKey === thisWeekMonKey) {
+        return calendarRelativeWindow();
+      }
+      var anchorMon = parseDateKey(anchorMondayKey);
+      if (anchorMon) {
+        return windowFromWeekPair(
+          toDateKey(addDays(anchorMon, -7)),
+          anchorMondayKey,
+          false
+        );
+      }
+    }
+
+    return calendarRelativeWindow();
+  }
+
+  function recurringDeficiencyAnchorMondayKey() {
+    if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden && viewedWeekStart) {
+      return viewedWeekStart;
+    }
+    return null;
+  }
+
+  function setRecurringDeficiencyModalLoading(on) {
+    if (!recurringDeficiencyModalLoadingEl) return;
+    recurringDeficiencyModalLoadingEl.hidden = !on;
+    recurringDeficiencyModalLoadingEl.setAttribute(
+      "aria-hidden",
+      on ? "false" : "true"
+    );
+    if (recurringDeficiencyModalEl) {
+      recurringDeficiencyModalEl.classList.toggle(
+        "recurring-deficiency-modal--loading",
+        !!on
+      );
+    }
+    if (recurringDeficiencyStepDetailsEl) {
+      recurringDeficiencyStepDetailsEl.setAttribute("aria-busy", on ? "true" : "false");
+    }
+  }
+
+  function cancelRecurringDeficiencyModalRefresh() {
+    recurringDeficiencyRefreshSeq += 1;
+    if (recurringDeficiencyLoadingTimer != null) {
+      window.clearTimeout(recurringDeficiencyLoadingTimer);
+      recurringDeficiencyLoadingTimer = null;
+    }
+    setRecurringDeficiencyModalLoading(false);
+  }
+
+  function refreshRecurringDeficiencyModalAfterWeekChange() {
+    if (!recurringDeficiencyModalEl || recurringDeficiencyModalEl.hidden) return;
+    var seq = ++recurringDeficiencyRefreshSeq;
+    if (recurringDeficiencyLoadingTimer != null) {
+      window.clearTimeout(recurringDeficiencyLoadingTimer);
+    }
+    recurringDeficiencyLoadingTimer = window.setTimeout(function () {
+      if (seq !== recurringDeficiencyRefreshSeq) return;
+      setRecurringDeficiencyModalLoading(true);
+    }, 150);
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        if (seq !== recurringDeficiencyRefreshSeq) return;
+        var report = computeRecurringDeficienciesReport();
+        if (recurringDeficiencyLoadingTimer != null) {
+          window.clearTimeout(recurringDeficiencyLoadingTimer);
+          recurringDeficiencyLoadingTimer = null;
+        }
+        setRecurringDeficiencyModalLoading(false);
+        renderRecurringDeficiencyModal(report, false);
+      });
+    });
   }
 
   function recurringDayMealText(dateKey) {
@@ -5273,7 +5359,10 @@
   }
 
   function computeRecurringDeficienciesReport(nowDate) {
-    var win = recurringDeficiencyWeekWindow(nowDate);
+    var win = recurringDeficiencyWeekWindow(
+      nowDate,
+      recurringDeficiencyAnchorMondayKey()
+    );
     var week1 = recurringWeekDaysData(win.week1MonKey, false, win.todayKey);
     var week2 = recurringWeekDaysData(
       win.week2MonKey,
@@ -6146,6 +6235,7 @@
 
   function closeRecurringDeficiencyModal() {
     if (!recurringDeficiencyModalEl) return;
+    cancelRecurringDeficiencyModalRefresh();
     recurringDeficiencyModalEl.hidden = true;
     updateBodyModalOpen();
   }
@@ -36397,6 +36487,7 @@
     markTodayDay();
     refreshAll();
     updateDayClearButtons();
+    refreshRecurringDeficiencyModalAfterWeekChange();
   }
 
   function stepViewedWeek(deltaWeeks) {
@@ -49551,6 +49642,25 @@
     syncAppNavShortcutHintVisibility();
   }
 
+  function handleRecurringDeficiencyWeekNavArrow(e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return false;
+    if (anyAppNavModifierDown(e)) return false;
+    if (!recurringDeficiencyModalEl || recurringDeficiencyModalEl.hidden) return false;
+    var focusEl = document.activeElement;
+    if (
+      focusEl &&
+      recurringDeficiencyModalEl.contains(focusEl) &&
+      (focusEl.tagName === "INPUT" ||
+        focusEl.tagName === "TEXTAREA" ||
+        focusEl.tagName === "SELECT")
+    ) {
+      return false;
+    }
+    e.preventDefault();
+    stepViewedWeek(e.key === "ArrowLeft" ? -1 : 1);
+    return true;
+  }
+
   function handleRequirementsAnalysisArrow(e) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return false;
     if (anyAppNavModifierDown(e)) return false;
@@ -49575,6 +49685,7 @@
 
   function handleAppNavShortcutKey(e) {
     if (e.defaultPrevented || e.repeat) return;
+    if (handleRecurringDeficiencyWeekNavArrow(e)) return;
     if (handleRequirementsAnalysisArrow(e)) return;
     if (isAppNavShortcutBlockedTarget(document.activeElement)) return;
     if (handleAnalysisPickerShortcut(e)) return;
