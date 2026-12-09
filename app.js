@@ -13640,6 +13640,11 @@
     importErrorEl.textContent = message;
   }
 
+  function isIncomingAddModalOpen() {
+    var el = document.getElementById("incoming-add-modal");
+    return !!(el && !el.hidden);
+  }
+
   function updateBodyModalOpen() {
     var open =
       (importAllMealsModalEl && !importAllMealsModalEl.hidden) ||
@@ -13682,6 +13687,7 @@
       (settingsModalEl && !settingsModalEl.hidden) ||
       (authSignupModalEl && !authSignupModalEl.hidden) ||
       (authLoginModalEl && !authLoginModalEl.hidden) ||
+      isIncomingAddModalOpen() ||
       (tdeeCalculatorModalEl && !tdeeCalculatorModalEl.hidden) ||
       (tdeeHrZonesModalEl && !tdeeHrZonesModalEl.hidden) ||
       (tdeeRpeModalEl && !tdeeRpeModalEl.hidden) ||
@@ -28852,6 +28858,7 @@
     applyLoadedAppStateToUi();
     maybeAutoImportSampleFoodsAndShowStarterGuide();
     maybeShowRecurringDeficiencyWarningOnBoot();
+    resumeIncomingAddAfterAuth();
   }
 
   function submitAuthSignup() {
@@ -52359,6 +52366,397 @@
     persist.applyFoodTextMigrations(foodTextMigrations);
   }
 
+  // ---- Incoming "Add to Nutrients" link (e.g. from the Recipes app) ----
+  // ?add=<name>&kcal=&carbs=&protein=&fats=&servings=&source=&recipe=
+  var INCOMING_ADD_STORAGE_KEY = "nutrients_pending_incoming_add";
+  var INCOMING_ADD_PARAM_KEYS = [
+    "add",
+    "kcal",
+    "carbs",
+    "protein",
+    "fats",
+    "servings",
+    "source",
+    "recipe",
+  ];
+  var INCOMING_ADD_MAX_AGE_MS = 30 * 60 * 1000;
+  var incomingAddPending = null;
+
+  function incomingAddEl(id) {
+    return document.getElementById(id);
+  }
+
+  function incomingAddNumber(raw, fallback) {
+    if (raw == null || String(raw).trim() === "") return fallback;
+    var n = Number(String(raw).trim());
+    return isFinite(n) && n >= 0 && n <= 100000 ? n : NaN;
+  }
+
+  function incomingAddRound(n, places) {
+    var f = Math.pow(10, places);
+    return Math.round(n * f) / f;
+  }
+
+  /** Returns a normalized pending add, or null when `add` is missing/invalid. */
+  function parseIncomingAddParams(search) {
+    var params;
+    try {
+      params = new URLSearchParams(search || "");
+    } catch (e) {
+      return null;
+    }
+    if (!params.has("add")) return null;
+    var name = String(params.get("add") || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!name || name.length > 200) return { invalid: true };
+    var carbs = incomingAddNumber(params.get("carbs"), 0);
+    var protein = incomingAddNumber(params.get("protein"), 0);
+    var fats = incomingAddNumber(params.get("fats"), 0);
+    var servings = incomingAddNumber(params.get("servings"), 1);
+    var kcal = incomingAddNumber(params.get("kcal"), null);
+    if (isNaN(carbs) || isNaN(protein) || isNaN(fats) || isNaN(kcal)) {
+      return { invalid: true };
+    }
+    if (!params.has("carbs") && !params.has("protein") && !params.has("fats")) {
+      return { invalid: true };
+    }
+    if (isNaN(servings) || servings <= 0) servings = 1;
+    return {
+      name: name,
+      carbs: incomingAddRound(carbs, 2),
+      protein: incomingAddRound(protein, 2),
+      fats: incomingAddRound(fats, 2),
+      servings: incomingAddRound(servings, 3),
+      kcal: kcal,
+      source: String(params.get("source") || "").slice(0, 40),
+      recipe: String(params.get("recipe") || "").slice(0, 200),
+    };
+  }
+
+  /** "(1 serving)", "(0.5 serving)", "(2 servings)". */
+  function incomingAddServingLabel(servings) {
+    var n = incomingAddRound(servings, 3);
+    return "(" + n + (n > 1 ? " servings" : " serving") + ")";
+  }
+
+  function incomingAddDefinitionName(pending) {
+    return pending.name + " " + incomingAddServingLabel(pending.servings);
+  }
+
+  function clearIncomingAddFromUrl() {
+    try {
+      var url = new URL(window.location.href);
+      var had = false;
+      INCOMING_ADD_PARAM_KEYS.forEach(function (key) {
+        if (url.searchParams.has(key)) {
+          url.searchParams.delete(key);
+          had = true;
+        }
+      });
+      if (had && window.history && window.history.replaceState) {
+        window.history.replaceState(
+          window.history.state,
+          "",
+          url.pathname + url.search + url.hash
+        );
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function clearIncomingAddPending() {
+    incomingAddPending = null;
+    try {
+      window.sessionStorage.removeItem(INCOMING_ADD_STORAGE_KEY);
+    } catch (e) {
+      /* ignore */
+    }
+    clearIncomingAddFromUrl();
+  }
+
+  function storeIncomingAddPending(pending) {
+    try {
+      window.sessionStorage.setItem(
+        INCOMING_ADD_STORAGE_KEY,
+        JSON.stringify({ at: Date.now(), pending: pending })
+      );
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function loadStoredIncomingAdd() {
+    try {
+      var raw = window.sessionStorage.getItem(INCOMING_ADD_STORAGE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (
+        !data ||
+        !data.pending ||
+        !data.pending.name ||
+        Date.now() - Number(data.at) > INCOMING_ADD_MAX_AGE_MS
+      ) {
+        window.sessionStorage.removeItem(INCOMING_ADD_STORAGE_KEY);
+        return null;
+      }
+      return data.pending;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function incomingAddSummaryHtml(pending) {
+    var kcal = Math.round(
+      pending.protein * CAL_PROTEIN +
+        pending.carbs * CAL_CARBS +
+        pending.fats * CAL_FATS
+    );
+    return (
+      '<strong class="incoming-add__food"></strong>' +
+      '<span class="incoming-add__macros">' +
+      kcal +
+      " kcal · P " +
+      pending.protein +
+      "g · C " +
+      pending.carbs +
+      "g · F " +
+      pending.fats +
+      "g · " +
+      incomingAddServingLabel(pending.servings).replace(/[()]/g, "") +
+      "</span>"
+    );
+  }
+
+  function closeIncomingAddModal() {
+    var modal = incomingAddEl("incoming-add-modal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    updateBodyModalOpen();
+  }
+
+  function cancelIncomingAdd() {
+    closeIncomingAddModal();
+    clearIncomingAddPending();
+  }
+
+  function renderIncomingAddModal(mode) {
+    var modal = incomingAddEl("incoming-add-modal");
+    var pending = incomingAddPending;
+    if (!modal || !pending) return;
+    var loginMode = mode === "login";
+    var summary = incomingAddEl("incoming-add-summary");
+    if (summary) {
+      summary.innerHTML = incomingAddSummaryHtml(pending);
+      var nameEl = summary.querySelector(".incoming-add__food");
+      if (nameEl) nameEl.textContent = pending.name;
+    }
+    var title = incomingAddEl("incoming-add-title");
+    if (title) title.textContent = loginMode ? "Log in to add food" : "Add to diary";
+    var hint = incomingAddEl("incoming-add-hint");
+    if (hint) {
+      hint.textContent = loginMode
+        ? "You need to log in first. Your food is kept and will be added right after you log in."
+        : "Which day should this go on?";
+    }
+    var dayWrap = incomingAddEl("incoming-add-day-wrap");
+    if (dayWrap) dayWrap.hidden = loginMode;
+    var loginBtn = incomingAddEl("incoming-add-login");
+    var applyBtn = incomingAddEl("incoming-add-apply");
+    if (loginBtn) loginBtn.hidden = !loginMode;
+    if (applyBtn) applyBtn.hidden = loginMode;
+    showIncomingAddError("");
+    if (!loginMode) {
+      var today = incomingAddEl("incoming-add-today");
+      var other = incomingAddEl("incoming-add-other");
+      var dateInput = incomingAddEl("incoming-add-date");
+      var todayLabel = incomingAddEl("incoming-add-today-label");
+      if (todayLabel) {
+        todayLabel.textContent = "Today (" + formatDayDateLabel(new Date()) + ")";
+      }
+      if (today) today.checked = true;
+      if (other) other.checked = false;
+      if (dateInput) {
+        dateInput.min = EARLIEST_DIARY_DATE;
+        dateInput.value = todayDateKey();
+      }
+    }
+    modal.hidden = false;
+    updateBodyModalOpen();
+    var focusEl = loginMode ? loginBtn : applyBtn;
+    if (focusEl) focusEl.focus();
+  }
+
+  function showIncomingAddError(message) {
+    var el = incomingAddEl("incoming-add-error");
+    if (!el) return;
+    el.hidden = !message;
+    el.textContent = message || "";
+  }
+
+  /** Show the right step for the pending add: log in first, or pick a day. */
+  function continueIncomingAdd() {
+    if (!incomingAddPending) return;
+    renderIncomingAddModal(isLoggedIn() ? "pick-day" : "login");
+  }
+
+  function incomingAddSelectedDateKey() {
+    var other = incomingAddEl("incoming-add-other");
+    if (!other || !other.checked) return todayDateKey();
+    var dateInput = incomingAddEl("incoming-add-date");
+    var key = dateInput ? dateInput.value : "";
+    return parseDateKey(key) ? key : "";
+  }
+
+  /** Create or update the "<name> (<n> serving[s])" definition via the normal save path. */
+  function upsertIncomingAddFoodDefinition(pending) {
+    var name = incomingAddDefinitionName(pending);
+    var lower = name.toLowerCase();
+    var notes =
+      "Added from " +
+      (pending.source === "recipes" ? "the Recipes app" : "a link") +
+      (pending.recipe ? " (recipe " + pending.recipe + ")" : "") +
+      ".";
+    var kw = null;
+    for (var i = 0; i < keywords.length; i++) {
+      if (String(keywords[i].name || "").trim().toLowerCase() === lower) {
+        kw = keywords[i];
+        break;
+      }
+    }
+    if (kw) {
+      kw.protein = pending.protein;
+      kw.carbs = pending.carbs;
+      kw.fats = pending.fats;
+      if (!kw.notes) kw.notes = notes;
+    } else {
+      kw = blankKeyword();
+      kw.name = name;
+      kw.protein = pending.protein;
+      kw.carbs = pending.carbs;
+      kw.fats = pending.fats;
+      kw.notes = notes;
+      keywords.push(kw);
+    }
+    saveFoodDefinitions();
+    renderKeywords();
+    return name;
+  }
+
+  function applyIncomingAdd() {
+    var pending = incomingAddPending;
+    if (!pending) return;
+    if (!isLoggedIn()) {
+      renderIncomingAddModal("login");
+      return;
+    }
+    var dateKey = incomingAddSelectedDateKey();
+    if (!dateKey) {
+      showIncomingAddError("Pick a valid date.");
+      return;
+    }
+    if (dateKey < EARLIEST_DIARY_DATE) {
+      showIncomingAddError("Pick a date on or after " + EARLIEST_DIARY_DATE + ".");
+      return;
+    }
+    var foodName = upsertIncomingAddFoodDefinition(pending);
+    // The definition already holds the macros for the whole portion, so the
+    // diary line counts as exactly 1 of it (no "* n" suffix).
+    flushEditorsToDayMeals();
+    writeDateMeal(
+      dateKey,
+      appendMealTexts(dayMealsByDate[dateKey] || "", formatDayFoodLine(foodName, 1))
+    );
+    applyCopiedDayToEditorsIfNeeded(dateKey, dayMealsByDate[dateKey]);
+    saveDayNotes();
+    closeIncomingAddModal();
+    clearIncomingAddPending();
+    jumpToDateKey(dateKey);
+    var dayId = dayIdForDateKey(dateKey);
+    var dayEl = dayId ? document.getElementById(dayId) : null;
+    if (dayEl && dayEl.scrollIntoView) {
+      try {
+        dayEl.scrollIntoView({ block: "center", behavior: "smooth" });
+      } catch (e) {
+        /* ignore */
+      }
+    }
+    var d = parseDateKey(dateKey);
+    showAppAlert({
+      title: "Added to diary",
+      message:
+        foodName +
+        " was added to " +
+        (dateKey === todayDateKey() ? "today" : d ? formatDayDateLabel(d) : dateKey) +
+        ".",
+    });
+  }
+
+  function initIncomingAddModal() {
+    var modal = incomingAddEl("incoming-add-modal");
+    if (!modal) return;
+    modal.addEventListener("click", function (e) {
+      if (e.target.closest('[data-action="close-incoming-add-modal"]')) {
+        cancelIncomingAdd();
+      }
+    });
+    var cancelBtn = incomingAddEl("incoming-add-cancel");
+    if (cancelBtn) cancelBtn.addEventListener("click", cancelIncomingAdd);
+    var loginBtn = incomingAddEl("incoming-add-login");
+    if (loginBtn) loginBtn.addEventListener("click", openAuthLoginModal);
+    var applyBtn = incomingAddEl("incoming-add-apply");
+    if (applyBtn) applyBtn.addEventListener("click", applyIncomingAdd);
+    var dateInput = incomingAddEl("incoming-add-date");
+    if (dateInput) {
+      dateInput.addEventListener("focus", function () {
+        var other = incomingAddEl("incoming-add-other");
+        if (other) other.checked = true;
+      });
+      dateInput.addEventListener("input", function () {
+        var other = incomingAddEl("incoming-add-other");
+        if (other) other.checked = true;
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || modal.hidden) return;
+      var loginOpen = authLoginModalEl && !authLoginModalEl.hidden;
+      var signupOpen = authSignupModalEl && !authSignupModalEl.hidden;
+      if (loginOpen || signupOpen) return;
+      cancelIncomingAdd();
+    });
+  }
+
+  /** On load: read ?add=… (or a pending add kept through login) and start the flow. */
+  function maybeStartIncomingAddOnBoot() {
+    var pending = null;
+    var fromUrl = parseIncomingAddParams(window.location.search);
+    if (fromUrl && fromUrl.invalid) {
+      clearIncomingAddPending();
+      showAppAlert({
+        title: "Couldn't add food",
+        message:
+          "That Add to Nutrients link is missing a food name or has invalid numbers, so nothing was added.",
+      });
+      return;
+    }
+    if (fromUrl) {
+      pending = fromUrl;
+      storeIncomingAddPending(pending);
+    } else {
+      pending = loadStoredIncomingAdd();
+    }
+    if (!pending) return;
+    incomingAddPending = pending;
+    continueIncomingAdd();
+  }
+
+  /** After a successful login/signup, move a waiting add on to the day picker. */
+  function resumeIncomingAddAfterAuth() {
+    if (!incomingAddPending || !isLoggedIn()) return;
+    continueIncomingAdd();
+  }
+
   function boot() {
     loadPersistedAppState();
     initCopyMenuLabels();
@@ -52373,6 +52771,8 @@
     applyInitialLongevityHash();
     if (!maybeAutoImportSampleFoodsAndShowStarterGuide()) maybeScrollToFoodEntryOnBoot();
     maybeShowRecurringDeficiencyWarningOnBoot();
+    initIncomingAddModal();
+    maybeStartIncomingAddOnBoot();
   }
 
   loadAppConfig(function () {
