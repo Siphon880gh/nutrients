@@ -10781,7 +10781,7 @@ body.day-entry-advanced
   flex: 0 0 auto;
   width: 100%;
   min-width: 100%;
-  height: var(--day-editor-height, calc(45vh - 2.5rem));
+  height: var(--day-editor-height, calc(45vh - 2.5rem - 150px));
   min-height: 6rem;
   max-height: 80vh;
   resize: both;
@@ -11342,7 +11342,7 @@ body.day-entry-guided .week__advanced-only {
   flex: 0 0 auto;
   width: 100%;
   min-width: 100%;
-  height: var(--day-editor-height, calc(45vh - 2.5rem));
+  height: var(--day-editor-height, calc(45vh - 2.5rem - 150px));
   min-height: 6rem;
   max-height: 80vh;
   resize: both;
@@ -11423,7 +11423,7 @@ body.day-entry-guided .day__guided {
   display: flex;
   align-items: flex-start;
   gap: 0.35rem;
-  padding: 0.4rem 0.55rem;
+  padding: 0.08rem 0.4rem;
   border-radius: 0;
   background: transparent;
   border: none;
@@ -11839,8 +11839,8 @@ button.day__food-popover-nutrient:focus-visible {
   background: #f0efeb;
   border-bottom-color: #ddd9d2;
   border-radius: 0;
-  padding: 0.5rem 0.55rem 0.4rem;
-  margin-top: 0.35rem;
+  padding: 0.12rem 0.4rem;
+  margin-top: 0.12rem;
 }
 
 .day__food-item--comment:first-child {
@@ -11851,8 +11851,8 @@ button.day__food-popover-nutrient:focus-visible {
   background: transparent;
   border-bottom: none;
   min-height: 0;
-  padding: 0.55rem 0.55rem 0.45rem;
-  margin: 0.15rem 0 0.05rem;
+  padding: 0.12rem 0.4rem;
+  margin: 0;
 }
 
 .day__food-item--unmatched {
