@@ -10235,6 +10235,15 @@ button.dashboard__longevity-name:focus-visible {
   margin-left: auto;
 }
 
+@media (max-width: 640px) {
+  /* Keep the amino / misc / excess toggle group inside the card on phones so the page doesn't scroll sideways. */
+  .diary-coverage--week .diary-coverage__misc-toggle {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
 .misc-deficiencies-toggle-group {
   display: inline-flex;
   align-items: center;
@@ -22301,4 +22310,22 @@ body.app-simpler-hide-nutrients .dashboard__micro-toggle-group--deficiency {
 .incoming-add__macros {
   color: #5c5c5c;
   font-size: 0.9rem;
+}
+
+#incoming-add-signup {
+  margin-left: auto;
+}
+
+.incoming-add__auth-switch {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
+
+.incoming-add__auth-switch[hidden] {
+  display: none;
+}
+
+.incoming-add__auth-switch .modal__quiet-link {
+  padding: 0;
+  text-decoration: underline;
 }

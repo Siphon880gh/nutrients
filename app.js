@@ -28743,6 +28743,7 @@
     authSignupModalEl.hidden = true;
     showAuthSignupError("");
     updateBodyModalOpen();
+    restoreIncomingAddAfterAuthClose();
   }
 
   function closeAuthLoginModal() {
@@ -28753,6 +28754,7 @@
     authLoginModalEl.hidden = true;
     showAuthLoginError("");
     updateBodyModalOpen();
+    restoreIncomingAddAfterAuthClose();
   }
 
   function openAuthSignupModal() {
@@ -52508,11 +52510,14 @@
   }
 
   function incomingAddSummaryHtml(pending) {
-    var kcal = Math.round(
-      pending.protein * CAL_PROTEIN +
-        pending.carbs * CAL_CARBS +
-        pending.fats * CAL_FATS
-    );
+    var kcal =
+      pending.kcal != null && isFinite(pending.kcal)
+        ? Math.round(pending.kcal)
+        : Math.round(
+            pending.protein * CAL_PROTEIN +
+              pending.carbs * CAL_CARBS +
+              pending.fats * CAL_FATS
+          );
     return (
       '<strong class="incoming-add__food"></strong>' +
       '<span class="incoming-add__macros">' +
@@ -52530,10 +52535,57 @@
   }
 
   function closeIncomingAddModal() {
+    incomingAddHiddenForAuth = false;
     var modal = incomingAddEl("incoming-add-modal");
+    syncIncomingAddAuthSwitch();
     if (!modal || modal.hidden) return;
     modal.hidden = true;
     updateBodyModalOpen();
+  }
+
+  var incomingAddHiddenForAuth = false;
+
+  function incomingAddAuthModalOpen() {
+    return (
+      !!(authLoginModalEl && !authLoginModalEl.hidden) ||
+      !!(authSignupModalEl && !authSignupModalEl.hidden)
+    );
+  }
+
+  /** Open the existing login / sign-up modal on top of the pending add, without discarding it. */
+  function openAuthForIncomingAdd(kind) {
+    var modal = incomingAddEl("incoming-add-modal");
+    if (modal && !modal.hidden) {
+      modal.hidden = true;
+      incomingAddHiddenForAuth = true;
+    }
+    if (kind === "signup") openAuthSignupModal();
+    else openAuthLoginModal();
+    syncIncomingAddAuthSwitch();
+    updateBodyModalOpen();
+  }
+
+  /** "Create account" / "Log in" links inside the auth modals, only while an add is pending. */
+  function syncIncomingAddAuthSwitch() {
+    var show = !!incomingAddPending && !isLoggedIn();
+    var loginSwitch = incomingAddEl("incoming-add-login-switch");
+    var signupSwitch = incomingAddEl("incoming-add-signup-switch");
+    if (loginSwitch) loginSwitch.hidden = !show;
+    if (signupSwitch) signupSwitch.hidden = !show;
+  }
+
+  /** Auth modal closed: bring the add modal back (or move on to picking a day if now signed in). */
+  function restoreIncomingAddAfterAuthClose() {
+    if (!incomingAddHiddenForAuth) return;
+    // Defer so that switching between login and sign-up (which closes one, then
+    // opens the other) doesn't flash the add modal back in between.
+    window.setTimeout(function () {
+      if (!incomingAddHiddenForAuth || incomingAddAuthModalOpen()) return;
+      incomingAddHiddenForAuth = false;
+      syncIncomingAddAuthSwitch();
+      if (!incomingAddPending) return;
+      continueIncomingAdd();
+    }, 0);
   }
 
   function cancelIncomingAdd() {
@@ -52564,6 +52616,8 @@
     if (dayWrap) dayWrap.hidden = loginMode;
     var loginBtn = incomingAddEl("incoming-add-login");
     var applyBtn = incomingAddEl("incoming-add-apply");
+    var signupBtn = incomingAddEl("incoming-add-signup");
+    if (signupBtn) signupBtn.hidden = !loginMode;
     if (loginBtn) loginBtn.hidden = !loginMode;
     if (applyBtn) applyBtn.hidden = loginMode;
     showIncomingAddError("");
@@ -52704,7 +52758,29 @@
     var cancelBtn = incomingAddEl("incoming-add-cancel");
     if (cancelBtn) cancelBtn.addEventListener("click", cancelIncomingAdd);
     var loginBtn = incomingAddEl("incoming-add-login");
-    if (loginBtn) loginBtn.addEventListener("click", openAuthLoginModal);
+    if (loginBtn) {
+      loginBtn.addEventListener("click", function () {
+        openAuthForIncomingAdd("login");
+      });
+    }
+    var signupBtn = incomingAddEl("incoming-add-signup");
+    if (signupBtn) {
+      signupBtn.addEventListener("click", function () {
+        openAuthForIncomingAdd("signup");
+      });
+    }
+    var loginSwitchBtn = incomingAddEl("incoming-add-login-signup");
+    if (loginSwitchBtn) {
+      loginSwitchBtn.addEventListener("click", function () {
+        openAuthForIncomingAdd("signup");
+      });
+    }
+    var signupSwitchBtn = incomingAddEl("incoming-add-signup-login");
+    if (signupSwitchBtn) {
+      signupSwitchBtn.addEventListener("click", function () {
+        openAuthForIncomingAdd("login");
+      });
+    }
     var applyBtn = incomingAddEl("incoming-add-apply");
     if (applyBtn) applyBtn.addEventListener("click", applyIncomingAdd);
     var dateInput = incomingAddEl("incoming-add-date");
