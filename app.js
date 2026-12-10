@@ -52595,24 +52595,10 @@
 
   var incomingAddOtherDayStep = false;
 
-  function incomingAddFormatDateKey(dateKey) {
-    var d = parseDateKey(dateKey);
-    return d ? formatDayDateLabel(d) : "";
-  }
-
   /** Default for the "Another day" picker: yesterday, or today if yesterday is before the earliest diary date. */
   function incomingAddDefaultOtherDateKey() {
     var yesterday = toDateKey(addDays(new Date(), -1));
     return yesterday < EARLIEST_DIARY_DATE ? todayDateKey() : yesterday;
-  }
-
-  function syncIncomingAddConfirmLabel() {
-    var applyBtn = incomingAddEl("incoming-add-apply");
-    if (!applyBtn) return;
-    var dateInput = incomingAddEl("incoming-add-date");
-    var key = dateInput ? dateInput.value : "";
-    var label = parseDateKey(key) ? incomingAddFormatDateKey(key) : "";
-    applyBtn.textContent = label ? "Add to " + label : "Add";
   }
 
   /**
@@ -52679,7 +52665,6 @@
       dateInput.min = EARLIEST_DIARY_DATE;
       dateInput.value = incomingAddDefaultOtherDateKey();
     }
-    syncIncomingAddConfirmLabel();
     modal.hidden = false;
     updateBodyModalOpen();
     var focusEl = loginMode
@@ -52852,8 +52837,6 @@
     }
     var dateInput = incomingAddEl("incoming-add-date");
     if (dateInput) {
-      dateInput.addEventListener("input", syncIncomingAddConfirmLabel);
-      dateInput.addEventListener("change", syncIncomingAddConfirmLabel);
       dateInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
           e.preventDefault();
