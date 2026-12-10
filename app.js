@@ -52617,8 +52617,9 @@
 
   /**
    * mode: "login" (log in / create account first) or "pick-day".
-   * The pick-day modal has two steps: the two choices (Today / Another day),
-   * then, after "Another day", the date picker with Back + "Add to <date>".
+   * The pick-day modal always shows both choices (Today / Another day).
+   * Choosing "Another day" marks it selected and expands the date picker with
+   * an "Add to <date>" confirm button inline beneath the choices.
    */
   function renderIncomingAddModal(mode, opts) {
     var modal = incomingAddEl("incoming-add-modal");
@@ -52636,34 +52637,38 @@
     }
     var title = incomingAddEl("incoming-add-title");
     if (title) {
-      title.textContent = loginMode
-        ? "Log in to add food"
-        : dateStep
-          ? "Add to another day"
-          : "Add to diary";
+      title.textContent = loginMode ? "Log in to add food" : "Add to diary";
     }
     var hint = incomingAddEl("incoming-add-hint");
     if (hint) {
       hint.textContent = loginMode
         ? "You need to log in first. Your food is kept and will be added right after you log in."
         : dateStep
-          ? "Pick the day, then confirm."
+          ? "Pick the date, then confirm. Or choose Today to add it right away."
           : 'Choose a day. "Today" adds it right away.';
     }
     var dayWrap = incomingAddEl("incoming-add-day-wrap");
     if (dayWrap) dayWrap.hidden = loginMode;
-    var choices = incomingAddEl("incoming-add-choices");
-    if (choices) choices.hidden = dateStep;
     var dateStepEl = incomingAddEl("incoming-add-date-step");
     if (dateStepEl) dateStepEl.hidden = !dateStep;
+    var otherBtnEl = incomingAddEl("incoming-add-other");
+    if (otherBtnEl) {
+      otherBtnEl.setAttribute("aria-pressed", dateStep ? "true" : "false");
+      otherBtnEl.setAttribute("aria-expanded", dateStep ? "true" : "false");
+      otherBtnEl.classList.toggle("incoming-add__choice--selected", dateStep);
+    }
+    var step1 = incomingAddEl("incoming-add-step-1");
+    var step2 = incomingAddEl("incoming-add-step-2");
+    if (step1) {
+      step1.textContent = dateStep ? "1 Choose day ✓" : "1 Choose day";
+      step1.classList.toggle("incoming-add__step--done", dateStep);
+    }
+    if (step2) step2.classList.toggle("incoming-add__step--active", dateStep);
     var loginBtn = incomingAddEl("incoming-add-login");
     var applyBtn = incomingAddEl("incoming-add-apply");
     var signupBtn = incomingAddEl("incoming-add-signup");
-    var backBtn = incomingAddEl("incoming-add-back");
     if (signupBtn) signupBtn.hidden = !loginMode;
     if (loginBtn) loginBtn.hidden = !loginMode;
-    if (backBtn) backBtn.hidden = !dateStep;
-    if (applyBtn) applyBtn.hidden = !dateStep;
     showIncomingAddError("");
     var todayLabel = incomingAddEl("incoming-add-today-label");
     if (todayLabel) {
@@ -52837,14 +52842,12 @@
     }
     var otherBtn = incomingAddEl("incoming-add-other");
     if (otherBtn) {
+      // Stays expanded on repeat clicks; Today is still there to add immediately.
       otherBtn.addEventListener("click", function () {
-        renderIncomingAddModal("pick-day", { dateStep: true });
-      });
-    }
-    var backBtn = incomingAddEl("incoming-add-back");
-    if (backBtn) {
-      backBtn.addEventListener("click", function () {
-        renderIncomingAddModal("pick-day", { dateStep: false });
+        renderIncomingAddModal("pick-day", {
+          dateStep: true,
+          keepDate: incomingAddOtherDayStep,
+        });
       });
     }
     var dateInput = incomingAddEl("incoming-add-date");

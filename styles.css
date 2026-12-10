@@ -22379,6 +22379,75 @@ body.app-simpler-hide-nutrients .dashboard__micro-toggle-group--deficiency {
   }
 }
 
-#incoming-add-back {
-  margin-right: auto;
+
+.incoming-add__choice--selected,
+.incoming-add__choice--selected:hover {
+  border-color: #3d6b9e;
+  background: #e3edf8;
+  box-shadow: inset 0 0 0 1px #3d6b9e;
+}
+
+.incoming-add__steps {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  color: #8a8a84;
+}
+
+.incoming-add__step--done {
+  color: #3d6b9e;
+}
+
+.incoming-add__step--active {
+  color: #1f1f1c;
+  font-weight: 600;
+}
+
+.incoming-add__date-step {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid #cfd9e6;
+  border-radius: 6px;
+  background: #f5f8fc;
+  animation: incoming-add-reveal 0.18s ease-out;
+}
+
+.incoming-add__date-step[hidden] {
+  display: none;
+}
+
+.incoming-add__date-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.incoming-add__date-field .week-jump-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.incoming-add__confirm {
+  flex: 0 0 auto;
+}
+
+@keyframes incoming-add-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .incoming-add__date-step {
+    animation: none;
+  }
 }
