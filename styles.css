@@ -22329,3 +22329,56 @@ body.app-simpler-hide-nutrients .dashboard__micro-toggle-group--deficiency {
   padding: 0;
   text-decoration: underline;
 }
+
+.incoming-add__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.incoming-add__choices[hidden],
+.incoming-add__date-step[hidden] {
+  display: none;
+}
+
+.incoming-add__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 3.6rem;
+  padding: 0.6rem 0.5rem;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid #c8c8c4;
+  background: #f8f8f6;
+  color: inherit;
+}
+
+.incoming-add__choice:hover {
+  border-color: #3d6b9e;
+  background: #eef3f9;
+}
+
+.incoming-add__choice:focus-visible {
+  outline: 2px solid #3d6b9e;
+  outline-offset: 2px;
+}
+
+.incoming-add__choice-sub {
+  font-size: 0.75rem;
+  color: #5c5c5c;
+}
+
+@media (max-width: 420px) {
+  .incoming-add__choices {
+    grid-template-columns: 1fr;
+  }
+}
+
+#incoming-add-back {
+  margin-right: auto;
+}

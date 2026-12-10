@@ -52593,11 +52593,41 @@
     clearIncomingAddPending();
   }
 
-  function renderIncomingAddModal(mode) {
+  var incomingAddOtherDayStep = false;
+
+  function incomingAddFormatDateKey(dateKey) {
+    var d = parseDateKey(dateKey);
+    return d ? formatDayDateLabel(d) : "";
+  }
+
+  /** Default for the "Another day" picker: yesterday, or today if yesterday is before the earliest diary date. */
+  function incomingAddDefaultOtherDateKey() {
+    var yesterday = toDateKey(addDays(new Date(), -1));
+    return yesterday < EARLIEST_DIARY_DATE ? todayDateKey() : yesterday;
+  }
+
+  function syncIncomingAddConfirmLabel() {
+    var applyBtn = incomingAddEl("incoming-add-apply");
+    if (!applyBtn) return;
+    var dateInput = incomingAddEl("incoming-add-date");
+    var key = dateInput ? dateInput.value : "";
+    var label = parseDateKey(key) ? incomingAddFormatDateKey(key) : "";
+    applyBtn.textContent = label ? "Add to " + label : "Add";
+  }
+
+  /**
+   * mode: "login" (log in / create account first) or "pick-day".
+   * The pick-day modal has two steps: the two choices (Today / Another day),
+   * then, after "Another day", the date picker with Back + "Add to <date>".
+   */
+  function renderIncomingAddModal(mode, opts) {
     var modal = incomingAddEl("incoming-add-modal");
     var pending = incomingAddPending;
     if (!modal || !pending) return;
+    opts = opts || {};
     var loginMode = mode === "login";
+    var dateStep = !loginMode && (opts.dateStep != null ? !!opts.dateStep : incomingAddOtherDayStep);
+    incomingAddOtherDayStep = dateStep;
     var summary = incomingAddEl("incoming-add-summary");
     if (summary) {
       summary.innerHTML = incomingAddSummaryHtml(pending);
@@ -52605,40 +52635,53 @@
       if (nameEl) nameEl.textContent = pending.name;
     }
     var title = incomingAddEl("incoming-add-title");
-    if (title) title.textContent = loginMode ? "Log in to add food" : "Add to diary";
+    if (title) {
+      title.textContent = loginMode
+        ? "Log in to add food"
+        : dateStep
+          ? "Add to another day"
+          : "Add to diary";
+    }
     var hint = incomingAddEl("incoming-add-hint");
     if (hint) {
       hint.textContent = loginMode
         ? "You need to log in first. Your food is kept and will be added right after you log in."
-        : "Which day should this go on?";
+        : dateStep
+          ? "Pick the day, then confirm."
+          : 'Choose a day. "Today" adds it right away.';
     }
     var dayWrap = incomingAddEl("incoming-add-day-wrap");
     if (dayWrap) dayWrap.hidden = loginMode;
+    var choices = incomingAddEl("incoming-add-choices");
+    if (choices) choices.hidden = dateStep;
+    var dateStepEl = incomingAddEl("incoming-add-date-step");
+    if (dateStepEl) dateStepEl.hidden = !dateStep;
     var loginBtn = incomingAddEl("incoming-add-login");
     var applyBtn = incomingAddEl("incoming-add-apply");
     var signupBtn = incomingAddEl("incoming-add-signup");
+    var backBtn = incomingAddEl("incoming-add-back");
     if (signupBtn) signupBtn.hidden = !loginMode;
     if (loginBtn) loginBtn.hidden = !loginMode;
-    if (applyBtn) applyBtn.hidden = loginMode;
+    if (backBtn) backBtn.hidden = !dateStep;
+    if (applyBtn) applyBtn.hidden = !dateStep;
     showIncomingAddError("");
-    if (!loginMode) {
-      var today = incomingAddEl("incoming-add-today");
-      var other = incomingAddEl("incoming-add-other");
-      var dateInput = incomingAddEl("incoming-add-date");
-      var todayLabel = incomingAddEl("incoming-add-today-label");
-      if (todayLabel) {
-        todayLabel.textContent = "Today (" + formatDayDateLabel(new Date()) + ")";
-      }
-      if (today) today.checked = true;
-      if (other) other.checked = false;
-      if (dateInput) {
-        dateInput.min = EARLIEST_DIARY_DATE;
-        dateInput.value = todayDateKey();
-      }
+    var todayLabel = incomingAddEl("incoming-add-today-label");
+    if (todayLabel) {
+      todayLabel.textContent = "Today (" + formatDayDateLabel(new Date()) + ")";
     }
+    var dateInput = incomingAddEl("incoming-add-date");
+    if (dateInput && !loginMode && !opts.keepDate) {
+      dateInput.min = EARLIEST_DIARY_DATE;
+      dateInput.value = incomingAddDefaultOtherDateKey();
+    }
+    syncIncomingAddConfirmLabel();
     modal.hidden = false;
     updateBodyModalOpen();
-    var focusEl = loginMode ? loginBtn : applyBtn;
+    var focusEl = loginMode
+      ? loginBtn
+      : dateStep
+        ? dateInput
+        : incomingAddEl("incoming-add-today");
     if (focusEl) focusEl.focus();
   }
 
@@ -52652,12 +52695,14 @@
   /** Show the right step for the pending add: log in first, or pick a day. */
   function continueIncomingAdd() {
     if (!incomingAddPending) return;
-    renderIncomingAddModal(isLoggedIn() ? "pick-day" : "login");
+    renderIncomingAddModal(isLoggedIn() ? "pick-day" : "login", {
+      dateStep: false,
+      keepDate: incomingAddOtherDayStep,
+    });
   }
 
   function incomingAddSelectedDateKey() {
-    var other = incomingAddEl("incoming-add-other");
-    if (!other || !other.checked) return todayDateKey();
+    if (!incomingAddOtherDayStep) return todayDateKey();
     var dateInput = incomingAddEl("incoming-add-date");
     var key = dateInput ? dateInput.value : "";
     return parseDateKey(key) ? key : "";
@@ -52783,15 +52828,34 @@
     }
     var applyBtn = incomingAddEl("incoming-add-apply");
     if (applyBtn) applyBtn.addEventListener("click", applyIncomingAdd);
+    var todayBtn = incomingAddEl("incoming-add-today");
+    if (todayBtn) {
+      todayBtn.addEventListener("click", function () {
+        incomingAddOtherDayStep = false;
+        applyIncomingAdd();
+      });
+    }
+    var otherBtn = incomingAddEl("incoming-add-other");
+    if (otherBtn) {
+      otherBtn.addEventListener("click", function () {
+        renderIncomingAddModal("pick-day", { dateStep: true });
+      });
+    }
+    var backBtn = incomingAddEl("incoming-add-back");
+    if (backBtn) {
+      backBtn.addEventListener("click", function () {
+        renderIncomingAddModal("pick-day", { dateStep: false });
+      });
+    }
     var dateInput = incomingAddEl("incoming-add-date");
     if (dateInput) {
-      dateInput.addEventListener("focus", function () {
-        var other = incomingAddEl("incoming-add-other");
-        if (other) other.checked = true;
-      });
-      dateInput.addEventListener("input", function () {
-        var other = incomingAddEl("incoming-add-other");
-        if (other) other.checked = true;
+      dateInput.addEventListener("input", syncIncomingAddConfirmLabel);
+      dateInput.addEventListener("change", syncIncomingAddConfirmLabel);
+      dateInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyIncomingAdd();
+        }
       });
     }
     document.addEventListener("keydown", function (e) {
