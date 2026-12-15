@@ -328,6 +328,8 @@ var NutrientsPersist = (function () {
         hideExercise: false,
         hideNutrients: false,
       },
+      dayColorPalette: null,
+      dayColors: {},
     };
   }
 

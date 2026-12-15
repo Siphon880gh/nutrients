@@ -13688,6 +13688,7 @@
       (authSignupModalEl && !authSignupModalEl.hidden) ||
       (authLoginModalEl && !authLoginModalEl.hidden) ||
       isIncomingAddModalOpen() ||
+      (dayColorModalEl && !dayColorModalEl.hidden) ||
       (tdeeCalculatorModalEl && !tdeeCalculatorModalEl.hidden) ||
       (tdeeHrZonesModalEl && !tdeeHrZonesModalEl.hidden) ||
       (tdeeRpeModalEl && !tdeeRpeModalEl.hidden) ||
@@ -28815,10 +28816,12 @@
     loadBodyWeight();
     loadWeightTrend();
     loadExperimentalWeek();
+    loadDayColors();
   }
 
   function applyLoadedAppStateToUi() {
     markTodayDay();
+    renderDayColors();
     syncWeekFavoriteButton();
     syncDayFavoriteButtons();
     markIgnoredDays();
@@ -36384,6 +36387,7 @@
       );
       if (el) el.textContent = dateLabelForDayId(day.id);
     });
+    renderDayColors();
   }
 
   function earliestWeekMondayKey() {
@@ -52917,6 +52921,549 @@
     loadFoodSourcesPrecomputed(definitionsReady);
     loadFoodTextMigrations(definitionsReady);
   });
+
+
+  // ---- Day color tags -------------------------------------------------------
+  var DAY_COLOR_DEFAULTS = [
+    { id: "dc-default-reduce-calories", color: "#3f8f5a", name: "Will reduce calories", definition: "Planning a lower-calorie day." },
+    { id: "dc-default-eat-more", color: "#d97706", name: "Will eat more", definition: "Planning a higher-calorie day." },
+    { id: "dc-default-treat", color: "#be4b78", name: "Cheat / treat day", definition: "A planned treat or more flexible eating day." },
+    { id: "dc-default-fasting", color: "#7a5fa8", name: "Fasting", definition: "A fasting day or a limited eating window." },
+    { id: "dc-default-travel", color: "#a16207", name: "Travel / eating out", definition: "Traveling or eating away from home." },
+  ];
+  var dayColorPalette = null;
+  var dayColorByDate = {};
+  var dayColorPickerEl = document.getElementById("day-color-picker");
+  var dayColorPickerAnchor = null;
+  var dayColorPickerDayId = null;
+  var dayColorLegendEl = document.getElementById("day-color-legend-popover");
+  var dayColorLegendListEl = document.getElementById("day-color-legend-list");
+  var dayColorLegendBtn = document.getElementById("day-color-legend-open");
+  var dayColorModalEl = document.getElementById("day-color-customize-modal");
+  var dayColorModalListEl = document.getElementById("day-color-customize-list");
+  var dayColorModalStatusEl = document.getElementById("day-color-customize-status");
+  var dayColorDraft = null;
+  var dayColorModalReturnFocus = null;
+
+  function dayColorDefaultsCopy() {
+    return DAY_COLOR_DEFAULTS.map(function (c) {
+      return { id: c.id, color: c.color, name: c.name, definition: c.definition };
+    });
+  }
+
+  function dayColorNameKey(name) {
+    return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  function normalizeDayColorHex(value) {
+    var v = String(value || "").trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
+    if (/^#[0-9a-f]{3}$/i.test(v)) {
+      return ("#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]).toLowerCase();
+    }
+    return "#8a8a84";
+  }
+
+  function newDayColorId() {
+    return "dc-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
+  }
+
+  function normalizeDayColorPalette(raw) {
+    if (!Array.isArray(raw)) return null;
+    var seen = {};
+    var out = [];
+    raw.forEach(function (c) {
+      if (!c || typeof c !== "object") return;
+      var id = typeof c.id === "string" && c.id ? c.id : newDayColorId();
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push({
+        id: id,
+        color: normalizeDayColorHex(c.color),
+        name: typeof c.name === "string" ? c.name : "",
+        definition: typeof c.definition === "string" ? c.definition : "",
+      });
+    });
+    return out;
+  }
+
+  function loadDayColors() {
+    dayColorPalette = null;
+    dayColorByDate = {};
+    if (!persist) return;
+    var palette = normalizeDayColorPalette(persist.getSetting("dayColorPalette"));
+    dayColorPalette = palette;
+    var tags = persist.getSetting("dayColors");
+    if (tags && typeof tags === "object" && !Array.isArray(tags)) {
+      Object.keys(tags).forEach(function (k) {
+        if (parseDateKey(k) && typeof tags[k] === "string" && tags[k]) {
+          dayColorByDate[k] = tags[k];
+        }
+      });
+    }
+  }
+
+  function saveDayColors() {
+    if (!persist || !isLoggedIn()) return;
+    persist.patchSettings({
+      dayColorPalette: dayColorPalette ? dayColorPalette.map(function (c) {
+        return { id: c.id, color: c.color, name: c.name, definition: c.definition };
+      }) : null,
+      dayColors: Object.assign({}, dayColorByDate),
+    });
+  }
+
+  function getDayColorPalette() {
+    return dayColorPalette || dayColorDefaultsCopy();
+  }
+
+  function findDayColor(id, palette) {
+    if (!id) return null;
+    var list = palette || getDayColorPalette();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function dayColorForDayId(dayId) {
+    var key = dateKeyForDayId(dayId);
+    if (!key) return null;
+    return findDayColor(dayColorByDate[key]);
+  }
+
+  function escapeDayColorHtml(text) {
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function dayColorDisplayName(c) {
+    return c && c.name && c.name.trim() ? c.name.trim() : "Untitled color";
+  }
+
+  function renderDayColors() {
+    document.querySelectorAll(".week__grid .day").forEach(function (dayEl) {
+      var input = dayEl.querySelector(".day__input");
+      var dayId = input ? input.id : null;
+      if (!dayId) return;
+      var tag = dayColorForDayId(dayId);
+      var btn = dayEl.querySelector(".day__color-tag");
+      if (tag) {
+        dayEl.classList.add("day--color-tagged");
+        dayEl.style.setProperty("--day-tag-color", tag.color);
+      } else {
+        dayEl.classList.remove("day--color-tagged");
+        dayEl.style.removeProperty("--day-tag-color");
+      }
+      if (btn) {
+        btn.classList.toggle("day__color-tag--set", !!tag);
+        if (tag) btn.style.setProperty("--day-tag-color", tag.color);
+        else btn.style.removeProperty("--day-tag-color");
+        var label = btn.getAttribute("aria-label") || "";
+        var base = label.split(":")[0];
+        btn.setAttribute("aria-label", base + (tag ? ": " + dayColorDisplayName(tag) : ""));
+        btn.title = tag ? "Color tag: " + dayColorDisplayName(tag) : "Color tag";
+      }
+    });
+    if (dayColorLegendEl && !dayColorLegendEl.hidden) renderDayColorLegend();
+  }
+
+  function setDayColorForDayId(dayId, colorId) {
+    var key = dateKeyForDayId(dayId);
+    if (!key) return;
+    if (colorId && findDayColor(colorId)) dayColorByDate[key] = colorId;
+    else delete dayColorByDate[key];
+    saveDayColors();
+    renderDayColors();
+  }
+
+  function renderDayColorPicker() {
+    if (!dayColorPickerEl || !dayColorPickerDayId) return;
+    var current = dayColorForDayId(dayColorPickerDayId);
+    var html = '<p class="day-color-picker__title">Color for this day</p><div class="day-color-picker__list" role="group" aria-label="Day colors">';
+    getDayColorPalette().forEach(function (c) {
+      var selected = !!(current && current.id === c.id);
+      html +=
+        '<button type="button" class="day-color-picker__option' +
+        (selected ? " day-color-picker__option--selected" : "") +
+        '" data-day-color-pick="' + escapeDayColorHtml(c.id) + '" aria-pressed="' + (selected ? "true" : "false") + '">' +
+        '<span class="day-color-swatch" style="background:' + escapeDayColorHtml(c.color) + '" aria-hidden="true"></span>' +
+        '<span class="day-color-picker__name">' + escapeDayColorHtml(dayColorDisplayName(c)) + "</span>" +
+        (selected ? '<span class="day-color-picker__check" aria-hidden="true">✓</span>' : "") +
+        "</button>";
+    });
+    html +=
+      '<button type="button" class="day-color-picker__option day-color-picker__option--none' +
+      (current ? "" : " day-color-picker__option--selected") +
+      '" data-day-color-pick="" aria-pressed="' + (current ? "false" : "true") + '">' +
+      '<span class="day-color-swatch day-color-swatch--none" aria-hidden="true"></span>' +
+      '<span class="day-color-picker__name">None</span>' +
+      (current ? "" : '<span class="day-color-picker__check" aria-hidden="true">✓</span>') +
+      "</button></div>" +
+      '<button type="button" class="day-color-picker__customize" data-action="day-color-customize">Customize colors…</button>';
+    dayColorPickerEl.innerHTML = html;
+  }
+
+  function openDayColorPicker(btn) {
+    if (!dayColorPickerEl || !btn) return;
+    closeDayColorLegend(false);
+    if (dayColorPickerAnchor && dayColorPickerAnchor !== btn) {
+      dayColorPickerAnchor.setAttribute("aria-expanded", "false");
+    }
+    dayColorPickerAnchor = btn;
+    dayColorPickerDayId = btn.getAttribute("data-day-id");
+    renderDayColorPicker();
+    dayColorPickerEl.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    placeDayColorPopover(dayColorPickerEl, btn);
+    var first = dayColorPickerEl.querySelector(".day-color-picker__option--selected") ||
+      dayColorPickerEl.querySelector("button");
+    if (first) first.focus({ preventScroll: true });
+    placeDayColorPopover(dayColorPickerEl, btn);
+  }
+
+  function closeDayColorPicker(restoreFocus) {
+    if (!dayColorPickerEl || dayColorPickerEl.hidden) return;
+    dayColorPickerEl.hidden = true;
+    if (dayColorPickerAnchor) {
+      dayColorPickerAnchor.setAttribute("aria-expanded", "false");
+      if (restoreFocus) dayColorPickerAnchor.focus();
+    }
+    dayColorPickerAnchor = null;
+    dayColorPickerDayId = null;
+  }
+
+  function renderDayColorLegend() {
+    if (!dayColorLegendListEl) return;
+    var palette = getDayColorPalette();
+    if (!palette.length) {
+      dayColorLegendListEl.innerHTML = '<li class="day-color-legend__empty">No colors yet. Use “Customize colors…” to add some.</li>';
+      return;
+    }
+    dayColorLegendListEl.innerHTML = palette
+      .map(function (c) {
+        return (
+          '<li class="day-color-legend__item"><span class="day-color-swatch" style="background:' +
+          escapeDayColorHtml(c.color) +
+          '" aria-hidden="true"></span><span class="day-color-legend__text"><span class="day-color-legend__name">' +
+          escapeDayColorHtml(dayColorDisplayName(c)) +
+          "</span>" +
+          (c.definition && c.definition.trim()
+            ? '<span class="day-color-legend__def">' + escapeDayColorHtml(c.definition.trim()) + "</span>"
+            : "") +
+          "</span></li>"
+        );
+      })
+      .join("");
+  }
+
+  function openDayColorLegend() {
+    if (!dayColorLegendEl || !dayColorLegendBtn) return;
+    closeDayColorPicker(false);
+    renderDayColorLegend();
+    dayColorLegendEl.hidden = false;
+    dayColorLegendBtn.setAttribute("aria-expanded", "true");
+    placeDayColorPopover(dayColorLegendEl, dayColorLegendBtn);
+  }
+
+  function closeDayColorLegend(restoreFocus) {
+    if (!dayColorLegendEl || dayColorLegendEl.hidden) return;
+    dayColorLegendEl.hidden = true;
+    if (dayColorLegendBtn) {
+      dayColorLegendBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus) dayColorLegendBtn.focus();
+    }
+  }
+
+  function placeDayColorPopover(popoverEl, anchor) {
+    if (!popoverEl || !anchor) return;
+    positionFixedPopoverBelow(popoverEl, anchor);
+    var rect = anchor.getBoundingClientRect();
+    var margin = 8;
+    var h = popoverEl.offsetHeight;
+    var top = rect.bottom + 6;
+    if (top + h > window.innerHeight - margin) {
+      var above = rect.top - 6 - h;
+      top = above >= margin ? above : Math.max(margin, window.innerHeight - margin - h);
+    }
+    popoverEl.style.top = top + "px";
+  }
+
+  function repositionDayColorPopovers() {
+    if (dayColorPickerEl && !dayColorPickerEl.hidden && dayColorPickerAnchor) {
+      placeDayColorPopover(dayColorPickerEl, dayColorPickerAnchor);
+    }
+    if (dayColorLegendEl && !dayColorLegendEl.hidden && dayColorLegendBtn) {
+      placeDayColorPopover(dayColorLegendEl, dayColorLegendBtn);
+    }
+  }
+
+  // Customize modal (edits a draft; Save commits, Cancel discards)
+  function renderDayColorDraft(focusSelector) {
+    if (!dayColorModalListEl || !dayColorDraft) return;
+    if (!dayColorDraft.length) {
+      dayColorModalListEl.innerHTML = '<p class="day-color-customize__empty">No colors. Add one, or use a Defaults button.</p>';
+    } else {
+      dayColorModalListEl.innerHTML = dayColorDraft
+        .map(function (c, i) {
+          var label = escapeDayColorHtml(dayColorDisplayName(c));
+          return (
+            '<div class="day-color-customize__row" data-day-color-index="' + i + '">' +
+            '<input type="color" class="day-color-customize__color" data-day-color-field="color" value="' + escapeDayColorHtml(c.color) + '" aria-label="Color for ' + label + '">' +
+            '<div class="day-color-customize__fields">' +
+            '<input type="text" class="day-color-customize__name" data-day-color-field="name" value="' + escapeDayColorHtml(c.name) + '" placeholder="Name" aria-label="Name of color ' + (i + 1) + '" maxlength="60">' +
+            '<input type="text" class="day-color-customize__def" data-day-color-field="definition" value="' + escapeDayColorHtml(c.definition) + '" placeholder="Definition (shown in the legend)" aria-label="Definition of color ' + (i + 1) + '" maxlength="200">' +
+            "</div>" +
+            '<div class="day-color-customize__row-actions">' +
+            '<button type="button" class="day-color-customize__icon-btn" data-day-color-move="up" aria-label="Move ' + label + ' up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+            '<button type="button" class="day-color-customize__icon-btn" data-day-color-move="down" aria-label="Move ' + label + ' down"' + (i === dayColorDraft.length - 1 ? " disabled" : "") + ">↓</button>" +
+            '<button type="button" class="day-color-customize__icon-btn day-color-customize__icon-btn--delete" data-day-color-delete aria-label="Delete ' + label + '">✕</button>' +
+            "</div></div>"
+          );
+        })
+        .join("");
+    }
+    if (focusSelector) {
+      var el = dayColorModalListEl.querySelector(focusSelector);
+      if (el) el.focus();
+    }
+  }
+
+  function setDayColorModalStatus(text) {
+    if (dayColorModalStatusEl) dayColorModalStatusEl.textContent = text || "";
+  }
+
+  function openDayColorCustomize(returnFocus) {
+    if (!dayColorModalEl) return;
+    closeDayColorPicker(false);
+    closeDayColorLegend(false);
+    dayColorModalReturnFocus = returnFocus || document.activeElement;
+    dayColorDraft = getDayColorPalette().map(function (c) {
+      return { id: c.id, color: c.color, name: c.name, definition: c.definition };
+    });
+    setDayColorModalStatus("");
+    renderDayColorDraft();
+    dayColorModalEl.hidden = false;
+    updateBodyModalOpen();
+    var first = dayColorModalEl.querySelector(".day-color-customize__name") ||
+      document.getElementById("day-color-customize-add");
+    if (first) first.focus();
+  }
+
+  function closeDayColorCustomize() {
+    if (!dayColorModalEl || dayColorModalEl.hidden) return;
+    dayColorModalEl.hidden = true;
+    dayColorDraft = null;
+    updateBodyModalOpen();
+    if (dayColorModalReturnFocus && dayColorModalReturnFocus.focus && document.contains(dayColorModalReturnFocus)) {
+      dayColorModalReturnFocus.focus();
+    }
+    dayColorModalReturnFocus = null;
+  }
+
+  function applyDayColorDefaults(mode) {
+    if (!dayColorDraft) return;
+    var defaults = dayColorDefaultsCopy();
+    if (mode === "replace") {
+      if (
+        dayColorDraft.length &&
+        !window.confirm("Replace all colors with the defaults? Days tagged with a color that is removed will lose their tag when you save.")
+      ) {
+        return;
+      }
+      // Keep the default id when a current entry has the same name, so tagged days stay tagged.
+      var byName = {};
+      dayColorDraft.forEach(function (c) {
+        var k = dayColorNameKey(c.name);
+        if (k && !byName[k]) byName[k] = c;
+      });
+      dayColorDraft = defaults.map(function (d) {
+        var existing = byName[dayColorNameKey(d.name)];
+        if (existing) d.id = existing.id;
+        return d;
+      });
+      setDayColorModalStatus("Replaced all colors with the defaults. Save to keep this.");
+    } else {
+      var names = {};
+      dayColorDraft.forEach(function (c) {
+        names[dayColorNameKey(c.name)] = true;
+      });
+      var ids = {};
+      dayColorDraft.forEach(function (c) {
+        ids[c.id] = true;
+      });
+      var add = defaults.filter(function (d) {
+        return !names[dayColorNameKey(d.name)];
+      });
+      add.forEach(function (d) {
+        if (ids[d.id]) d.id = newDayColorId();
+      });
+      dayColorDraft = mode === "prepend" ? add.concat(dayColorDraft) : dayColorDraft.concat(add);
+      var skipped = defaults.length - add.length;
+      setDayColorModalStatus(
+        add.length
+          ? "Added " + add.length + " default color" + (add.length === 1 ? "" : "s") +
+              (skipped ? " (" + skipped + " already in the list)" : "") + ". Save to keep this."
+          : "All default colors are already in the list."
+      );
+    }
+    renderDayColorDraft();
+  }
+
+  function saveDayColorCustomize() {
+    if (!dayColorDraft) return;
+    var next = dayColorDraft.map(function (c) {
+      return {
+        id: c.id,
+        color: normalizeDayColorHex(c.color),
+        name: String(c.name || "").trim(),
+        definition: String(c.definition || "").trim(),
+      };
+    });
+    var ids = {};
+    next.forEach(function (c) {
+      ids[c.id] = true;
+    });
+    Object.keys(dayColorByDate).forEach(function (k) {
+      if (!ids[dayColorByDate[k]]) delete dayColorByDate[k];
+    });
+    dayColorPalette = next;
+    saveDayColors();
+    closeDayColorCustomize();
+    renderDayColors();
+  }
+
+  function initDayColors() {
+    loadDayColors();
+    renderDayColors();
+
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var tagBtn = t.closest('[data-action="day-color-tag"]');
+      if (tagBtn) {
+        if (dayColorPickerAnchor === tagBtn && dayColorPickerEl && !dayColorPickerEl.hidden) {
+          closeDayColorPicker(true);
+        } else {
+          openDayColorPicker(tagBtn);
+        }
+        return;
+      }
+      var pick = t.closest("[data-day-color-pick]");
+      if (pick && dayColorPickerEl && dayColorPickerEl.contains(pick)) {
+        var id = pick.getAttribute("data-day-color-pick");
+        var dayId = dayColorPickerDayId;
+        if (dayId) setDayColorForDayId(dayId, id || null);
+        closeDayColorPicker(true);
+        return;
+      }
+      var customize = t.closest('[data-action="day-color-customize"]');
+      if (customize) {
+        openDayColorCustomize(dayColorPickerAnchor || dayColorLegendBtn);
+        return;
+      }
+      if (dayColorLegendBtn && (t === dayColorLegendBtn || dayColorLegendBtn.contains(t))) {
+        if (dayColorLegendEl && !dayColorLegendEl.hidden) closeDayColorLegend(true);
+        else openDayColorLegend();
+        return;
+      }
+      if (dayColorModalEl && dayColorModalEl.contains(t)) {
+        if (t.closest('[data-action="close-day-color-customize"]') || t.closest("#day-color-customize-cancel")) {
+          closeDayColorCustomize();
+          return;
+        }
+        if (t.closest("#day-color-customize-save")) {
+          saveDayColorCustomize();
+          return;
+        }
+        if (t.closest("#day-color-customize-add")) {
+          if (!dayColorDraft) return;
+          dayColorDraft.push({ id: newDayColorId(), color: "#8a8a84", name: "", definition: "" });
+          renderDayColorDraft('.day-color-customize__row[data-day-color-index="' + (dayColorDraft.length - 1) + '"] .day-color-customize__name');
+          return;
+        }
+        var defBtn = t.closest("[data-day-color-defaults]");
+        if (defBtn) {
+          applyDayColorDefaults(defBtn.getAttribute("data-day-color-defaults"));
+          return;
+        }
+        var row = t.closest("[data-day-color-index]");
+        if (row && dayColorDraft) {
+          var idx = parseInt(row.getAttribute("data-day-color-index"), 10);
+          if (t.closest("[data-day-color-delete]")) {
+            dayColorDraft.splice(idx, 1);
+            var focusIdx = Math.min(idx, dayColorDraft.length - 1);
+            renderDayColorDraft(
+              focusIdx >= 0
+                ? '.day-color-customize__row[data-day-color-index="' + focusIdx + '"] [data-day-color-delete]'
+                : null
+            );
+            if (focusIdx < 0) document.getElementById("day-color-customize-add").focus();
+            return;
+          }
+          var move = t.closest("[data-day-color-move]");
+          if (move) {
+            var dir = move.getAttribute("data-day-color-move") === "up" ? -1 : 1;
+            var j = idx + dir;
+            if (j < 0 || j >= dayColorDraft.length) return;
+            var tmp = dayColorDraft[idx];
+            dayColorDraft[idx] = dayColorDraft[j];
+            dayColorDraft[j] = tmp;
+            var sel = '.day-color-customize__row[data-day-color-index="' + j + '"] [data-day-color-move="' + (dir === -1 ? "up" : "down") + '"]';
+            renderDayColorDraft(sel);
+            var focused = dayColorModalListEl.querySelector(sel);
+            if (focused && focused.disabled) {
+              var alt = dayColorModalListEl.querySelector('.day-color-customize__row[data-day-color-index="' + j + '"] [data-day-color-move]');
+              var enabled = Array.prototype.filter.call(
+                dayColorModalListEl.querySelectorAll('.day-color-customize__row[data-day-color-index="' + j + '"] [data-day-color-move]'),
+                function (b) { return !b.disabled; }
+              )[0] || alt;
+              if (enabled) enabled.focus();
+            }
+            return;
+          }
+        }
+      }
+      // Outside click closes popovers
+      if (dayColorPickerEl && !dayColorPickerEl.hidden && !dayColorPickerEl.contains(t)) closeDayColorPicker(false);
+      if (dayColorLegendEl && !dayColorLegendEl.hidden && !dayColorLegendEl.contains(t)) closeDayColorLegend(false);
+    });
+
+    function onDraftInput(e) {
+      var field = e.target && e.target.getAttribute && e.target.getAttribute("data-day-color-field");
+      if (!field || !dayColorDraft) return;
+      var row = e.target.closest("[data-day-color-index]");
+      if (!row) return;
+      var idx = parseInt(row.getAttribute("data-day-color-index"), 10);
+      if (!dayColorDraft[idx]) return;
+      dayColorDraft[idx][field] = field === "color" ? normalizeDayColorHex(e.target.value) : e.target.value;
+    }
+    if (dayColorModalEl) {
+      dayColorModalEl.addEventListener("input", onDraftInput);
+      dayColorModalEl.addEventListener("change", onDraftInput);
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (dayColorModalEl && !dayColorModalEl.hidden) {
+        e.preventDefault();
+        closeDayColorCustomize();
+      } else if (dayColorPickerEl && !dayColorPickerEl.hidden) {
+        closeDayColorPicker(true);
+      } else if (dayColorLegendEl && !dayColorLegendEl.hidden) {
+        closeDayColorLegend(true);
+      }
+    });
+
+    window.addEventListener("resize", repositionDayColorPopovers);
+    window.addEventListener("scroll", repositionDayColorPopovers, true);
+  }
+
+
+  initDayColors();
 
   syncAuthUi();
   syncLoggedOutBanner();

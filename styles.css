@@ -22451,3 +22451,377 @@ body.app-simpler-hide-nutrients .dashboard__micro-toggle-group--deficiency {
     animation: none;
   }
 }
+
+/* ---- Day color tags ---- */
+.day__color-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.day__color-tag:hover,
+.day__color-tag[aria-expanded="true"] {
+  border-color: #c8c8c4;
+  background: #fff;
+}
+
+.day__color-tag:focus-visible {
+  outline: 2px solid #3d6b9e;
+  outline-offset: 1px;
+}
+
+.day__color-tag-dot {
+  display: block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1.5px dashed #9a9a94;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.day__color-tag--set .day__color-tag-dot {
+  border: 1.5px solid rgba(0, 0, 0, 0.28);
+  background: var(--day-tag-color, #8a8a84);
+}
+
+/* Tag = colored stripe on the left edge + a light wash on the body.
+   The card border and today's blue header stay untouched. */
+.day--color-tagged {
+  position: relative;
+}
+
+.day--color-tagged::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--day-tag-color, #8a8a84);
+  border-radius: 6px 0 0 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.day--color-tagged .day__editor {
+  background: color-mix(in srgb, var(--day-tag-color, #8a8a84) 9%, #fff);
+}
+
+.day--today.day--color-tagged .day__editor {
+  background: color-mix(in srgb, var(--day-tag-color, #8a8a84) 9%, #f5f8fc);
+}
+
+.day--favorite-day.day--color-tagged .day__editor {
+  background: color-mix(in srgb, var(--day-tag-color, #8a8a84) 9%, #eef7f5);
+}
+
+.day--search-result.day--color-tagged .day__editor,
+.day--today.day--search-result.day--color-tagged .day__editor {
+  background: color-mix(in srgb, var(--day-tag-color, #8a8a84) 9%, #fffaf0);
+}
+
+.day-color-popover {
+  position: fixed;
+  z-index: 150;
+  box-sizing: border-box;
+  min-width: 12rem;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: 0.5rem;
+  border: 1px solid #d4d4d0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(26, 26, 26, 0.16);
+  font-size: 0.85rem;
+  color: #2a2a28;
+}
+
+.day-color-popover[hidden] {
+  display: none;
+}
+
+.day-color-picker__title,
+.day-color-legend__title {
+  margin: 0.1rem 0.35rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6e6e6a;
+}
+
+.day-color-picker__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.day-color-picker__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.4rem 0.45rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.day-color-picker__option:hover,
+.day-color-picker__option:focus-visible {
+  background: #f1f0ec;
+}
+
+.day-color-picker__option--selected {
+  background: #f6f5f1;
+  font-weight: 600;
+}
+
+.day-color-picker__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.day-color-picker__check {
+  color: #4a4a46;
+}
+
+.day-color-swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.day-color-swatch--none {
+  border: 1.5px dashed #9a9a94;
+  background: #fff;
+}
+
+.day-color-picker__customize,
+.day-color-legend__customize {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.4rem 0.45rem;
+  border: 0;
+  border-top: 1px solid #e6e5e0;
+  border-radius: 0 0 6px 6px;
+  background: transparent;
+  color: #3d5a78;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.day-color-picker__customize:hover,
+.day-color-legend__customize:hover {
+  background: #f1f0ec;
+}
+
+.day-color-legend {
+  min-width: 15rem;
+}
+
+.day-color-legend__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.day-color-legend__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0 0.35rem;
+}
+
+.day-color-legend__item .day-color-swatch {
+  margin-top: 0.15rem;
+}
+
+.day-color-legend__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.day-color-legend__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.day-color-legend__def {
+  color: #5e5e5a;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.day-color-legend__empty {
+  padding: 0 0.35rem;
+  color: #5e5e5a;
+}
+
+.day-color-customize__panel {
+  max-width: 40rem;
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.day-color-customize__body {
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+}
+
+.day-color-customize__hint {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  color: #5e5e5a;
+}
+
+.day-color-customize__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.day-color-customize__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border: 1px solid #e2e2de;
+  border-radius: 7px;
+  background: #fafaf8;
+}
+
+.day-color-customize__color {
+  flex: 0 0 auto;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: 1px solid #c8c8c4;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.day-color-customize__fields {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.day-color-customize__fields input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #c8c8c4;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.day-color-customize__row-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.2rem;
+}
+
+.day-color-customize__icon-btn {
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  border: 1px solid #d4d4d0;
+  border-radius: 5px;
+  background: #fff;
+  color: #3a3a36;
+  font: inherit;
+  cursor: pointer;
+}
+
+.day-color-customize__icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.day-color-customize__icon-btn--delete {
+  color: #9b2c2c;
+}
+
+.day-color-customize__add,
+.day-color-customize__default-btn {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #c8c8c4;
+  border-radius: 6px;
+  background: #fff;
+  color: #2a2a28;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.day-color-customize__add {
+  margin-top: 0.6rem;
+}
+
+.day-color-customize__defaults {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e6e5e0;
+}
+
+.day-color-customize__defaults-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5e5e5a;
+}
+
+.day-color-customize__status {
+  margin: 0.5rem 0 0;
+  min-height: 1.1em;
+  font-size: 0.8rem;
+  color: #3f6b4a;
+}
+
+.day-color-customize__empty {
+  margin: 0;
+  color: #5e5e5a;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .day-color-customize__row {
+    flex-wrap: wrap;
+  }
+}
+
