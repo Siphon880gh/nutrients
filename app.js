@@ -5704,6 +5704,53 @@
     renderSettingsRecurringIgnoredList();
   }
 
+  // Nutrient names in the recurring deficiencies modal open the nutrient
+  // definition modal stacked on top; dismissing it returns here.
+  var microDefStackedOnRecurring = false;
+  var microDefRecurringReturnFocus = null;
+  var microDefRecurringReturnKey = "";
+
+  function recurringDeficiencyCanOpenDef(key) {
+    if (!key) return false;
+    if (microDisplayFieldByKey(key)) return true;
+    return !!longevityFieldByKey(key);
+  }
+
+  function recurringDeficiencyNameHtml(key, label, extraClass) {
+    if (!recurringDeficiencyCanOpenDef(key)) {
+      return "<span>" + escapeHtml(label) + "</span>";
+    }
+    return (
+      '<button type="button" class="recurring-deficiency-name-btn' +
+      (extraClass ? " " + extraClass : "") +
+      '" data-recurring-def-key="' +
+      escapeAttr(key) +
+      '" aria-haspopup="dialog" title="About ' +
+      escapeAttr(label) +
+      '" aria-label="' +
+      escapeAttr(label) +
+      ' — open nutrient details">' +
+      escapeHtml(label) +
+      "</button>"
+    );
+  }
+
+  function openNutrientDefFromRecurring(key, btn) {
+    if (!key || !microDefModalEl) return;
+    if (microDisplayFieldByKey(key)) {
+      openMicroDefModal(key);
+    } else if (longevityFieldByKey(key)) {
+      openLongevityDefModal(key);
+    } else {
+      return;
+    }
+    if (microDefModalEl.hidden) return;
+    microDefStackedOnRecurring = true;
+    microDefRecurringReturnFocus = btn || null;
+    microDefRecurringReturnKey = key;
+    microDefModalEl.classList.add("modal--stacked-recurring");
+  }
+
   function recurringDeficiencyBandGroupsHtml(byBand, kind) {
     var parts = [];
     RECURRING_DEFICIENCY_BANDS.forEach(function (band) {
@@ -5733,9 +5780,7 @@
         return (
           '<li class="recurring-deficiency-band-group__item">' +
           '<span class="recurring-deficiency-band-group__name">' +
-          "<span>" +
-          escapeHtml(item.label) +
-          "</span>" +
+          recurringDeficiencyNameHtml(item.key, item.label) +
           recurringFoodsRankIconHtml(item.key, item.label) +
           nutrientSimButtonHtml("recurring") +
           "</span>" +
@@ -6084,7 +6129,11 @@
             return (
               '<li class="recurring-deficiency-modal__ignored-item">' +
               '<span class="recurring-deficiency-modal__ignored-name">' +
-              escapeHtml(row.label) +
+              recurringDeficiencyNameHtml(
+                row.key,
+                row.label,
+                "recurring-deficiency-name-btn--ignored"
+              ) +
               "</span>" +
               '<span class="recurring-deficiency-modal__ignored-right">' +
               '<span class="recurring-deficiency-modal__ignored-meta">' +
@@ -10133,6 +10182,42 @@
         foodSourcesModalDoneBtn.focus();
       }
     }
+    if (microDefStackedOnRecurring) {
+      microDefStackedOnRecurring = false;
+      microDefModalEl.classList.remove("modal--stacked-recurring");
+      var backBtn = microDefRecurringReturnFocus;
+      var backKey = microDefRecurringReturnKey;
+      microDefRecurringReturnFocus = null;
+      microDefRecurringReturnKey = "";
+      if (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) {
+        if (!backBtn || !document.contains(backBtn)) {
+          backBtn = null;
+          if (backKey) {
+            var candidates = recurringDeficiencyModalEl.querySelectorAll(
+              "[data-recurring-def-key]"
+            );
+            for (var bi = 0; bi < candidates.length; bi++) {
+              if (
+                candidates[bi].getAttribute("data-recurring-def-key") === backKey &&
+                candidates[bi].offsetParent !== null
+              ) {
+                backBtn = candidates[bi];
+                break;
+              }
+            }
+          }
+        }
+        if (backBtn && backBtn.focus) {
+          backBtn.focus();
+        } else {
+          var panel = recurringDeficiencyModalEl.querySelector(".modal__panel");
+          if (panel) {
+            if (!panel.hasAttribute("tabindex")) panel.setAttribute("tabindex", "-1");
+            panel.focus();
+          }
+        }
+      }
+    }
   }
 
   function updateSourcesFullscreenToggle(btn, on) {
@@ -12391,7 +12476,10 @@
     activeMicroDefKey = null;
     activeLongevityDefKey = null;
     setMicroDefFullscreen(false);
-    if (microDefModalEl) microDefModalEl.hidden = true;
+    if (microDefModalEl) {
+      microDefModalEl.hidden = true;
+      microDefModalEl.classList.remove("modal--stacked-recurring");
+    }
     setDefModalReturnSources(null);
     setDefModalStackedForm(null);
     if (microDefModalSourcesBtn) microDefModalSourcesBtn.hidden = true;
@@ -14845,6 +14933,9 @@
     syncDefModalSourcesBtn();
     renderCoverageDefSwitcher();
     microDefModalEl.hidden = false;
+    if (microDefStackedOnRecurring) {
+      microDefModalEl.classList.add("modal--stacked-recurring");
+    }
     updateBodyModalOpen();
     if (defModalReturnSources && microDefModalBackBtn) {
       microDefModalBackBtn.focus();
@@ -14914,6 +15005,9 @@
     syncDefModalSourcesBtn();
     renderCoverageDefSwitcher();
     microDefModalEl.hidden = false;
+    if (microDefStackedOnRecurring) {
+      microDefModalEl.classList.add("modal--stacked-recurring");
+    }
     updateBodyModalOpen();
     if (defModalReturnSources && microDefModalBackBtn) {
       microDefModalBackBtn.focus();
@@ -49111,6 +49205,14 @@
 
   if (recurringDeficiencyModalEl) {
     recurringDeficiencyModalEl.addEventListener("click", function (e) {
+      var defNameBtn = e.target.closest("[data-recurring-def-key]");
+      if (defNameBtn && recurringDeficiencyModalEl.contains(defNameBtn)) {
+        openNutrientDefFromRecurring(
+          defNameBtn.getAttribute("data-recurring-def-key"),
+          defNameBtn
+        );
+        return;
+      }
       var foodsBtn = e.target.closest("[data-recurring-foods-key]");
       if (foodsBtn) {
         openRecurringFoodsModal(

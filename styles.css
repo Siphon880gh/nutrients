@@ -15689,6 +15689,48 @@ body.day-word-wrap-off .day__input {
   z-index: 130;
 }
 
+/* Nutrient details opened from a nutrient name in the recurring deficiencies modal. */
+#micro-def-modal.modal--stacked-recurring {
+  z-index: 140;
+}
+
+#micro-def-modal.modal--stacked-recurring .modal__backdrop {
+  background: rgba(26, 26, 26, 0.55);
+}
+
+/* "My food" opened from that nutrient details modal must sit above it. */
+#micro-sources-modal.modal--stacked,
+#longevity-sources-modal.modal--stacked {
+  z-index: 150;
+}
+
+.recurring-deficiency-name-btn {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-weight: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(61, 107, 158, 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  min-width: 0;
+}
+
+.recurring-deficiency-name-btn:hover {
+  color: #2f5786;
+  text-decoration-color: currentColor;
+}
+
+.recurring-deficiency-name-btn:focus-visible {
+  outline: 2px solid #3d6b9e;
+  outline-offset: 2px;
+}
+
 #recurring-deficiency-foods-modal .modal__backdrop {
   background: rgba(26, 26, 26, 0.55);
 }
