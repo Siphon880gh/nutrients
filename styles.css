@@ -15685,6 +15685,44 @@ body.day-word-wrap-off .day__input {
   z-index: 120;
 }
 
+#recurring-deficiency-foods-modal {
+  z-index: 130;
+}
+
+#recurring-deficiency-foods-modal .modal__backdrop {
+  background: rgba(26, 26, 26, 0.55);
+}
+
+.recurring-deficiency-foods__tabs {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid #e8e7e2;
+}
+
+.recurring-deficiency-foods__tab {
+  position: relative;
+  padding: 0.55rem 0.1rem 0.6rem;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #676660;
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.recurring-deficiency-foods__tab:hover {
+  color: #1e1e1c;
+}
+
+.recurring-deficiency-foods__tab[aria-selected="true"] {
+  border-bottom-color: #3d6b9e;
+  color: #1b1b19;
+}
+
 #micro-sources-modal.modal--stacked .modal__backdrop,
 #longevity-sources-modal.modal--stacked .modal__backdrop {
   background: rgba(26, 26, 26, 0.55);
@@ -21482,8 +21520,16 @@ button.day__exercise-item-name {
 }
 
 .recurring-deficiency-band-group__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
   font-weight: 600;
   color: #1e1e1c;
+}
+
+.recurring-deficiency-band-group__rank {
+  flex: 0 0 auto;
 }
 
 .recurring-deficiency-band-group__right {

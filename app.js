@@ -278,6 +278,28 @@
   var recurringDeficiencyPromptNoteEl = document.getElementById("recurring-deficiency-prompt-note");
   var recurringDeficiencyNeverShowEl = document.getElementById("recurring-deficiency-never-show");
   var recurringDeficiencyModalDoneBtn = document.getElementById("recurring-deficiency-modal-done");
+  var recurringFoodsModalEl = document.getElementById("recurring-deficiency-foods-modal");
+  var recurringFoodsTitleEl = document.getElementById("recurring-deficiency-foods-title");
+  var recurringFoodsSubtitleEl = document.getElementById("recurring-deficiency-foods-subtitle");
+  var recurringFoodsBodyEl = document.getElementById("recurring-deficiency-foods-body");
+  var recurringFoodsFilterEl = document.getElementById("recurring-deficiency-foods-filter");
+  var recurringFoodsPctBtn = document.getElementById("recurring-deficiency-foods-pct");
+  var recurringFoodsTabMineBtn = document.getElementById("recurring-deficiency-foods-tab-mine");
+  var recurringFoodsTabOtherBtn = document.getElementById("recurring-deficiency-foods-tab-other");
+  var recurringFoodsDoneBtn = document.getElementById("recurring-deficiency-foods-done");
+  var recurringFoodsKey = null;
+  var recurringFoodsLabel = "";
+  var recurringFoodsUnit = "";
+  var recurringFoodsKind = "";
+  var recurringFoodsTab = "mine";
+  var recurringFoodsFilter = "";
+  var recurringFoodsSort = null;
+  var recurringFoodsValueMode = "amount";
+  var recurringFoodsReturnFocus = null;
+  var recurringFoodsMineCache = [];
+  var recurringFoodsOtherCache = [];
+  var recurringFoodsContext = "recurring";
+  var recurringFoodsScope = "week";
   var recurringDeficiencyBannerEl = document.getElementById("recurring-deficiency-banner");
   var recurringDeficiencyBannerSubtitleEl = document.getElementById("recurring-deficiency-banner-subtitle");
   var recurringDeficiencyBannerCloseBtn = document.getElementById("recurring-deficiency-banner-close");
@@ -5711,7 +5733,10 @@
         return (
           '<li class="recurring-deficiency-band-group__item">' +
           '<span class="recurring-deficiency-band-group__name">' +
+          "<span>" +
           escapeHtml(item.label) +
+          "</span>" +
+          recurringFoodsRankIconHtml(item.key, item.label) +
           "</span>" +
           '<span class="recurring-deficiency-band-group__right">' +
           '<span class="recurring-deficiency-band-group__meta">' +
@@ -6084,6 +6109,311 @@
     }
 
     syncRecurringDeficiencyModalTabsUi(r);
+    refreshRecurringFoodsModalIfOpen();
+  }
+
+  function recurringFoodsRankIconHtml(key, label) {
+    return (
+      '<button type="button" class="dashboard__micro-sources-btn recurring-deficiency-band-group__rank" data-recurring-foods-key="' +
+      escapeAttr(key) +
+      '" data-recurring-foods-label="' +
+      escapeAttr(label) +
+      '" aria-label="Rank foods for ' +
+      escapeAttr(label) +
+      '" title="My Foods and Other Foods">' +
+      '<svg class="dashboard__micro-sources-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
+      '<rect x="1" y="8" width="3" height="7" rx="0.5"></rect>' +
+      '<rect x="6.5" y="4" width="3" height="11" rx="0.5"></rect>' +
+      '<rect x="12" y="1" width="3" height="14" rx="0.5"></rect>' +
+      "</svg></button>"
+    );
+  }
+
+  function recurringFoodsKindForKey(key) {
+    if (!key) return "";
+    if (microFieldByKey(key)) return "micro";
+    if (longevityFieldByKey(key)) return "longevity";
+    return "";
+  }
+
+  function recurringFoodsUnitForKey(key, kind) {
+    if (kind === "micro") {
+      var microField = microFieldByKey(key);
+      return (microField && microField.unit) || "";
+    }
+    if (kind === "longevity") {
+      var longevityField = longevityFieldByKey(key);
+      return (longevityField && longevityField.unit) || "";
+    }
+    return "";
+  }
+
+  function recurringFoodsDateKeys() {
+    if (recurringFoodsContext === "analysis") {
+      return sourcesScopeDateKeys(recurringFoodsScope || "week");
+    }
+    var win = recurringDeficiencyLastReport && recurringDeficiencyLastReport.window;
+    if (!win || !win.week1MonKey || !win.week2MonKey) return [];
+    return weekDateKeys(win.week1MonKey).concat(weekDateKeys(win.week2MonKey));
+  }
+
+  function recurringFoodsLoggedPhrase() {
+    if (recurringFoodsContext !== "analysis") return "in these two weeks";
+    if ((recurringFoodsScope || "week") === "week") return "this week";
+    var day = dayMetaById(recurringFoodsScope);
+    return day ? "on " + day.label : "this day";
+  }
+
+  function recurringFoodsLoggedList(key, kind) {
+    var merged = {};
+    recurringFoodsDateKeys().forEach(function (dateKey) {
+      if (ignoredDaysByDate && ignoredDaysByDate[dateKey]) return;
+      var text = mealTextForDateKey(dateKey);
+      var list =
+        kind === "longevity"
+          ? longevityContributionsFromText(text, key)
+          : microContributionsFromText(text, key);
+      list.forEach(function (item) {
+        var nameKey = item.name.toLowerCase();
+        if (merged[nameKey]) {
+          merged[nameKey].amount += item.amount;
+          merged[nameKey].hits += item.hits;
+        } else {
+          merged[nameKey] = {
+            name: item.name,
+            amount: item.amount,
+            hits: item.hits,
+            perServing: item.perServing,
+          };
+        }
+      });
+    });
+    return Object.keys(merged)
+      .map(function (nameKey) {
+        return merged[nameKey];
+      })
+      .sort(function (a, b) {
+        return b.amount - a.amount;
+      });
+  }
+
+  function recurringFoodsOtherRows(key, loggedNames) {
+    var rows = [];
+    var seen = {};
+    foodSourcesMatchCatalog().forEach(function (kw) {
+      var name = (kw.name || "").trim();
+      if (!name) return;
+      var nameKey = name.toLowerCase();
+      if (seen[nameKey] || loggedNames[nameKey]) return;
+      var amount = nutrientAmountFromKeyword(kw, key);
+      if (!(amount > 0)) return;
+      seen[nameKey] = true;
+      rows.push({
+        name: name,
+        amount: amount,
+        hits: 1,
+        perServing: amount,
+      });
+    });
+    rows.sort(function (a, b) {
+      return b.amount - a.amount;
+    });
+    return rows;
+  }
+
+  function rebuildRecurringFoodsLists() {
+    if (!recurringFoodsKey || !recurringFoodsKind) {
+      recurringFoodsMineCache = [];
+      recurringFoodsOtherCache = [];
+      return;
+    }
+    recurringFoodsMineCache = recurringFoodsLoggedList(
+      recurringFoodsKey,
+      recurringFoodsKind
+    );
+    var loggedNames = {};
+    recurringFoodsMineCache.forEach(function (item) {
+      loggedNames[item.name.toLowerCase()] = true;
+    });
+    recurringFoodsOtherCache = recurringFoodsOtherRows(recurringFoodsKey, loggedNames);
+  }
+
+  function renderRecurringFoodsModal() {
+    if (!recurringFoodsBodyEl || !recurringFoodsKey) return;
+    var mine = recurringFoodsTab !== "other";
+    if (recurringFoodsTabMineBtn) {
+      recurringFoodsTabMineBtn.setAttribute("aria-selected", mine ? "true" : "false");
+    }
+    if (recurringFoodsTabOtherBtn) {
+      recurringFoodsTabOtherBtn.setAttribute("aria-selected", mine ? "false" : "true");
+    }
+    recurringFoodsBodyEl.setAttribute(
+      "aria-labelledby",
+      mine
+        ? "recurring-deficiency-foods-tab-mine"
+        : "recurring-deficiency-foods-tab-other"
+    );
+    if (recurringFoodsSubtitleEl) {
+      var loggedPhrase = recurringFoodsLoggedPhrase();
+      recurringFoodsSubtitleEl.textContent = mine
+        ? "Foods you logged " +
+          loggedPhrase +
+          ", ranked by how much of this nutrient they added."
+        : "Foods you did not log " +
+          loggedPhrase +
+          ", ranked by the amount in one serving.";
+    }
+    syncSourcesPctToggle(recurringFoodsPctBtn, recurringFoodsValueMode);
+    if (
+      recurringFoodsFilterEl &&
+      recurringFoodsFilterEl.value !== recurringFoodsFilter
+    ) {
+      recurringFoodsFilterEl.value = recurringFoodsFilter;
+    }
+    if (!recurringFoodsKind) {
+      recurringFoodsBodyEl.innerHTML =
+        '<p class="micro-sources-modal__empty">This value is calculated from other nutrients, so foods cannot be ranked by it.</p>';
+      return;
+    }
+    var sourceList = mine ? recurringFoodsMineCache : recurringFoodsOtherCache;
+    if (!sourceList.length) {
+      recurringFoodsBodyEl.innerHTML =
+        '<p class="micro-sources-modal__empty">' +
+        (mine
+          ? "No logged foods with " +
+            escapeHtml(recurringFoodsLabel) +
+            " " +
+            recurringFoodsLoggedPhrase() +
+            "."
+          : "No other foods with " +
+            escapeHtml(recurringFoodsLabel) +
+            " amounts to add.") +
+        "</p>";
+      return;
+    }
+    var working = sourceList;
+    var otherNote = "";
+    if (!mine) {
+      var hasFilter = !!(recurringFoodsFilter || "").trim();
+      var otherLimit = hasFilter ? 80 : 40;
+      if (!hasFilter && sourceList.length > otherLimit) {
+        working = sourceList.slice(0, otherLimit);
+        otherNote =
+          "Showing the " +
+          otherLimit +
+          " highest. Find searches all " +
+          sourceList.length +
+          ".";
+      }
+    }
+    var displayList = prepareSourcesList(
+      working,
+      recurringFoodsFilter,
+      recurringFoodsSort
+    );
+    if (!displayList.length) {
+      recurringFoodsBodyEl.innerHTML = sourcesFilterEmptyHtml(recurringFoodsFilter);
+      return;
+    }
+    if (!mine && (recurringFoodsFilter || "").trim() && displayList.length > 80) {
+      otherNote =
+        "Showing 80 matches. Narrow Find to see more of " +
+        displayList.length +
+        ".";
+      displayList = displayList.slice(0, 80);
+    }
+    recurringFoodsBodyEl.innerHTML = nutrientSourcesListHtml(
+      displayList,
+      recurringFoodsUnit,
+      recurringFoodsSort,
+      {
+        mode: recurringFoodsValueMode,
+        dailyDv: sourcesDailyReference(
+          recurringFoodsKind === "longevity" ? "longevity" : "micro",
+          recurringFoodsKey
+        ),
+        amountLabel: mine ? "Amount" : "Per serving",
+        omitTotal: !mine,
+      }
+    );
+    if (otherNote) {
+      recurringFoodsBodyEl.insertAdjacentHTML(
+        "afterbegin",
+        '<p class="micro-sources-modal__req-note">' + escapeHtml(otherNote) + "</p>"
+      );
+    }
+    if (!mine) {
+      recurringFoodsBodyEl.insertAdjacentHTML(
+        "beforeend",
+        '<p class="micro-sources-modal__total">' +
+          (otherNote
+            ? displayList.length + " of " + sourceList.length + " foods"
+            : displayList.length +
+              " food" +
+              (displayList.length === 1 ? "" : "s")) +
+          "</p>"
+      );
+    }
+  }
+
+  function refreshRecurringFoodsModalIfOpen() {
+    if (!recurringFoodsModalEl || recurringFoodsModalEl.hidden || !recurringFoodsKey) {
+      return;
+    }
+    if (!recurringFoodsKind) {
+      renderRecurringFoodsModal();
+      return;
+    }
+    ensureFoodSourcesSampleCatalog(function () {
+      if (!recurringFoodsKey || recurringFoodsModalEl.hidden) return;
+      rebuildRecurringFoodsLists();
+      renderRecurringFoodsModal();
+    });
+  }
+
+  function openRecurringFoodsModal(key, label, returnEl, options) {
+    if (!recurringFoodsModalEl || !key) return;
+    options = options || {};
+    recurringFoodsContext = options.context === "analysis" ? "analysis" : "recurring";
+    recurringFoodsScope = options.scope || "week";
+    recurringFoodsKey = key;
+    recurringFoodsLabel = label || recurringDeficiencyLabelForKey(key);
+    recurringFoodsKind =
+      options.kind === "micro" || options.kind === "longevity"
+        ? options.kind
+        : recurringFoodsKindForKey(key);
+    recurringFoodsUnit = recurringFoodsUnitForKey(key, recurringFoodsKind);
+    recurringFoodsTab = options.tab === "other" ? "other" : "mine";
+    recurringFoodsFilter = "";
+    recurringFoodsSort = defaultSourcesSortForKey("amount");
+    recurringFoodsValueMode = "amount";
+    recurringFoodsReturnFocus = returnEl || null;
+    recurringFoodsMineCache = [];
+    recurringFoodsOtherCache = [];
+    if (recurringFoodsTitleEl) recurringFoodsTitleEl.textContent = recurringFoodsLabel;
+    if (recurringFoodsFilterEl) recurringFoodsFilterEl.value = "";
+    recurringFoodsModalEl.hidden = false;
+    updateBodyModalOpen();
+    refreshRecurringFoodsModalIfOpen();
+    var focusEl =
+      recurringFoodsTab === "other"
+        ? recurringFoodsTabOtherBtn
+        : recurringFoodsTabMineBtn;
+    if (focusEl) focusEl.focus();
+  }
+
+  function closeRecurringFoodsModal() {
+    if (!recurringFoodsModalEl || recurringFoodsModalEl.hidden) return;
+    recurringFoodsModalEl.hidden = true;
+    recurringFoodsKey = null;
+    recurringFoodsContext = "recurring";
+    recurringFoodsScope = "week";
+    recurringFoodsMineCache = [];
+    recurringFoodsOtherCache = [];
+    updateBodyModalOpen();
+    var back = recurringFoodsReturnFocus;
+    recurringFoodsReturnFocus = null;
+    if (back && back.focus && document.contains(back)) back.focus();
   }
 
   function hideRecurringDeficiencyBanner() {
@@ -6238,6 +6568,7 @@
   }
 
   function closeRecurringDeficiencyModal() {
+    closeRecurringFoodsModal();
     if (!recurringDeficiencyModalEl) return;
     cancelRecurringDeficiencyModalRefresh();
     recurringDeficiencyModalEl.hidden = true;
@@ -8920,7 +9251,10 @@
     var dailyDv = display.dailyDv || 0;
     var total = 0;
     var html =
-      sourcesListSortHeaderHtml(sort, showPct ? "% DV" : "Amount") +
+      sourcesListSortHeaderHtml(
+        sort,
+        showPct ? "% DV" : display.amountLabel || "Amount"
+      ) +
       '<ol class="micro-sources-modal__list">';
     list.forEach(function (item, idx) {
       total += item.amount;
@@ -8963,15 +9297,17 @@
         "</li>";
     });
     html += "</ol>";
-    var totalText = showPct
-      ? dailyDv
-        ? sourcesPctOfDailyText(total, dailyDv) + " of daily value"
-        : "No daily value is set for this nutrient"
-      : fmtNum(total) + " " + unit;
-    html +=
-      '<p class="micro-sources-modal__total">Total: ' +
-      escapeHtml(totalText) +
-      "</p>";
+    if (!display.omitTotal) {
+      var totalText = showPct
+        ? dailyDv
+          ? sourcesPctOfDailyText(total, dailyDv) + " of daily value"
+          : "No daily value is set for this nutrient"
+        : fmtNum(total) + " " + unit;
+      html +=
+        '<p class="micro-sources-modal__total">Total: ' +
+        escapeHtml(totalText) +
+        "</p>";
+    }
     return html;
   }
 
@@ -13667,6 +14003,7 @@
       (weekQuizModalEl && !weekQuizModalEl.hidden) ||
       isFavoritesSidebarOpen() ||
       (recurringDeficiencyModalEl && !recurringDeficiencyModalEl.hidden) ||
+      (recurringFoodsModalEl && !recurringFoodsModalEl.hidden) ||
       (microGapsModalEl && !microGapsModalEl.hidden) ||
       (healthTimelineModalEl && !healthTimelineModalEl.hidden) ||
       (dayFoodsAiModalEl && !dayFoodsAiModalEl.hidden) ||
@@ -23240,6 +23577,7 @@
   }
 
   function closeLongevityAnalysisModal() {
+    closeRecurringFoodsModal();
     if (!longevityAnalysisModalEl) return;
     hideDiaryCoveragePopover();
     hideLongevityAnalysisEmojiHint();
@@ -24893,22 +25231,45 @@
     var source = choice.getAttribute("data-source") || "micro";
     var scope = analysisNutrientChoiceScope();
     if (!key) return;
-    if (action.getAttribute("data-analysis-nutrient-action") === "other") {
-      openFoodSourcesFromMyFood(label, {
-        kind: source === "longevity" ? "longevity" : "micro",
-        key: key,
-        sourcesKind: source === "longevity" ? "longevity" : "micro",
-        scope: scope,
-        filter: "",
-        fullscreen: false,
-      });
-      return;
+    openRecurringFoodsModal(key, label, action, {
+      context: "analysis",
+      scope: scope,
+      tab:
+        action.getAttribute("data-analysis-nutrient-action") === "other"
+          ? "other"
+          : "mine",
+      kind: source === "longevity" ? "longevity" : "micro",
+    });
+  }
+
+  function openRequirementsFoodsFromRank(btn) {
+    var longevity = btn.hasAttribute("data-longevity-sources");
+    var key = longevity
+      ? btn.getAttribute("data-longevity-sources")
+      : btn.getAttribute("data-micro-sources");
+    if (!key) return;
+    var scope = longevity
+      ? btn.getAttribute("data-longevity-sources-day") || "week"
+      : btn.getAttribute("data-micro-sources-day") || "week";
+    var kind = longevity
+      ? btn.getAttribute("data-longevity-sources-kind") || "longevity"
+      : "micro";
+    var label = key;
+    if (kind === "micro") {
+      var microField = microFieldByKey(key) || microDisplayFieldByKey(key);
+      if (microField && microField.label) label = microField.label;
+    } else {
+      var longevityField = longevityFieldByKey(key);
+      label = longevityField
+        ? longevityField.label
+        : longevityDefLabel(key) || key;
     }
-    if (source === "longevity") {
-      openLongevitySourcesModal(key, "longevity", false, scope);
-      return;
-    }
-    openMicroSourcesModal(key, scope);
+    openRecurringFoodsModal(key, label, btn, {
+      context: "analysis",
+      scope: scope,
+      tab: "mine",
+      kind: kind === "longevity" ? "longevity" : "micro",
+    });
   }
 
   function microAnalysisFeelHeadHtml() {
@@ -47303,6 +47664,10 @@
       ) {
         e.preventDefault();
         e.stopPropagation();
+        if (analysisIsRequirementsKind()) {
+          openRequirementsFoodsFromRank(longevitySourcesBtn);
+          return;
+        }
         openLongevitySourcesModal(
           longevitySourcesBtn.getAttribute("data-longevity-sources"),
           longevitySourcesBtn.getAttribute("data-longevity-sources-kind") ||
@@ -47320,6 +47685,10 @@
       ) {
         e.preventDefault();
         e.stopPropagation();
+        if (analysisIsRequirementsKind()) {
+          openRequirementsFoodsFromRank(microSourcesBtn);
+          return;
+        }
         openMicroSourcesModal(
           microSourcesBtn.getAttribute("data-micro-sources"),
           microSourcesBtn.getAttribute("data-micro-sources-day") || "week"
@@ -47614,8 +47983,61 @@
     );
   }
 
+  if (recurringFoodsDoneBtn) {
+    recurringFoodsDoneBtn.addEventListener("click", closeRecurringFoodsModal);
+  }
+
+  if (recurringFoodsModalEl) {
+    recurringFoodsModalEl.addEventListener("click", function (e) {
+      if (e.target.closest('[data-action="close-recurring-deficiency-foods"]')) {
+        closeRecurringFoodsModal();
+        return;
+      }
+      var tabBtn = e.target.closest("[data-recurring-foods-tab]");
+      if (tabBtn && recurringFoodsModalEl.contains(tabBtn)) {
+        var nextTab = tabBtn.getAttribute("data-recurring-foods-tab");
+        recurringFoodsTab = nextTab === "other" ? "other" : "mine";
+        renderRecurringFoodsModal();
+        return;
+      }
+      var sortBtn = e.target.closest("[data-sources-sort]");
+      if (sortBtn && recurringFoodsModalEl.contains(sortBtn)) {
+        recurringFoodsSort = nextSourcesSort(
+          recurringFoodsSort,
+          sortBtn.getAttribute("data-sources-sort")
+        );
+        renderRecurringFoodsModal();
+      }
+    });
+  }
+
+  if (recurringFoodsFilterEl) {
+    recurringFoodsFilterEl.addEventListener("input", function () {
+      recurringFoodsFilter = recurringFoodsFilterEl.value || "";
+      renderRecurringFoodsModal();
+    });
+  }
+
+  if (recurringFoodsPctBtn) {
+    recurringFoodsPctBtn.addEventListener("click", function () {
+      recurringFoodsValueMode =
+        recurringFoodsValueMode === "pct" ? "amount" : "pct";
+      syncSourcesPctToggle(recurringFoodsPctBtn, recurringFoodsValueMode);
+      renderRecurringFoodsModal();
+    });
+  }
+
   if (recurringDeficiencyModalEl) {
     recurringDeficiencyModalEl.addEventListener("click", function (e) {
+      var foodsBtn = e.target.closest("[data-recurring-foods-key]");
+      if (foodsBtn) {
+        openRecurringFoodsModal(
+          foodsBtn.getAttribute("data-recurring-foods-key"),
+          foodsBtn.getAttribute("data-recurring-foods-label"),
+          foodsBtn
+        );
+        return;
+      }
       if (e.target.closest('[data-action="close-recurring-deficiency-modal"]')) {
         closeRecurringDeficiencyModal();
         return;
@@ -48196,6 +48618,10 @@
         return;
       }
       closeFoodSourcesModal();
+      return;
+    }
+    if (recurringFoodsModalEl && !recurringFoodsModalEl.hidden) {
+      closeRecurringFoodsModal();
       return;
     }
     if (longevityAnalysisModalEl && !longevityAnalysisModalEl.hidden) {
