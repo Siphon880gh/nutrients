@@ -154,6 +154,11 @@
       "label": "Energy drink B6",
       "pattern": "(?:^|\\n)(?![^\\n]*cookie\\s*monster)[^\\n]*(?:\\bcelsius\\b|\\bred\\s*bulls?\\b|\\bmonster\\s+energy\\b|\\benergy\\s+drink\\s*[-–:]?\\s*monster\\b|\\balani(?:\\s*nu)?\\b|\\breign(?:\\s+(?:energy|storm|total\\s+body))\\b|\\benergy\\s+drink\\s*[-–:]?\\s*reign\\b|\\bghost\\s+energy\\b|\\benergy\\s+drink\\s*[-–:]?\\s*ghost\\b|\\b5(?:\\s*|-)?(?:hour|hr)\\s+energy\\b)",
       "note": "<p>Energy drinks like Celsius are often packed with more than 100% of the Daily Value of vitamin B6 per can. A 12 fl oz Celsius can lists <strong>2 mg of B6, or 120% DV</strong> (the FDA Daily Value is 1.7 mg). Red Bull lists 250% DV per 8.4 fl oz can. Monster, Alani Nu (1.8 mg, 110% DV per 12 fl oz), and Reign often exceed 100% DV per can as well. A regular 5-hour Energy shot lists 40 mg (2,353% DV).</p><p>Vitamin B6 is water-soluble, but excess can still accumulate in tissues and damage peripheral nerves (tingling, numbness, or burning in the hands and feet). Add up B6 from energy drinks, shots, and any B6 or multivitamin supplements. The U.S. adult upper limit is 100 mg/day; EFSA’s 2023 adult upper limit is 12 mg/day.</p><p>NIH ODS Vitamin B6 fact sheet: <a href=\"https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/\" target=\"_blank\" rel=\"noopener noreferrer\">ods.od.nih.gov</a>. EFSA 2023: <a href=\"https://pubmed.ncbi.nlm.nih.gov/37207271/\" target=\"_blank\" rel=\"noopener noreferrer\">PubMed 37207271</a>.</p>"
+    },
+    {
+      "label": "Grape Jelly",
+      "pattern": "\\bgrape\\s+jelly\\b|\\bgrape\\s+(?:fruit\\s+)?spread\\b",
+      "note": "<p>A typical butter knife's worth of grape jelly is approximately 1–2 teaspoons, depending on how thickly you spread it.</p><table class=\"micro-tip-modal__table\"><thead><tr><th scope=\"col\">Bread</th><th scope=\"col\">Light spread (1 tsp/slice)</th><th scope=\"col\">Moderate spread (1.5 tsp/slice)</th><th scope=\"col\">Generous spread (2 tsp/slice)</th></tr></thead><tbody><tr><td>1 slice</td><td>0.33 tbsp</td><td>0.5 tbsp</td><td>0.67 tbsp</td></tr><tr><td>2 slices</td><td>0.67 tbsp</td><td>1 tbsp</td><td>1.33 tbsp</td></tr><tr><td>3 slices</td><td>1 tbsp</td><td>1.5 tbsp</td><td>2 tbsp</td></tr><tr><td>4 slices</td><td>1.33 tbsp</td><td>2 tbsp</td><td>2.67 tbsp</td></tr></tbody></table>"
     }
   ]
 }
