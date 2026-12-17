@@ -6249,6 +6249,31 @@
       .join("");
   }
 
+  function nutrientSimFillDailyKeys() {
+    var el = document.getElementById("nutrient-sim-daily-keys");
+    if (!el || el.getAttribute("data-filled") === "1") return;
+    var keys =
+      demographicDv && demographicDv.DAILY_INTAKE_MICRO_KEYS
+        ? demographicDv.DAILY_INTAKE_MICRO_KEYS
+        : [];
+    if (!keys.length) return;
+    var labels = keys.map(function (key) {
+      var field = microFieldByKey(key) || longevityFieldByKey(key);
+      return field && field.label ? field.label : key;
+    });
+    var text =
+      labels.length === 1
+        ? labels[0]
+        : labels.slice(0, -1).join(", ") + ", and " + labels[labels.length - 1];
+    el.textContent = text + ".";
+    el.setAttribute("data-filled", "1");
+  }
+
+  function openMicroRequirementsDaily() {
+    setMicroViewDaily(true);
+    if (!microRequirementsOpen) setMicroRequirementsOpen(true);
+  }
+
   function nutrientSimAddFood(name) {
     var idx = findKeywordIndexByName(name);
     if (idx === -1) return false;
@@ -7010,6 +7035,7 @@
 
   function bindNutrientSimEvents() {
     if (!nutrientSimPopoverEl) return;
+    nutrientSimFillDailyKeys();
     document.addEventListener(
       "click",
       function (e) {
@@ -7060,6 +7086,12 @@
     nutrientSimPopoverEl.addEventListener("click", function (e) {
       if (e.target.closest('[data-action="close-nutrient-sim"]')) {
         closeNutrientSim(true);
+        return;
+      }
+      if (e.target.closest('[data-action="open-micro-requirements-daily"]')) {
+        e.preventDefault();
+        e.stopPropagation();
+        openMicroRequirementsDaily();
         return;
       }
       var powerBtn = e.target.closest("[data-nutrient-sim-power]");

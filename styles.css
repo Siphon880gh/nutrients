@@ -21785,6 +21785,22 @@ button.day__exercise-item-name {
   color: #6f6d67;
 }
 
+.nutrient-sim__vs-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  cursor: pointer;
+}
+
+.nutrient-sim__vs-link:hover,
+.nutrient-sim__vs-link:focus-visible {
+  color: #3f3e39;
+}
+
 .nutrient-sim__row-name {
   flex: 1;
   min-width: 0;
