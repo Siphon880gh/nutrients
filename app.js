@@ -6152,6 +6152,9 @@
   var nutrientSimSurface = "";
   var nutrientSimFoods = [];
   var nutrientSimSeq = 0;
+  var nutrientSimDragged = false;
+  var nutrientSimDrag = null;
+  var nutrientSimIgnoreClick = false;
   var NUTRIENT_SIM_FREQUENCIES = [
     { value: "day", label: "1× a week" },
     { value: "2", label: "2× a week" },
@@ -6202,10 +6205,21 @@
     nutrientSimFoodsEl.innerHTML = nutrientSimFoods
       .map(function (item) {
         return (
-          '<div class="nutrient-sim__row" data-nutrient-sim-id="' +
+          '<div class="nutrient-sim__row' +
+          (item.on === false ? " nutrient-sim__row--off" : "") +
+          '" data-nutrient-sim-id="' +
           escapeAttr(item.id) +
           '">' +
           '<div class="nutrient-sim__row-top">' +
+          '<button type="button" class="nutrient-sim__power" data-nutrient-sim-power="' +
+          escapeAttr(item.id) +
+          '" aria-pressed="' +
+          (item.on === false ? "false" : "true") +
+          '" aria-label="' +
+          escapeAttr(
+            (item.on === false ? "Turn on " : "Turn off ") + item.name
+          ) +
+          '"><span class="nutrient-sim__power-switch" aria-hidden="true"></span></button>' +
           '<span class="nutrient-sim__row-name">' +
           escapeHtml(item.name) +
           "</span>" +
@@ -6244,6 +6258,7 @@
       name: keywords[idx].name.trim(),
       servings: "1",
       frequency: "day",
+      on: true,
     });
     if (nutrientSimFoodEl) nutrientSimFoodEl.value = "";
     if (nutrientSimSuggestEl) {
@@ -6260,6 +6275,7 @@
   function nutrientSimOccurrences() {
     var list = [];
     nutrientSimFoods.forEach(function (item) {
+      if (item.on === false) return;
       var servings = parseServingMultiplierAmount(item.servings);
       if (!(servings > 0)) return;
       var idx = findKeywordIndexByName(item.name);
@@ -6804,7 +6820,15 @@
         : "Add a food to see the bumped numbers in parentheses. You can add more than one.";
       return;
     }
-    var bad = nutrientSimFoods.filter(function (item) {
+    var active = nutrientSimFoods.filter(function (item) {
+      return item.on !== false;
+    });
+    if (!active.length) {
+      nutrientSimNoteEl.textContent =
+        "Every food is turned off. Turn one on to see the numbers in parentheses.";
+      return;
+    }
+    var bad = active.filter(function (item) {
       return !(parseServingMultiplierAmount(item.servings) > 0);
     });
     var bits = (occs || []).map(function (occ) {
@@ -6888,8 +6912,25 @@
     }
   }
 
+  function nutrientSimClamp(left, top) {
+    var margin = 8;
+    var width = nutrientSimPopoverEl.offsetWidth || 280;
+    var height = nutrientSimPopoverEl.offsetHeight || 240;
+    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+    top = Math.max(margin, Math.min(top, window.innerHeight - height - margin));
+    nutrientSimPopoverEl.style.left = left + "px";
+    nutrientSimPopoverEl.style.top = top + "px";
+  }
+
   function positionNutrientSim() {
     if (!nutrientSimIsOpen() || !nutrientSimAnchor || !document.contains(nutrientSimAnchor)) {
+      return;
+    }
+    if (nutrientSimDragged) {
+      nutrientSimClamp(
+        parseFloat(nutrientSimPopoverEl.style.left) || 0,
+        parseFloat(nutrientSimPopoverEl.style.top) || 0
+      );
       return;
     }
     var rect = nutrientSimAnchor.getBoundingClientRect();
@@ -6907,12 +6948,32 @@
     nutrientSimPopoverEl.style.top = top + "px";
   }
 
+  function nutrientSimEndDrag(e) {
+    if (!nutrientSimDrag || !e || e.pointerId !== nutrientSimDrag.pointerId) return;
+    var handle = nutrientSimDrag.handle;
+    if (handle && handle.releasePointerCapture) {
+      try {
+        handle.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+    }
+    nutrientSimDrag = null;
+    if (nutrientSimPopoverEl) {
+      nutrientSimPopoverEl.classList.remove("nutrient-sim--dragging");
+    }
+    if (nutrientSimDragged) nutrientSimIgnoreClick = true;
+  }
+
   function closeNutrientSim(restoreFocus) {
     var back = nutrientSimAnchor;
     var wasOpen = nutrientSimIsOpen();
     nutrientSimAnchor = null;
     nutrientSimSurface = "";
-    if (nutrientSimPopoverEl) nutrientSimPopoverEl.hidden = true;
+    nutrientSimDragged = false;
+    nutrientSimDrag = null;
+    if (nutrientSimPopoverEl) {
+      nutrientSimPopoverEl.hidden = true;
+      nutrientSimPopoverEl.classList.remove("nutrient-sim--dragging");
+    }
     if (nutrientSimSuggestEl) {
       nutrientSimSuggestEl.hidden = true;
       nutrientSimSuggestEl.innerHTML = "";
@@ -6928,6 +6989,7 @@
     if (!nutrientSimPopoverEl || !btn) return;
     nutrientSimAnchor = btn;
     nutrientSimSurface = btn.getAttribute("data-nutrient-sim") || "";
+    nutrientSimDragged = false;
     nutrientSimPopoverEl.hidden = false;
     nutrientSimSyncButtons();
     nutrientSimRenderFoods();
@@ -6960,14 +7022,65 @@
       true
     );
     document.addEventListener("click", function (e) {
+      if (nutrientSimIgnoreClick) {
+        nutrientSimIgnoreClick = false;
+        return;
+      }
       if (!nutrientSimIsOpen()) return;
       if (e.target.closest("[data-nutrient-sim]")) return;
       if (e.target.closest("#nutrient-sim-popover")) return;
       closeNutrientSim(false);
     });
+    var dragHandle = nutrientSimPopoverEl.querySelector("[data-nutrient-sim-drag]");
+    if (dragHandle) {
+      dragHandle.addEventListener("pointerdown", function (e) {
+        if (e.button != null && e.button !== 0) return;
+        e.preventDefault();
+        var rect = nutrientSimPopoverEl.getBoundingClientRect();
+        nutrientSimDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - rect.left,
+          offsetY: e.clientY - rect.top,
+          handle: dragHandle,
+        };
+        nutrientSimPopoverEl.classList.add("nutrient-sim--dragging");
+        if (dragHandle.setPointerCapture) dragHandle.setPointerCapture(e.pointerId);
+      });
+      dragHandle.addEventListener("pointermove", function (e) {
+        if (!nutrientSimDrag || e.pointerId !== nutrientSimDrag.pointerId) return;
+        nutrientSimDragged = true;
+        nutrientSimClamp(
+          e.clientX - nutrientSimDrag.offsetX,
+          e.clientY - nutrientSimDrag.offsetY
+        );
+      });
+      dragHandle.addEventListener("pointerup", nutrientSimEndDrag);
+      dragHandle.addEventListener("pointercancel", nutrientSimEndDrag);
+    }
     nutrientSimPopoverEl.addEventListener("click", function (e) {
       if (e.target.closest('[data-action="close-nutrient-sim"]')) {
         closeNutrientSim(true);
+        return;
+      }
+      var powerBtn = e.target.closest("[data-nutrient-sim-power]");
+      if (powerBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var powerItem = nutrientSimFoodById(
+          powerBtn.getAttribute("data-nutrient-sim-power")
+        );
+        if (!powerItem) return;
+        powerItem.on = powerItem.on === false;
+        var powerRow = powerBtn.closest(".nutrient-sim__row");
+        if (powerRow) {
+          powerRow.classList.toggle("nutrient-sim__row--off", powerItem.on === false);
+        }
+        powerBtn.setAttribute("aria-pressed", powerItem.on === false ? "false" : "true");
+        powerBtn.setAttribute(
+          "aria-label",
+          (powerItem.on === false ? "Turn on " : "Turn off ") + powerItem.name
+        );
+        applyNutrientSimNumbers();
         return;
       }
       var removeBtn = e.target.closest("[data-nutrient-sim-remove]");
