@@ -49767,6 +49767,16 @@
       dashboardFoodEntryJumpEl.click();
       return;
     }
+    if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      closeExclusiveOverlays();
+      if (viewedWeekStart !== currentWeekMondayKey()) {
+        goToThisWeek();
+      }
+      scrollDashboardJumpTarget(document.getElementById("food-entry"));
+      window.setTimeout(scheduleMacrosCondensedVisibilitySync, 350);
+      return;
+    }
     if (e.key === "x" || e.key === "X") {
       if (!dashboardExperimentalJumpEl) return;
       e.preventDefault();

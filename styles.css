@@ -1283,6 +1283,31 @@ body.app-nav-shortcuts-visible .app-nav__btn--key-full > .app-nav__shortcut {
   display: none !important;
 }
 
+.app-nav__subcue {
+  display: none;
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 1.27rem;
+  z-index: 2;
+  padding: 0.02rem 0.28rem 0.06rem;
+  background: #f4f4f2;
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.15;
+  color: #3d6b9e;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+body.app-nav-shortcuts-visible .app-nav__subcue {
+  display: block;
+}
+
+body.app-nav-shortcuts-visible .app-nav__inner {
+  overflow: visible;
+}
+
 .dashboard__micro-toggle-label[data-app-shortcut] {
   position: relative;
 }
@@ -18383,6 +18408,16 @@ button.longevity-form__label-link:focus-visible {
 
   .app-nav__label--short {
     display: inline;
+  }
+
+  .app-nav__subcue {
+    top: auto;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    padding: 0.02rem 0.22rem 0.05rem;
+    background: #fff;
+    font-size: 0.58rem;
+    transform: translateX(-50%);
   }
 
   body.app-nav-shortcuts-visible .app-nav__btn--key-full:not(.app-nav__btn--key-short) > .app-nav__shortcut {
