@@ -21532,6 +21532,212 @@ button.day__exercise-item-name {
   flex: 0 0 auto;
 }
 
+.nutrient-sim-btn--open {
+  background: #e7eef6;
+  border-color: #3d6b9e;
+  color: #2a4a6e;
+}
+
+.nutrient-sim-btn .dashboard__micro-sources-icon {
+  fill: none;
+}
+
+.nutrient-sim-paren {
+  color: #3d6b9e;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.nutrient-sim {
+  position: fixed;
+  z-index: 160;
+  width: min(22rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 1rem);
+  overflow: auto;
+  padding: 0.7rem 0.75rem 0.75rem;
+  background: #fff;
+  border: 1px solid #d8dce2;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.nutrient-sim[hidden] {
+  display: none !important;
+}
+
+.nutrient-sim__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.nutrient-sim__title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e1e1c;
+}
+
+.nutrient-sim__close {
+  border: 0;
+  background: transparent;
+  color: #5c5b56;
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0.1rem 0.25rem;
+  cursor: pointer;
+}
+
+.nutrient-sim__label {
+  display: block;
+  margin: 0.45rem 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: #5c5b56;
+}
+
+.nutrient-sim__food,
+.nutrient-sim__servings {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid #d8d6d0;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e1e1c;
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.nutrient-sim__servings {
+  width: 5.5rem;
+}
+
+.nutrient-sim__suggest {
+  margin-top: 0.25rem;
+  border: 1px solid #e4e2dc;
+  border-radius: 6px;
+  background: #fff;
+  max-height: 9.5rem;
+  overflow: auto;
+}
+
+.nutrient-sim__suggest[hidden] {
+  display: none !important;
+}
+
+.nutrient-sim__suggest-item {
+  display: block;
+  width: 100%;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-bottom: 1px solid #f1f0ec;
+  background: #fff;
+  color: #1e1e1c;
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nutrient-sim__suggest-item:last-child {
+  border-bottom: 0;
+}
+
+.nutrient-sim__suggest-item:hover,
+.nutrient-sim__suggest-item:focus-visible {
+  background: #f4f7fb;
+}
+
+.nutrient-sim__suggest-match {
+  font-weight: 700;
+}
+
+.nutrient-sim__foods {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.nutrient-sim__foods:empty {
+  display: none;
+}
+
+.nutrient-sim__row {
+  padding: 0.4rem 0.45rem 0.45rem;
+  border: 1px solid #e4e2dc;
+  border-radius: 6px;
+  background: #fafaf7;
+}
+
+.nutrient-sim__row-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.nutrient-sim__row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #1e1e1c;
+}
+
+.nutrient-sim__remove {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #5c5b56;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 0.15rem;
+  cursor: pointer;
+}
+
+.nutrient-sim__row-controls {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.nutrient-sim__row-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: #5c5b56;
+}
+
+.nutrient-sim__row-controls label:last-child {
+  flex: 1;
+}
+
+.nutrient-sim__frequency {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.32rem 0.35rem;
+  border: 1px solid #d8d6d0;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e1e1c;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.nutrient-sim__note {
+  margin: 0.55rem 0 0;
+  color: #3f3e39;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 .recurring-deficiency-band-group__right {
   display: inline-flex;
   align-items: center;

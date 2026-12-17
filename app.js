@@ -5737,6 +5737,7 @@
           escapeHtml(item.label) +
           "</span>" +
           recurringFoodsRankIconHtml(item.key, item.label) +
+          nutrientSimButtonHtml("recurring") +
           "</span>" +
           '<span class="recurring-deficiency-band-group__right">' +
           '<span class="recurring-deficiency-band-group__meta">' +
@@ -6110,6 +6111,7 @@
 
     syncRecurringDeficiencyModalTabsUi(r);
     refreshRecurringFoodsModalIfOpen();
+    if (nutrientSimSurface === "recurring") applyNutrientSimNumbers();
   }
 
   function recurringFoodsRankIconHtml(key, label) {
@@ -6128,6 +6130,927 @@
       "</svg></button>"
     );
   }
+
+  function nutrientSimButtonHtml(surface) {
+    return (
+      '<button type="button" class="dashboard__micro-sources-btn nutrient-sim-btn" data-nutrient-sim="' +
+      escapeAttr(surface) +
+      '" aria-haspopup="dialog" aria-expanded="false" aria-controls="nutrient-sim-popover" aria-label="Simulate adding a food" title="Simulate adding a food">' +
+      '<svg class="dashboard__micro-sources-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
+      '<path d="M8 3.1v9.8M3.1 8h9.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>' +
+      "</svg></button>"
+    );
+  }
+
+  var nutrientSimPopoverEl = document.getElementById("nutrient-sim-popover");
+  var nutrientSimFoodEl = document.getElementById("nutrient-sim-food");
+  var nutrientSimFoodLabelEl = document.getElementById("nutrient-sim-food-label");
+  var nutrientSimSuggestEl = document.getElementById("nutrient-sim-suggest");
+  var nutrientSimFoodsEl = document.getElementById("nutrient-sim-foods");
+  var nutrientSimNoteEl = document.getElementById("nutrient-sim-note");
+  var nutrientSimAnchor = null;
+  var nutrientSimSurface = "";
+  var nutrientSimFoods = [];
+  var nutrientSimSeq = 0;
+  var NUTRIENT_SIM_FREQUENCIES = [
+    { value: "day", label: "1× a week" },
+    { value: "2", label: "2× a week" },
+    { value: "3", label: "3× a week" },
+    { value: "4", label: "4× a week" },
+    { value: "week", label: "All week" },
+  ];
+
+  function nutrientSimIsOpen() {
+    return !!(nutrientSimPopoverEl && !nutrientSimPopoverEl.hidden);
+  }
+
+  function nutrientSimNormalizeFrequency(value) {
+    if (value === "week" || value === "2" || value === "3" || value === "4" || value === "day") {
+      return value;
+    }
+    return "day";
+  }
+
+  function nutrientSimFoodById(id) {
+    for (var i = 0; i < nutrientSimFoods.length; i++) {
+      if (nutrientSimFoods[i].id === id) return nutrientSimFoods[i];
+    }
+    return null;
+  }
+
+  function nutrientSimFrequencyOptionsHtml(selected) {
+    return NUTRIENT_SIM_FREQUENCIES.map(function (opt) {
+      return (
+        '<option value="' +
+        escapeAttr(opt.value) +
+        '"' +
+        (opt.value === selected ? " selected" : "") +
+        ">" +
+        escapeHtml(opt.label) +
+        "</option>"
+      );
+    }).join("");
+  }
+
+  function nutrientSimRenderFoods() {
+    if (nutrientSimFoodLabelEl) {
+      nutrientSimFoodLabelEl.textContent = nutrientSimFoods.length
+        ? "Add another food"
+        : "Add a food";
+    }
+    if (!nutrientSimFoodsEl) return;
+    nutrientSimFoodsEl.innerHTML = nutrientSimFoods
+      .map(function (item) {
+        return (
+          '<div class="nutrient-sim__row" data-nutrient-sim-id="' +
+          escapeAttr(item.id) +
+          '">' +
+          '<div class="nutrient-sim__row-top">' +
+          '<span class="nutrient-sim__row-name">' +
+          escapeHtml(item.name) +
+          "</span>" +
+          '<button type="button" class="nutrient-sim__remove" data-nutrient-sim-remove="' +
+          escapeAttr(item.id) +
+          '" aria-label="Remove ' +
+          escapeAttr(item.name) +
+          '">×</button>' +
+          "</div>" +
+          '<div class="nutrient-sim__row-controls">' +
+          "<label>Servings" +
+          '<input type="text" class="nutrient-sim__servings" data-nutrient-sim-servings="' +
+          escapeAttr(item.id) +
+          '" inputmode="decimal" value="' +
+          escapeAttr(item.servings) +
+          '" autocomplete="off" spellcheck="false">' +
+          "</label>" +
+          "<label>How often" +
+          '<select class="nutrient-sim__frequency" data-nutrient-sim-frequency="' +
+          escapeAttr(item.id) +
+          '">' +
+          nutrientSimFrequencyOptionsHtml(item.frequency) +
+          "</select></label>" +
+          "</div></div>"
+        );
+      })
+      .join("");
+  }
+
+  function nutrientSimAddFood(name) {
+    var idx = findKeywordIndexByName(name);
+    if (idx === -1) return false;
+    nutrientSimSeq += 1;
+    nutrientSimFoods.push({
+      id: String(nutrientSimSeq),
+      name: keywords[idx].name.trim(),
+      servings: "1",
+      frequency: "day",
+    });
+    if (nutrientSimFoodEl) nutrientSimFoodEl.value = "";
+    if (nutrientSimSuggestEl) {
+      nutrientSimSuggestEl.hidden = true;
+      nutrientSimSuggestEl.innerHTML = "";
+    }
+    nutrientSimRenderFoods();
+    applyNutrientSimNumbers();
+    positionNutrientSim();
+    if (nutrientSimFoodEl) nutrientSimFoodEl.focus();
+    return true;
+  }
+
+  function nutrientSimOccurrences() {
+    var list = [];
+    nutrientSimFoods.forEach(function (item) {
+      var servings = parseServingMultiplierAmount(item.servings);
+      if (!(servings > 0)) return;
+      var idx = findKeywordIndexByName(item.name);
+      if (idx === -1) return;
+      var text = keywords[idx].name.trim();
+      var raw = String(item.servings || "").trim();
+      if (servings !== 1) text += " * " + raw;
+      list.push({
+        id: item.id,
+        name: keywords[idx].name.trim(),
+        servings: servings,
+        servingsRaw: raw || "1",
+        frequency: nutrientSimNormalizeFrequency(item.frequency),
+        micro: microTotalsFromText(text),
+        longevity: longevityTotalsFromText(text),
+      });
+    });
+    return list;
+  }
+
+  function nutrientSimHitCount(frequency, available) {
+    if (!(available > 0)) return 0;
+    if (frequency === "week") return available;
+    var n = frequency === "day" ? 1 : parseInt(frequency, 10);
+    if (!(n > 0)) n = 1;
+    return Math.min(n, available);
+  }
+
+  function nutrientSimIncludedDayIds() {
+    var last = weekWindowLastIndex();
+    var ids = [];
+    for (var i = 0; i <= last; i++) {
+      if (!isDayIgnoredForWeekTotals(DAYS[i].id)) ids.push(DAYS[i].id);
+    }
+    return ids;
+  }
+
+  function nutrientSimOrderedDayIds(ids) {
+    var today = activeTodayDayId();
+    if (today && ids.indexOf(today) !== -1) {
+      return [today].concat(
+        ids.filter(function (id) {
+          return id !== today;
+        })
+      );
+    }
+    return ids.slice();
+  }
+
+  function nutrientSimPickDayIds(frequency) {
+    var ids = nutrientSimOrderedDayIds(nutrientSimIncludedDayIds());
+    return ids.slice(0, nutrientSimHitCount(frequency, ids.length));
+  }
+
+  function nutrientSimDayLabel(id) {
+    var day = dayMetaById(id);
+    return day ? day.label : id;
+  }
+
+  function nutrientSimDayList(ids) {
+    var order = {};
+    DAYS.forEach(function (day, index) {
+      order[day.id] = index;
+    });
+    var labels = ids
+      .slice()
+      .sort(function (a, b) {
+        return (order[a] || 0) - (order[b] || 0);
+      })
+      .map(nutrientSimDayLabel);
+    if (!labels.length) return "";
+    if (labels.length === 1) return labels[0];
+    if (labels.length === 2) return labels[0] + " and " + labels[1];
+    return labels.slice(0, -1).join(", ") + ", and " + labels[labels.length - 1];
+  }
+
+  function nutrientSimParenHtml(text) {
+    return '<span class="nutrient-sim-paren">(' + escapeHtml(text) + ")</span>";
+  }
+
+  function nutrientSimClearNumbers() {
+    var nodes = document.querySelectorAll("[data-sim-base]");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = nodes[i].getAttribute("data-sim-base");
+      nodes[i].removeAttribute("data-sim-base");
+    }
+  }
+
+  function nutrientSimSetValue(el, nextText) {
+    if (!el) return;
+    if (!el.hasAttribute("data-sim-base")) {
+      el.setAttribute("data-sim-base", el.textContent);
+    }
+    var base = el.getAttribute("data-sim-base");
+    if (!nextText || nextText === base) {
+      el.textContent = base;
+      return;
+    }
+    el.innerHTML = escapeHtml(base) + " " + nutrientSimParenHtml(nextText);
+  }
+
+  function nutrientSimSetHtml(el, html, changed) {
+    if (!el) return;
+    if (!el.hasAttribute("data-sim-base")) {
+      el.setAttribute("data-sim-base", el.textContent);
+    }
+    if (!changed) {
+      el.textContent = el.getAttribute("data-sim-base");
+      return;
+    }
+    el.innerHTML = html;
+  }
+
+  function nutrientSimEntryForKey(key) {
+    if (!key) return null;
+    var micro = microFieldByKey(key);
+    if (micro) return { source: "micro", field: micro };
+    var derived = microDerivedDefByKey(key);
+    if (derived) {
+      return { source: "derived", field: { key: key, label: derived.label, unit: "" } };
+    }
+    var longevity = longevityFieldByKey(key);
+    if (longevity) return { source: "longevity", field: longevity };
+    return null;
+  }
+
+  function nutrientSimAmtText(entry, snap, microTotals, perDay) {
+    if (!entry || !snap) return "";
+    if (entry.source === "derived") {
+      return microDerivedAmtText(entry.field.key, microTotals, perDay);
+    }
+    return microConditionAmtText(entry, snap.total, perDay);
+  }
+
+  function nutrientSimScaleMicro(totals, factor) {
+    var out = emptyMicroTotals();
+    MICRO_ALL_FIELDS.forEach(function (field) {
+      out[field.key] = (totals[field.key] || 0) * factor;
+    });
+    return applyFiberTotalToMicroTotals(out);
+  }
+
+  function nutrientSimScaleLongevity(totals, factor) {
+    var out = emptyLongevityTotals();
+    LONGEVITY_FIELDS.forEach(function (field) {
+      out[field.key] = (totals[field.key] || 0) * factor;
+    });
+    return out;
+  }
+
+  function nutrientSimBoostWeek(week, occs) {
+    var logged = (week && week.loggedDays) || [];
+    var ranked = logged.slice().sort(function (a, b) {
+      var ca = totalsFromText(recurringDayMealText(a.dateKey)).totalCal;
+      var cb = totalsFromText(recurringDayMealText(b.dateKey)).totalCal;
+      if (ca !== cb) return ca - cb;
+      return String(a.dateKey).localeCompare(String(b.dateKey));
+    });
+    var nextByKey = {};
+    var nextDays = logged.map(function (day) {
+      var copy = {
+        dateKey: day.dateKey,
+        hasMeals: day.hasMeals,
+        microTotals: day.microTotals,
+        longevityTotals: day.longevityTotals,
+      };
+      nextByKey[day.dateKey] = copy;
+      return copy;
+    });
+    (occs || []).forEach(function (occ) {
+      var count = nutrientSimHitCount(occ.frequency, ranked.length);
+      for (var i = 0; i < count; i++) {
+        var day = nextByKey[ranked[i].dateKey];
+        if (!day) continue;
+        day.microTotals = addMicroTotals(day.microTotals, occ.micro);
+        day.longevityTotals = addLongevityTotals(day.longevityTotals, occ.longevity);
+      }
+    });
+    var sumMicro = emptyMicroTotals();
+    var sumLongevity = emptyLongevityTotals();
+    nextDays.forEach(function (day) {
+      sumMicro = addMicroTotals(sumMicro, day.microTotals);
+      sumLongevity = addLongevityTotals(sumLongevity, day.longevityTotals);
+    });
+    return {
+      loggedDays: nextDays,
+      sumMicro: sumMicro,
+      sumLongevity: sumLongevity,
+      avgDivisor: week ? week.avgDivisor : 0,
+    };
+  }
+
+  function nutrientSimMean(pcts) {
+    var sum = 0;
+    pcts.forEach(function (pct) {
+      sum += pct;
+    });
+    return pcts.length ? sum / pcts.length : 0;
+  }
+
+  function nutrientSimPctSeries(entry, days) {
+    var pcts = [];
+    for (var i = 0; i < days.length; i++) {
+      var snap = recurringEntryTargetSnapshot(
+        entry,
+        days[i].microTotals,
+        days[i].longevityTotals,
+        1
+      );
+      if (!snap) return null;
+      pcts.push(snap.pct);
+    }
+    return pcts;
+  }
+
+  function nutrientSimCountUnder(pcts, max) {
+    var count = 0;
+    pcts.forEach(function (pct) {
+      if (pct < max) count += 1;
+    });
+    return count;
+  }
+
+  function nutrientSimRecurringItem(key, kind) {
+    var report = recurringDeficiencyLastReport;
+    if (!report || !key) return null;
+    var bands = kind === "overall" ? report.overallByBand : report.nonStoredByBand;
+    var ignored =
+      kind === "overall" ? report.ignoredOverallByKey : report.ignoredNonStoredByKey;
+    var found = null;
+    if (bands) {
+      RECURRING_DEFICIENCY_BANDS.forEach(function (band) {
+        (bands[band.id] || []).forEach(function (item) {
+          if (item.key === key) found = item;
+        });
+      });
+    }
+    if (found) return found;
+    return ignored && ignored[key] ? ignored[key] : null;
+  }
+
+  function nutrientSimRecurringMeta(item, entry, kind, w1, w2) {
+    if (kind === "overall") {
+      var s1 = recurringEntryTargetSnapshot(
+        entry,
+        w1.sumMicro,
+        w1.sumLongevity,
+        w1.avgDivisor
+      );
+      var s2 = recurringEntryTargetSnapshot(
+        entry,
+        w2.sumMicro,
+        w2.sumLongevity,
+        w2.avgDivisor
+      );
+      if (!s1 || !s2) return null;
+      function weekPct(label, cur, next) {
+        var curText = Math.round(cur) + "%";
+        var nextText = Math.round(next) + "%";
+        var html = escapeHtml(label + curText);
+        var changed = curText !== nextText;
+        if (changed) html += " " + nutrientSimParenHtml(nextText);
+        return { html: html, changed: changed };
+      }
+      var left = weekPct("Wk 1: ", item.w1Pct, s1.pct);
+      var right = weekPct("Wk 2: ", item.w2Pct, s2.pct);
+      return {
+        changed: left.changed || right.changed,
+        html: left.html + " · " + right.html,
+      };
+    }
+    var band = recurringDeficiencyBandById(item.bandId);
+    if (!band) return null;
+    var p1 = nutrientSimPctSeries(entry, w1.loggedDays);
+    var p2 = nutrientSimPctSeries(entry, w2.loggedDays);
+    if (!p1 || !p2) return null;
+    function weekCount(label, days, total, avg, pcts) {
+      var simDays = nutrientSimCountUnder(pcts, band.max);
+      var simAvg = nutrientSimMean(pcts);
+      var cur = label + days + "/" + total + "d (avg " + Math.round(avg) + "%)";
+      var html = escapeHtml(cur);
+      var changed = !(simDays === days && Math.round(simAvg) === Math.round(avg));
+      if (changed) {
+        html +=
+          " " +
+          nutrientSimParenHtml(
+            simDays + "/" + total + "d, avg " + Math.round(simAvg) + "%"
+          );
+      }
+      return { html: html, changed: changed };
+    }
+    var left = weekCount("Wk 1: ", item.w1Days, item.w1TotalDays, item.w1AvgPct, p1);
+    var right = weekCount("Wk 2: ", item.w2Days, item.w2TotalDays, item.w2AvgPct, p2);
+    return {
+      changed: left.changed || right.changed,
+      html: left.html + " · " + right.html,
+    };
+  }
+
+  function nutrientSimApplyRecurring(occs) {
+    var report = recurringDeficiencyLastReport;
+    if (!report || !report.week1 || !report.week2) return;
+    var w1 = nutrientSimBoostWeek(report.week1, occs);
+    var w2 = nutrientSimBoostWeek(report.week2, occs);
+    [
+      { el: recurringDeficiencyNonstoredListEl, kind: "nonstored" },
+      { el: recurringDeficiencyOverallListEl, kind: "overall" },
+    ].forEach(function (list) {
+      if (!list.el) return;
+      var metas = list.el.querySelectorAll(".recurring-deficiency-band-group__meta");
+      for (var i = 0; i < metas.length; i++) {
+        var li = metas[i].closest(".recurring-deficiency-band-group__item");
+        var btn = li && li.querySelector("[data-recurring-foods-key]");
+        var key = btn && btn.getAttribute("data-recurring-foods-key");
+        var item = nutrientSimRecurringItem(key, list.kind);
+        var entry = nutrientSimEntryForKey(key);
+        if (!item || !entry) continue;
+        var meta = nutrientSimRecurringMeta(item, entry, list.kind, w1, w2);
+        if (!meta) continue;
+        nutrientSimSetHtml(metas[i], meta.html, meta.changed);
+      }
+    });
+  }
+
+  function nutrientSimWriteStats(row, entry, baseMicro, baseLong, nextMicro, nextLong, perDay, pctSel, amtSel) {
+    var baseSnap = microEntryStatusSnapshot(entry, baseMicro, baseLong, perDay);
+    var nextSnap = microEntryStatusSnapshot(entry, nextMicro, nextLong, perDay);
+    var pctEl = pctSel ? row.querySelector(pctSel) : null;
+    if (pctEl) {
+      var nextPct =
+        pctSel.indexOf("dashboard__micro") === -1
+          ? formatTargetPctNumber(nextSnap.targetDisplay && nextSnap.targetDisplay.pct)
+          : (nextSnap.targetDisplay && nextSnap.targetDisplay.text) || "";
+      nutrientSimSetValue(pctEl, nextPct);
+    }
+    var amtEl = amtSel ? row.querySelector(amtSel) : null;
+    if (amtEl) {
+      nutrientSimSetValue(
+        amtEl,
+        nutrientSimAmtText(entry, nextSnap, nextMicro, perDay)
+      );
+    }
+  }
+
+  function nutrientSimApplyRows(rows, baseMicro, baseLong, nextMicro, nextLong, perDay, pctSel, amtSel) {
+    for (var i = 0; i < rows.length; i++) {
+      var name = rows[i].querySelector("[data-micro-def], [data-longevity-def]");
+      if (!name) continue;
+      var key = name.getAttribute("data-micro-def") || name.getAttribute("data-longevity-def");
+      var entry = nutrientSimEntryForKey(key);
+      if (!entry) continue;
+      nutrientSimWriteStats(
+        rows[i],
+        entry,
+        baseMicro,
+        baseLong,
+        nextMicro,
+        nextLong,
+        perDay,
+        pctSel,
+        amtSel
+      );
+    }
+  }
+
+  function nutrientSimAddAll(baseMicro, baseLong, occs, timesFor) {
+    var micro = baseMicro;
+    var longevity = baseLong;
+    (occs || []).forEach(function (occ) {
+      var times = timesFor(occ);
+      if (!(times > 0)) return;
+      micro = addMicroTotals(micro, nutrientSimScaleMicro(occ.micro, times));
+      longevity = addLongevityTotals(longevity, nutrientSimScaleLongevity(occ.longevity, times));
+    });
+    return { micro: micro, longevity: longevity };
+  }
+
+  function nutrientSimFoodOnDay(occ, dayId) {
+    return nutrientSimPickDayIds(occ.frequency).indexOf(dayId) !== -1;
+  }
+
+  function nutrientSimDayBase(dayId) {
+    var el = document.getElementById(dayId);
+    var text = el ? el.value : "";
+    return {
+      micro: microTotalsFromText(text),
+      longevity: longevityTotalsFromText(text),
+    };
+  }
+
+  function nutrientSimDayWithFoods(dayId, occs) {
+    var base = nutrientSimDayBase(dayId);
+    return nutrientSimAddAll(base.micro, base.longevity, occs, function (occ) {
+      return nutrientSimFoodOnDay(occ, dayId) ? 1 : 0;
+    });
+  }
+
+  function nutrientSimApplyRequirements(occs) {
+    var analysisOpen =
+      nutrientSimSurface === "requirements-analysis" &&
+      longevityAnalysisModalEl &&
+      !longevityAnalysisModalEl.hidden &&
+      analysisIsRequirementsKind();
+    var includedCount = nutrientSimIncludedDayIds().length;
+
+    if (!analysisOpen && !microViewDaily && dashboardMicroListEl) {
+      var weekMicro = weekMicroTotals();
+      var weekLong = weekLongevityTotals();
+      var nextWeek = nutrientSimAddAll(weekMicro, weekLong, occs, function (occ) {
+        return nutrientSimHitCount(occ.frequency, includedCount);
+      });
+      nutrientSimApplyRows(
+        dashboardMicroListEl.querySelectorAll(".dashboard__micro-row"),
+        weekMicro,
+        weekLong,
+        nextWeek.micro,
+        nextWeek.longevity,
+        false,
+        ".dashboard__micro-pct",
+        ".dashboard__micro-amt"
+      );
+    }
+
+    if (!analysisOpen && microViewDaily && dashboardMicroDailyGridEl) {
+      var cards = dashboardMicroDailyGridEl.querySelectorAll("[data-micro-day-card]");
+      for (var c = 0; c < cards.length; c++) {
+        var dayId = cards[c].getAttribute("data-micro-day-card");
+        var base = nutrientSimDayBase(dayId);
+        var next = nutrientSimDayWithFoods(dayId, occs);
+        nutrientSimApplyRows(
+          cards[c].querySelectorAll(".dashboard__micro-day-row"),
+          base.micro,
+          base.longevity,
+          next.micro,
+          next.longevity,
+          true,
+          ".dashboard__micro-day-pct",
+          ".dashboard__micro-day-amt"
+        );
+      }
+    }
+
+    if (analysisOpen && longevityAnalysisReportEl && analysisActiveKind !== "micro-daily-nonstored") {
+      var reportMicro;
+      var reportLong;
+      var nextReport;
+      var perDay = analysisActiveKind === "micro-day";
+      if (perDay) {
+        var one = nutrientSimDayBase(analysisActiveDayId);
+        nextReport = nutrientSimDayWithFoods(analysisActiveDayId, occs);
+        reportMicro = one.micro;
+        reportLong = one.longevity;
+      } else {
+        reportMicro = weekMicroTotals();
+        reportLong = weekLongevityTotals();
+        nextReport = nutrientSimAddAll(reportMicro, reportLong, occs, function (occ) {
+          return nutrientSimHitCount(occ.frequency, includedCount);
+        });
+      }
+      nutrientSimApplyRows(
+        longevityAnalysisReportEl.querySelectorAll(".longevity-analysis-report__nutrient-row"),
+        reportMicro,
+        reportLong,
+        nextReport.micro,
+        nextReport.longevity,
+        perDay,
+        ".longevity-analysis-report__nutrient-pct",
+        ""
+      );
+      var pills = longevityAnalysisReportEl.querySelectorAll("[data-analysis-nutrient]");
+      for (var p = 0; p < pills.length; p++) {
+        var pillKey = pills[p].getAttribute("data-analysis-nutrient");
+        var pillEntry = nutrientSimEntryForKey(pillKey);
+        if (!pillEntry) continue;
+        var pillNext = microEntryStatusSnapshot(
+          pillEntry,
+          nextReport.micro,
+          nextReport.longevity,
+          perDay
+        );
+        nutrientSimSetValue(
+          pills[p].querySelector(".analysis-nutrient-pill__pct"),
+          formatTargetPctNumber(pillNext.targetDisplay && pillNext.targetDisplay.pct)
+        );
+      }
+    }
+
+    if (analysisOpen && analysisActiveKind === "micro-daily-nonstored" && longevityAnalysisReportEl) {
+      var cols = longevityAnalysisReportEl.querySelectorAll("[data-analysis-day]");
+      for (var d = 0; d < cols.length; d++) {
+        var colDay = cols[d].getAttribute("data-analysis-day");
+        var colBase = nutrientSimDayBase(colDay);
+        var colNext = nutrientSimDayWithFoods(colDay, occs);
+        nutrientSimApplyRows(
+          cols[d].querySelectorAll(".analysis-daily-nonstored__row"),
+          colBase.micro,
+          colBase.longevity,
+          colNext.micro,
+          colNext.longevity,
+          true,
+          ".analysis-daily-nonstored__pct",
+          ".analysis-daily-nonstored__amt"
+        );
+      }
+    }
+  }
+
+  function nutrientSimFreqPhrase(frequency) {
+    if (nutrientSimSurface === "recurring") {
+      if (frequency === "week") return "every logged day each week";
+      var times = frequency === "day" ? 1 : parseInt(frequency, 10);
+      if (!(times > 0)) times = 1;
+      if (times === 1) return "1× a week, on the lightest logged day each week";
+      return (
+        times +
+        "× a week, on up to " +
+        times +
+        " of the lightest logged days each week"
+      );
+    }
+    var days = nutrientSimPickDayIds(frequency);
+    if (!days.length) return "no days in this average";
+    var dayGrid =
+      microViewDaily ||
+      (nutrientSimSurface === "requirements-analysis" &&
+        analysisActiveKind === "micro-daily-nonstored");
+    if (frequency === "week") {
+      return dayGrid
+        ? "on " + nutrientSimDayList(days)
+        : "every day in this week’s daily average";
+    }
+    var listed = "on " + nutrientSimDayList(days);
+    return dayGrid ? listed : listed + ", in this week’s daily average";
+  }
+
+  function nutrientSimSyncNote(occs) {
+    if (!nutrientSimNoteEl) return;
+    var typed = nutrientSimFoodEl ? nutrientSimFoodEl.value.trim() : "";
+    if (!nutrientSimFoods.length) {
+      nutrientSimNoteEl.textContent = typed
+        ? "Pick a food from the list to add it. You can add more than one."
+        : "Add a food to see the bumped numbers in parentheses. You can add more than one.";
+      return;
+    }
+    var bad = nutrientSimFoods.filter(function (item) {
+      return !(parseServingMultiplierAmount(item.servings) > 0);
+    });
+    var bits = (occs || []).map(function (occ) {
+      var raw = occ.servingsRaw || "1";
+      var servingLabel = raw + (occ.servings === 1 ? " serving" : " servings");
+      return servingLabel + " of " + occ.name + ", " + nutrientSimFreqPhrase(occ.frequency);
+    });
+    if (bad.length) {
+      bits.push(
+        "Enter a serving above 0 for " +
+          bad
+            .map(function (item) {
+              return item.name;
+            })
+            .join(", ") +
+          ", such as 1, 0.5, or 2/3"
+      );
+    }
+    nutrientSimNoteEl.textContent =
+      bits.join(". ") +
+      ". Parentheses are the new numbers. Nothing is saved to the diary.";
+  }
+
+  function nutrientSimSuggestHtml(name, query) {
+    var q = query.trim();
+    var at = q ? name.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (at < 0) return escapeHtml(name);
+    return (
+      escapeHtml(name.slice(0, at)) +
+      '<span class="nutrient-sim__suggest-match">' +
+      escapeHtml(name.slice(at, at + q.length)) +
+      "</span>" +
+      escapeHtml(name.slice(at + q.length))
+    );
+  }
+
+  function nutrientSimRenderSuggest() {
+    if (!nutrientSimSuggestEl || !nutrientSimFoodEl) return;
+    var query = nutrientSimFoodEl.value.trim();
+    if (!query) {
+      nutrientSimSuggestEl.hidden = true;
+      nutrientSimSuggestEl.innerHTML = "";
+      return;
+    }
+    var matches = foodSuggestMatches(query).slice(0, 8);
+    if (!matches.length) {
+      nutrientSimSuggestEl.hidden = true;
+      nutrientSimSuggestEl.innerHTML = "";
+      return;
+    }
+    nutrientSimSuggestEl.innerHTML = matches
+      .map(function (match) {
+        return (
+          '<button type="button" class="nutrient-sim__suggest-item" data-nutrient-sim-food="' +
+          escapeAttr(match.name) +
+          '">' +
+          nutrientSimSuggestHtml(match.name, query) +
+          "</button>"
+        );
+      })
+      .join("");
+    nutrientSimSuggestEl.hidden = false;
+  }
+
+  function applyNutrientSimNumbers() {
+    nutrientSimClearNumbers();
+    if (!nutrientSimIsOpen()) return;
+    var occs = nutrientSimOccurrences();
+    nutrientSimSyncNote(occs);
+    if (!occs.length) return;
+    if (nutrientSimSurface === "recurring") nutrientSimApplyRecurring(occs);
+    else nutrientSimApplyRequirements(occs);
+  }
+
+  function nutrientSimSyncButtons() {
+    var buttons = document.querySelectorAll("[data-nutrient-sim]");
+    for (var i = 0; i < buttons.length; i++) {
+      var on = nutrientSimIsOpen() && buttons[i] === nutrientSimAnchor;
+      buttons[i].setAttribute("aria-expanded", on ? "true" : "false");
+      buttons[i].classList.toggle("nutrient-sim-btn--open", on);
+    }
+  }
+
+  function positionNutrientSim() {
+    if (!nutrientSimIsOpen() || !nutrientSimAnchor || !document.contains(nutrientSimAnchor)) {
+      return;
+    }
+    var rect = nutrientSimAnchor.getBoundingClientRect();
+    var margin = 8;
+    var width = nutrientSimPopoverEl.offsetWidth || 280;
+    var height = nutrientSimPopoverEl.offsetHeight || 240;
+    var left = Math.min(rect.left, window.innerWidth - width - margin);
+    left = Math.max(margin, left);
+    var top = rect.bottom + 6;
+    if (top + height > window.innerHeight - margin && rect.top - height - 6 > margin) {
+      top = rect.top - height - 6;
+    }
+    if (top < margin) top = margin;
+    nutrientSimPopoverEl.style.left = left + "px";
+    nutrientSimPopoverEl.style.top = top + "px";
+  }
+
+  function closeNutrientSim(restoreFocus) {
+    var back = nutrientSimAnchor;
+    var wasOpen = nutrientSimIsOpen();
+    nutrientSimAnchor = null;
+    nutrientSimSurface = "";
+    if (nutrientSimPopoverEl) nutrientSimPopoverEl.hidden = true;
+    if (nutrientSimSuggestEl) {
+      nutrientSimSuggestEl.hidden = true;
+      nutrientSimSuggestEl.innerHTML = "";
+    }
+    nutrientSimSyncButtons();
+    nutrientSimClearNumbers();
+    if (restoreFocus && wasOpen && back && back.focus && document.contains(back)) {
+      back.focus();
+    }
+  }
+
+  function openNutrientSim(btn) {
+    if (!nutrientSimPopoverEl || !btn) return;
+    nutrientSimAnchor = btn;
+    nutrientSimSurface = btn.getAttribute("data-nutrient-sim") || "";
+    nutrientSimPopoverEl.hidden = false;
+    nutrientSimSyncButtons();
+    nutrientSimRenderFoods();
+    nutrientSimRenderSuggest();
+    positionNutrientSim();
+    applyNutrientSimNumbers();
+    positionNutrientSim();
+    if (nutrientSimFoodEl) nutrientSimFoodEl.focus();
+  }
+
+  function toggleNutrientSim(btn) {
+    if (nutrientSimIsOpen() && nutrientSimAnchor === btn) {
+      closeNutrientSim(true);
+      return;
+    }
+    openNutrientSim(btn);
+  }
+
+  function bindNutrientSimEvents() {
+    if (!nutrientSimPopoverEl) return;
+    document.addEventListener(
+      "click",
+      function (e) {
+        var btn = e.target.closest("[data-nutrient-sim]");
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        toggleNutrientSim(btn);
+      },
+      true
+    );
+    document.addEventListener("click", function (e) {
+      if (!nutrientSimIsOpen()) return;
+      if (e.target.closest("[data-nutrient-sim]")) return;
+      if (e.target.closest("#nutrient-sim-popover")) return;
+      closeNutrientSim(false);
+    });
+    nutrientSimPopoverEl.addEventListener("click", function (e) {
+      if (e.target.closest('[data-action="close-nutrient-sim"]')) {
+        closeNutrientSim(true);
+        return;
+      }
+      var removeBtn = e.target.closest("[data-nutrient-sim-remove]");
+      if (removeBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var removeId = removeBtn.getAttribute("data-nutrient-sim-remove");
+        nutrientSimFoods = nutrientSimFoods.filter(function (item) {
+          return item.id !== removeId;
+        });
+        nutrientSimRenderFoods();
+        applyNutrientSimNumbers();
+        positionNutrientSim();
+        return;
+      }
+      var pick = e.target.closest("[data-nutrient-sim-food]");
+      if (!pick) return;
+      e.preventDefault();
+      e.stopPropagation();
+      nutrientSimAddFood(pick.getAttribute("data-nutrient-sim-food") || "");
+    });
+    if (nutrientSimSuggestEl) {
+      nutrientSimSuggestEl.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+      });
+    }
+    if (nutrientSimFoodEl) {
+      nutrientSimFoodEl.addEventListener("input", function () {
+        nutrientSimRenderSuggest();
+        if (!nutrientSimFoods.length) nutrientSimSyncNote([]);
+        positionNutrientSim();
+      });
+      nutrientSimFoodEl.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var typed = nutrientSimFoodEl.value.trim();
+        if (!typed) return;
+        e.preventDefault();
+        if (findKeywordIndexByName(typed) !== -1) {
+          nutrientSimAddFood(typed);
+          return;
+        }
+        var first =
+          nutrientSimSuggestEl &&
+          !nutrientSimSuggestEl.hidden &&
+          nutrientSimSuggestEl.querySelector("[data-nutrient-sim-food]");
+        if (first) nutrientSimAddFood(first.getAttribute("data-nutrient-sim-food") || "");
+      });
+    }
+    nutrientSimPopoverEl.addEventListener("input", function (e) {
+      var servings = e.target.closest("[data-nutrient-sim-servings]");
+      if (!servings) return;
+      var item = nutrientSimFoodById(servings.getAttribute("data-nutrient-sim-servings"));
+      if (!item) return;
+      item.servings = servings.value;
+      applyNutrientSimNumbers();
+    });
+    nutrientSimPopoverEl.addEventListener("change", function (e) {
+      var freq = e.target.closest("[data-nutrient-sim-frequency]");
+      if (!freq) return;
+      var item = nutrientSimFoodById(freq.getAttribute("data-nutrient-sim-frequency"));
+      if (!item) return;
+      item.frequency = nutrientSimNormalizeFrequency(freq.value);
+      applyNutrientSimNumbers();
+    });
+    nutrientSimPopoverEl.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeNutrientSim(true);
+    });
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (nutrientSimIsOpen()) positionNutrientSim();
+      },
+      true
+    );
+    window.addEventListener("resize", function () {
+      if (nutrientSimIsOpen()) positionNutrientSim();
+    });
+  }
+
+  bindNutrientSimEvents();
 
   function recurringFoodsKindForKey(key) {
     if (!key) return "";
@@ -6568,6 +7491,7 @@
   }
 
   function closeRecurringDeficiencyModal() {
+    if (nutrientSimSurface === "recurring") closeNutrientSim(false);
     closeRecurringFoodsModal();
     if (!recurringDeficiencyModalEl) return;
     cancelRecurringDeficiencyModalRefresh();
@@ -17216,14 +18140,17 @@
   function microConditionSourcesIconHtml(entry, dayId) {
     if (entry.source === "derived") return "";
     var key = entry.field.key;
+    var rank = "";
     if (entry.source === "longevity") {
       if (key === "glycemicIndex") return "";
-      return appendMicroDailyIntakeIconHtml(
-        longevitySourcesIconHtml(key, "longevity"),
-        key
-      );
+      rank = longevitySourcesIconHtml(key, "longevity");
+    } else {
+      rank = microSourcesIconHtml(key, dayId);
     }
-    return appendMicroDailyIntakeIconHtml(microSourcesIconHtml(key, dayId), key);
+    return appendMicroDailyIntakeIconHtml(
+      rank + nutrientSimButtonHtml("requirements"),
+      key
+    );
   }
 
   function microEntryStatusSnapshot(entry, microTotals, longevityTotals, perDay) {
@@ -17830,6 +18757,7 @@
     if (healthTimelineModalEl && !healthTimelineModalEl.hidden) {
       renderHealthTimelineAiPreview();
     }
+    if (nutrientSimSurface === "requirements") applyNutrientSimNumbers();
   }
 
   var microGraphModalEl = document.getElementById("micro-graph-modal");
@@ -23577,6 +24505,7 @@
   }
 
   function closeLongevityAnalysisModal() {
+    if (nutrientSimSurface === "requirements-analysis") closeNutrientSim(false);
     closeRecurringFoodsModal();
     if (!longevityAnalysisModalEl) return;
     hideDiaryCoveragePopover();
@@ -24752,11 +25681,17 @@
   function microAnalysisNutrientSourcesIconHtml(entry) {
     if (!entry || !entry.key || entry.source === "derived") return "";
     var dayId = analysisActiveDayId || null;
+    var icon = "";
     if (entry.source === "longevity") {
       if (entry.key === "glycemicIndex") return "";
-      return longevitySourcesIconHtml(entry.key, "longevity", dayId);
+      icon = longevitySourcesIconHtml(entry.key, "longevity", dayId);
+    } else {
+      icon = microSourcesIconHtml(entry.key, dayId);
     }
-    return microSourcesIconHtml(entry.key, dayId);
+    if (analysisIsRequirementsKind() && icon) {
+      icon += nutrientSimButtonHtml("requirements-analysis");
+    }
+    return icon;
   }
 
   var MICRO_SHORTFALL_FEEL = {
@@ -26039,6 +26974,7 @@
     syncAnalysisPeriodNav();
     syncLongevityAnalysisBandFilter();
     syncAnalysisDailyNonstoredNameFilter();
+    if (nutrientSimSurface === "requirements-analysis") applyNutrientSimNumbers();
   }
 
   function analysisCanStepPeriod(delta) {
@@ -27933,6 +28869,7 @@
       initStickyFiltersCarousel();
       resetAppSheetScroll(dashboardMicroPanelEl);
     } else {
+      if (nutrientSimSurface === "requirements") closeNutrientSim(false);
       hideIgnoredDaysPopoverFor(dashboardMicroPanelEl);
       setMicroConditionExpanded(false);
       if (
@@ -48425,6 +49362,11 @@
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
+    if (nutrientSimIsOpen()) {
+      e.preventDefault();
+      closeNutrientSim(true);
+      return;
+    }
     if (isNutrientExcessThresholdMenuOpen()) {
       e.preventDefault();
       var excessThresholdAnchor = nutrientExcessThresholdMenuAnchor;

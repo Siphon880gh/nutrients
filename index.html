@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrients — Week meals</title>
-  <link rel="stylesheet" href="styles.css?t=1796220001">
+  <link rel="stylesheet" href="styles.css?t=1796220005">
 </head>
 <body class="show-daily-intake-icons day-entry-guided">
   <svg class="app-icon-symbols" width="0" height="0" aria-hidden="true" focusable="false">
@@ -4327,7 +4327,19 @@
   <script src="longevity-dv.js?t=1784087916"></script>
   <script src="persist.js?t=1796220000"></script>
   <script src="prompt-targets.js" defer></script>
-  <script src="app.js?t=1796220001"></script>
+  <div id="nutrient-sim-popover" class="nutrient-sim" role="dialog" aria-labelledby="nutrient-sim-title" hidden>
+    <div class="nutrient-sim__head">
+      <h3 id="nutrient-sim-title" class="nutrient-sim__title">Simulate</h3>
+      <button type="button" class="nutrient-sim__close" data-action="close-nutrient-sim" aria-label="Close">×</button>
+    </div>
+    <label class="nutrient-sim__label" id="nutrient-sim-food-label" for="nutrient-sim-food">Add a food</label>
+    <input type="search" id="nutrient-sim-food" class="nutrient-sim__food" placeholder="Food name" autocomplete="off" spellcheck="false">
+    <div id="nutrient-sim-suggest" class="nutrient-sim__suggest" hidden></div>
+    <div id="nutrient-sim-foods" class="nutrient-sim__foods"></div>
+    <p id="nutrient-sim-note" class="nutrient-sim__note" aria-live="polite"></p>
+  </div>
+
+  <script src="app.js?t=1796220005"></script>
   <script
     src="harness-ai.js"
     defer
