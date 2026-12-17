@@ -21763,20 +21763,26 @@ button.day__exercise-item-name {
 }
 
 .nutrient-sim__vs {
-  margin-top: 0.55rem;
-  color: #3f3e39;
-  font-size: 0.75rem;
-  line-height: 1.4;
+  margin-top: 0.35rem;
+  color: #8a8882;
+  font-size: 0.68rem;
+  line-height: 1.35;
 }
 
 .nutrient-sim__vs summary {
   cursor: pointer;
-  font-weight: 650;
-  color: #3d6b9e;
+  font-weight: 500;
+  color: #8a8882;
+}
+
+.nutrient-sim__vs summary:hover,
+.nutrient-sim__vs summary:focus-visible {
+  color: #5c5b56;
 }
 
 .nutrient-sim__vs p {
-  margin: 0.4rem 0 0;
+  margin: 0.28rem 0 0;
+  color: #6f6d67;
 }
 
 .nutrient-sim__row-name {
