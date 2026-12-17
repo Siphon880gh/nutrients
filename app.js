@@ -263,6 +263,7 @@
   var recurringDeficiencyWarnBandsEl = document.getElementById("recurring-deficiency-warn-bands");
   var recurringDeficiencyEmptyEl = document.getElementById("recurring-deficiency-empty");
   var recurringDeficiencyNonstoredSectionEl = document.getElementById("recurring-deficiency-nonstored-section");
+  var recurringDeficiencyNotationLegendEl = document.getElementById("recurring-deficiency-notation-legend");
   var recurringDeficiencyNonstoredListEl = document.getElementById("recurring-deficiency-nonstored-list");
   var recurringDeficiencyOverallSectionEl = document.getElementById("recurring-deficiency-overall-section");
   var recurringDeficiencyOverallListEl = document.getElementById("recurring-deficiency-overall-list");
@@ -5954,6 +5955,9 @@
     }
     if (recurringDeficiencyTabOverallCountEl) {
       recurringDeficiencyTabOverallCountEl.textContent = String(r.overallTotal);
+    }
+    if (recurringDeficiencyNotationLegendEl) {
+      recurringDeficiencyNotationLegendEl.hidden = r.nonStoredTotal === 0;
     }
     if (recurringDeficiencyNonstoredListEl) {
       recurringDeficiencyNonstoredListEl.innerHTML =

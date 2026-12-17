@@ -21309,6 +21309,75 @@ button.day__exercise-item-name {
   max-width: 58ch;
 }
 
+.recurring-deficiency-legend {
+  margin: 0;
+}
+
+.recurring-deficiency-legend[hidden] {
+  display: none !important;
+}
+
+.recurring-deficiency-legend__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  width: fit-content;
+  padding: 0.16rem 0.55rem 0.16rem 0.42rem;
+  border: 1px solid #e0dfd8;
+  border-radius: 999px;
+  background: #fafaf7;
+  color: #3f3e39;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+
+.recurring-deficiency-legend__summary::-webkit-details-marker {
+  display: none;
+}
+
+.recurring-deficiency-legend__summary::before {
+  content: "";
+  width: 0.32rem;
+  height: 0.32rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg) translateY(-1px);
+  flex: 0 0 auto;
+}
+
+.recurring-deficiency-legend[open] > .recurring-deficiency-legend__summary::before {
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.recurring-deficiency-legend__summary:hover,
+.recurring-deficiency-legend__summary:focus-visible {
+  background: #f3f2ec;
+  border-color: #d0cfc8;
+}
+
+.recurring-deficiency-legend__pit {
+  margin-top: 0.45rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #e6e5df;
+  border-radius: 8px;
+  background: #f6f5f1;
+  color: #3f3e39;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  max-width: 62ch;
+}
+
+.recurring-deficiency-legend__pit p {
+  margin: 0;
+}
+
+.recurring-deficiency-legend__pit p + p {
+  margin-top: 0.4rem;
+}
+
 .recurring-deficiency-modal__groups {
   display: flex;
   flex-direction: column;
