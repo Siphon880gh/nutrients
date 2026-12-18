@@ -7652,8 +7652,7 @@
       if (report.overallTotal) {
         parts.push(report.overallTotal + " weekly");
       }
-      recurringDeficiencyTileMetaEl.textContent =
-        parts.join(" · ") + " — click to view";
+      recurringDeficiencyTileMetaEl.textContent = parts.join(" · ");
     }
     syncRecurringDeficiencyNeverShowInputs();
     recurringDeficiencyTileEl.hidden = false;
