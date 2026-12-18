@@ -15725,26 +15725,25 @@ body.day-word-wrap-off .day__input {
   z-index: 150;
 }
 
+/* Same text formatting as the clickable nutrient names in Run analysis:
+   regular weight, no underline until hover. */
 .recurring-deficiency-name-btn {
   padding: 0;
   border: 0;
   border-radius: 4px;
   background: none;
   font: inherit;
-  font-weight: inherit;
+  font-weight: 400;
   color: inherit;
   text-align: left;
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: rgba(61, 107, 158, 0.35);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-decoration: none;
   min-width: 0;
 }
 
 .recurring-deficiency-name-btn:hover {
-  color: #2f5786;
-  text-decoration-color: currentColor;
+  color: #1f3a58;
+  text-decoration: underline;
 }
 
 .recurring-deficiency-name-btn:focus-visible {
