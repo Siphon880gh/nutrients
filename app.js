@@ -14933,6 +14933,9 @@
     syncDefModalSourcesBtn();
     renderCoverageDefSwitcher();
     microDefModalEl.hidden = false;
+    // Start at the top: the browser can restore the scroll position left
+    // from the last time the nutrient modal was open.
+    if (microDefBodyEl) microDefBodyEl.scrollTop = 0;
     if (microDefStackedOnRecurring) {
       microDefModalEl.classList.add("modal--stacked-recurring");
     }
@@ -14942,6 +14945,49 @@
     } else if (microDefModalDoneBtn) {
       microDefModalDoneBtn.focus();
     }
+  }
+
+  // Excess lists: open the nutrient modal jumped to its "If intake is too high"
+  // section when the nutrient has one; otherwise it opens at the top as usual.
+  function scrollMicroDefModalToExcessSection() {
+    if (!microDefModalEl || microDefModalEl.hidden) return false;
+    var scrollers = [microDefBodyEl, microDefModalEl.querySelector(".modal__panel")];
+    scrollers.forEach(function (el) {
+      if (el) el.scrollTop = 0;
+    });
+    if (!microDefBodyEl) return false;
+    var headings = microDefBodyEl.querySelectorAll(".micro-def__heading");
+    var target = null;
+    for (var i = 0; i < headings.length; i++) {
+      if ((headings[i].textContent || "").trim() === "If intake is too high") {
+        target = headings[i].closest(".micro-def__section") || headings[i];
+        break;
+      }
+    }
+    if (!target) return false;
+    var top =
+      target.getBoundingClientRect().top -
+      microDefBodyEl.getBoundingClientRect().top +
+      microDefBodyEl.scrollTop -
+      8;
+    microDefBodyEl.scrollTop = Math.max(0, top);
+    if (microDefBodyEl.scrollTop < 1 && top > 8) {
+      var panel = microDefModalEl.querySelector(".modal__panel");
+      if (panel && panel.scrollHeight > panel.clientHeight) {
+        panel.scrollTop = Math.max(
+          0,
+          target.getBoundingClientRect().top -
+            panel.getBoundingClientRect().top +
+            panel.scrollTop -
+            8
+        );
+      }
+    }
+    return true;
+  }
+
+  function microDefClickCameFromExcessList(btn) {
+    return !!(btn && btn.closest && btn.closest(".analysis-nutrient-board__excess"));
   }
 
   function openMicroDefModal(key, returnTo, stackOnForm) {
@@ -15005,6 +15051,9 @@
     syncDefModalSourcesBtn();
     renderCoverageDefSwitcher();
     microDefModalEl.hidden = false;
+    // Start at the top: the browser can restore the scroll position left
+    // from the last time the nutrient modal was open.
+    if (microDefBodyEl) microDefBodyEl.scrollTop = 0;
     if (microDefStackedOnRecurring) {
       microDefModalEl.classList.add("modal--stacked-recurring");
     }
@@ -33792,6 +33841,7 @@
       scopeKey: state.key === "week" || dayById(state.key) ? state.key : "week",
       rangeLabel: coverageDefRangeLabel(state.key),
       bandLabel: state.bandLabel || "",
+      excessBand: !!(state.band && state.band.id === "over-100"),
       entries: state.entries.map(function (entry) {
         return {
           key: entry.key,
@@ -33876,6 +33926,9 @@
       '#micro-def-coverage-bar [aria-pressed="true"]'
     );
     if (currentBtn) currentBtn.focus();
+    if (coverageDefSwitcher && coverageDefSwitcher.excessBand) {
+      scrollMicroDefModalToExcessSection();
+    }
   }
 
   function openCoverageNutrientInfoModal(key) {
@@ -33896,6 +33949,9 @@
     coverageDefSwitcher = switcher;
     syncDefModalSourcesBtn();
     renderCoverageDefSwitcher();
+    if (switcher && switcher.excessBand) {
+      scrollMicroDefModalToExcessSection();
+    }
     return true;
   }
 
@@ -48880,6 +48936,9 @@
         e.preventDefault();
         e.stopPropagation();
         openMicroDefModal(microDefBtn.getAttribute("data-micro-def"));
+        if (microDefClickCameFromExcessList(microDefBtn)) {
+          scrollMicroDefModalToExcessSection();
+        }
         return;
       }
       var longevityDefBtn = e.target.closest("[data-longevity-def]");
@@ -48891,6 +48950,9 @@
         e.preventDefault();
         e.stopPropagation();
         openLongevityDefModal(longevityDefBtn.getAttribute("data-longevity-def"));
+        if (microDefClickCameFromExcessList(longevityDefBtn)) {
+          scrollMicroDefModalToExcessSection();
+        }
         return;
       }
       var nutrientAction = e.target.closest("[data-analysis-nutrient-action]");
