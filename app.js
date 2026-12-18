@@ -316,6 +316,9 @@
   var recurringDeficiencyTileCountdownEl = document.getElementById("recurring-deficiency-tile-countdown");
   var recurringDeficiencyTileBarEl = document.getElementById("recurring-deficiency-tile-bar");
   var recurringDeficiencyTileCloseBtn = document.getElementById("recurring-deficiency-tile-close");
+  var recurringDeficiencyTileNeverShowEl = document.getElementById(
+    "recurring-deficiency-tile-never-show"
+  );
   var settingsRecurringBandsEl = document.getElementById("settings-recurring-bands");
   var settingsRecurringOpenBtn = document.getElementById("settings-recurring-open");
   var settingsRecurringStatusEl = document.getElementById("settings-recurring-status");
@@ -5914,6 +5917,9 @@
     if (recurringDeficiencyBannerNeverShowEl) {
       recurringDeficiencyBannerNeverShowEl.checked = muted;
     }
+    if (recurringDeficiencyTileNeverShowEl) {
+      recurringDeficiencyTileNeverShowEl.checked = muted;
+    }
   }
 
   function setRecurringDeficiencyMutedThisWeek(muted) {
@@ -7649,6 +7655,7 @@
       recurringDeficiencyTileMetaEl.textContent =
         parts.join(" · ") + " — click to view";
     }
+    syncRecurringDeficiencyNeverShowInputs();
     recurringDeficiencyTileEl.hidden = false;
     startRecurringDeficiencyTileTimer(true);
   }
@@ -49396,6 +49403,20 @@
     recurringDeficiencyOpenPromptBtn.addEventListener("click", function () {
       if (recurringDeficiencyOpenPromptBtn.disabled) return;
       openRecurringDeficienciesGapsModal();
+    });
+  }
+
+  if (recurringDeficiencyTileNeverShowEl) {
+    recurringDeficiencyTileNeverShowEl.addEventListener("change", function () {
+      var checked = !!recurringDeficiencyTileNeverShowEl.checked;
+      setRecurringDeficiencyMutedThisWeek(checked);
+      if (checked) return;
+      // Reversed the brief-tile choice: bring back the expanded banner.
+      var report = computeRecurringDeficienciesReport();
+      hideRecurringDeficiencyTile();
+      if (report && report.hasWarnings) {
+        showRecurringDeficiencyBanner(report);
+      }
     });
   }
 

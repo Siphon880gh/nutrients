@@ -22657,6 +22657,7 @@ body.app-simpler-hide-nutrients .dashboard__micro-toggle-group--deficiency {
   right: 1rem;
   z-index: 95;
   display: inline-flex;
+  flex-direction: column;
   align-items: stretch;
   max-width: min(22rem, calc(100vw - 2rem));
   border: 1px solid #e6b8ad;
@@ -22753,6 +22754,32 @@ body.app-simpler-hide-nutrients .dashboard__micro-toggle-group--deficiency {
   transform-origin: left center;
   transform: scaleX(1);
   pointer-events: none;
+}
+
+.recurring-deficiency-tile__row {
+  display: flex;
+  align-items: stretch;
+}
+
+.recurring-deficiency-tile__mute {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem 0.5rem;
+  border-top: 1px solid #f0e8e4;
+  font-size: 0.75rem;
+  color: #554f4b;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.recurring-deficiency-tile__mute input {
+  margin: 0.12rem 0 0;
+  cursor: pointer;
+}
+
+.recurring-deficiency-tile__mute-sub {
+  color: #7c746e;
 }
 
 .recurring-deficiency-tile__close {

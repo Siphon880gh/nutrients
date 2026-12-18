@@ -2201,17 +2201,23 @@
   </div>
 
   <div id="recurring-deficiency-tile" class="recurring-deficiency-tile" role="status" aria-live="polite" hidden>
-    <button type="button" id="recurring-deficiency-tile-open" class="recurring-deficiency-tile__btn">
-      <span class="recurring-deficiency-tile__badge" aria-hidden="true">!</span>
-      <span class="recurring-deficiency-tile__text">
-        <span class="recurring-deficiency-tile__title-row">
-          <strong class="recurring-deficiency-tile__title">Recurring deficiencies</strong>
-          <span id="recurring-deficiency-tile-countdown" class="recurring-deficiency-tile__countdown" aria-hidden="true">3s</span>
+    <div class="recurring-deficiency-tile__row">
+      <button type="button" id="recurring-deficiency-tile-open" class="recurring-deficiency-tile__btn">
+        <span class="recurring-deficiency-tile__badge" aria-hidden="true">!</span>
+        <span class="recurring-deficiency-tile__text">
+          <span class="recurring-deficiency-tile__title-row">
+            <strong class="recurring-deficiency-tile__title">Recurring deficiencies</strong>
+            <span id="recurring-deficiency-tile-countdown" class="recurring-deficiency-tile__countdown" aria-hidden="true">3s</span>
+          </span>
+          <span id="recurring-deficiency-tile-meta" class="recurring-deficiency-tile__meta"></span>
         </span>
-        <span id="recurring-deficiency-tile-meta" class="recurring-deficiency-tile__meta"></span>
-      </span>
-    </button>
-    <button type="button" id="recurring-deficiency-tile-close" class="recurring-deficiency-tile__close" aria-label="Dismiss recurring deficiency notice">×</button>
+      </button>
+      <button type="button" id="recurring-deficiency-tile-close" class="recurring-deficiency-tile__close" aria-label="Dismiss recurring deficiency notice">×</button>
+    </div>
+    <label class="recurring-deficiency-tile__mute">
+      <input type="checkbox" id="recurring-deficiency-tile-never-show" checked>
+      <span>Never show this again <span class="recurring-deficiency-tile__mute-sub">(brief tile on load until next week)</span></span>
+    </label>
     <span id="recurring-deficiency-tile-bar" class="recurring-deficiency-tile__bar" aria-hidden="true"></span>
   </div>
 
