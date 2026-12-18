@@ -165,6 +165,14 @@
       "Algae oil (supplement)",
       "Fortified eggs",
       "Hemp seeds"
+    ],
+    "male": [
+      "Supports triglycerides, vascular tone, and recovery from inflammatory load after hard training.",
+      "Fatty fish twice a week is a practical pattern for marine omega-3."
+    ],
+    "female": [
+      "Important for pregnancy and lactation (especially DHA for fetal brain and retina)—food or algae sources are preferred over megadoses without clinical guidance.",
+      "Supports mood and inflammatory balance across the cycle when intake is steady."
     ]
   },
   "omega6": {
@@ -185,6 +193,14 @@
       "Chicken fat (variable)",
       "Peanuts & pine nuts",
       "Whole grains"
+    ],
+    "male": [
+      "Watch fried and packaged foods that quietly pile on seed-oil omega-6 while omega-3 stays low.",
+      "Swap some high-linoleic oils for olive oil and fatty fish to improve the ratio."
+    ],
+    "female": [
+      "Essential amounts from nuts and seeds are fine; the goal is limiting refined seed-oil excess, not cutting all omega-6.",
+      "Balance with marine or algae omega-3 for inflammatory and mood support."
     ]
   },
   "omega9": {
@@ -223,6 +239,12 @@
       "Hemp seeds",
       "Soybeans",
       "Perilla oil"
+    ],
+    "male": [
+      "Men convert very little ALA from flax, chia, and walnuts into EPA and DHA, so those foods do not replace fatty fish."
+    ],
+    "female": [
+      "Before menopause, estrogen lets women convert a little more ALA into EPA and DHA than men do. Pregnancy still needs preformed DHA, because conversion does not cover the fetus."
     ]
   },
   "epa": {
@@ -258,6 +280,9 @@
     ],
     "brainLongevity": [
       "Dampens neuroinflammation that can impair astrocyte function and glutamate transporter expression over time."
+    ],
+    "female": [
+      "EPA is studied with DHA for mood in pregnancy and after birth. It does not replace the DHA the fetus uses for brain and retina."
     ]
   },
   "dha": {
@@ -293,6 +318,13 @@
     ],
     "brainLongevity": [
       "Maintains membrane fluidity in neurons and astrocytes, supporting glutamate transporter function and structural resilience as the brain ages."
+    ],
+    "male": [
+      "DHA is a major fat in sperm membranes. Lower DHA is associated with poorer sperm quality."
+    ],
+    "female": [
+      "DHA builds up in the fetal brain and retina in the third trimester, so pregnancy and breastfeeding are when intake matters most.",
+      "Low-mercury fish or algae are the usual food paths. High-dose supplements in pregnancy should follow clinical guidance."
     ]
   },
   "linoleicAcid": {
@@ -402,6 +434,14 @@
     ],
     "brainLongevity": [
       "Shields the DHA-rich lipid membranes in brain tissue from peroxidation—protecting the structural fat that astrocytes and neurons share."
+    ],
+    "male": [
+      "Supports recovery from oxidative stress during intense exercise; protects PUFA-rich cell membranes in muscle tissue.",
+      "Works with selenium for antioxidant enzyme systems."
+    ],
+    "female": [
+      "Supports skin health, immune defense, and may ease menstrual discomfort in some women.",
+      "Important during pregnancy for fetal development; food sources are safer than high-dose supplements."
     ]
   },
   "vitaminK": {
@@ -421,6 +461,14 @@
       "Chicken & pork (K2)",
       "Parsley",
       "Sauerkraut"
+    ],
+    "male": [
+      "Supports bone density and may reduce arterial calcification risk—especially with adequate vitamin D and calcium.",
+      "K2 (MK-7 from natto, MK-4 from animal foods) has the longest-studied cardiovascular benefits."
+    ],
+    "female": [
+      "Critical for bone health alongside calcium and vitamin D—especially important post-menopause when bone loss accelerates.",
+      "Adequate K2 helps direct calcium to bones rather than soft tissue."
     ]
   },
   "vitaminK1": {
@@ -440,6 +488,12 @@
       "Lettuce",
       "Asparagus",
       "Parsley"
+    ],
+    "male": [
+      "K1 activates clotting factors and osteocalcin for bone mineralization alongside vitamin D and calcium."
+    ],
+    "female": [
+      "K1 supports bone matrix proteins—especially important when green vegetable intake is inconsistent."
     ]
   },
   "vitaminK2": {
@@ -459,6 +513,12 @@
       "Beef liver",
       "Sauerkraut",
       "Butter (grass-fed, variable)"
+    ],
+    "male": [
+      "K2 (MK-7 from natto, MK-4 from animal foods) may reduce arterial calcification risk when intake is adequate."
+    ],
+    "female": [
+      "K2 helps direct calcium to bones rather than soft tissue—especially relevant post-menopause."
     ]
   },
   "vitaminK2MK4": {
@@ -476,6 +536,12 @@
       "Beef & chicken liver",
       "Butter & cream",
       "Fish roe"
+    ],
+    "male": [
+      "MK-4 from animal foods supports the same calcium-routing proteins as other K2 forms—timing matters more than total weekly average."
+    ],
+    "female": [
+      "MK-4 helps direct calcium to bone; post-menopause, steady K2 intake across the day may matter more when ovarian estrogen is low."
     ]
   },
   "vitaminK2MK7": {
@@ -492,6 +558,12 @@
       "Aged hard cheeses (Gouda, Brie)",
       "Sauerkraut (variable)",
       "MK-7 supplements"
+    ],
+    "male": [
+      "MK-7's longer half-life makes it practical for once-daily coverage of K2-dependent calcium routing between animal-food meals."
+    ],
+    "female": [
+      "MK-7 supports bone and arterial calcium handling—especially useful when fermented foods are not a regular part of the diet."
     ]
   },
   "selenium": {
@@ -523,6 +595,14 @@
     "cataractsPrevention": [
       "Selenium powers glutathione peroxidase in the lens and other eye tissues, helping neutralize peroxides that drive cataract-related oxidative damage.",
       "Brazil nuts, seafood, and eggs supply trace selenium; avoid daily handfuls of Brazil nuts, which can overshoot safe intake."
+    ],
+    "male": [
+      "Supports sperm motility and thyroid-driven energy metabolism; athletes may benefit from adequate selenium for recovery.",
+      "Adequate selenium with vitamin E supports antioxidant defense during heavy training."
+    ],
+    "female": [
+      "Important for thyroid health, which affects cycle regularity, energy, and metabolism.",
+      "Adequate selenium supports immune function during pregnancy and may reduce preeclampsia risk."
     ]
   },
   "copper": {
@@ -547,6 +627,14 @@
       "Dark chocolate",
       "Mushrooms",
       "Lentils"
+    ],
+    "male": [
+      "Supports connective tissue and joint health during heavy training; works with zinc for immune defense.",
+      "High-dose zinc supplements without copper can deplete copper—balance matters."
+    ],
+    "female": [
+      "Supports collagen for skin and bone health; important alongside iron for preventing anemia.",
+      "Oral contraceptives can raise serum copper; most women cover needs from a varied diet."
     ]
   },
   "methionine": {
@@ -864,6 +952,14 @@
     ],
     "brainLongevity": [
       "Binds GABA-A and glycine receptors to calm glutamate-driven excitability; also supports astrocyte and mitochondrial antioxidant defense."
+    ],
+    "male": [
+      "Taurine is concentrated in the testes and in seminal fluid. Research links it with sperm motility and with protecting sperm from oxidative stress.",
+      "Larger muscles turn over more taurine, so shellfish, dark poultry, and fish matter more during heavy training."
+    ],
+    "female": [
+      "In pregnancy the fetus depends on taurine from the mother, especially for brain and retina development.",
+      "Small trials in polycystic ovary syndrome have looked at taurine for insulin sensitivity. Food is the practical place to start."
     ]
   },
   "creatine": {
@@ -893,6 +989,14 @@
     ],
     "brainLongevity": [
       "Buffers brain phosphocreatine stores for rapid ATP regeneration\u2014supporting the energy-intensive work of astrocyte glutamate uptake and recycling."
+    ],
+    "male": [
+      "A 2009 trial in young male rugby players found three weeks of creatine loading raised DHT by about half. Later evidence is mixed, but men concerned about pattern hair loss sometimes limit high-dose supplements.",
+      "Men usually start with higher muscle creatine stores because of larger muscles and more red meat."
+    ],
+    "female": [
+      "Women usually store less creatine in muscle and often eat less meat, so the same servings cover more of the gap.",
+      "Trials in women look at strength and at mood in the luteal phase. Use in pregnancy is still research, not a routine target."
     ]
   },
   "sulforaphane": {
@@ -931,6 +1035,14 @@
       "Soybeans & tofu",
       "Wheat germ",
       "Milk"
+    ],
+    "male": [
+      "Higher target (550 mg/day) supports muscle function and liver health; athletes may benefit from adequate choline for endurance.",
+      "Works with folate and B12 in methylation; shortfall is common without eggs or liver."
+    ],
+    "female": [
+      "Critical during pregnancy for fetal brain development; needs rise to 450 mg/day pregnant, 550 mg lactating.",
+      "Many women fall short of the 425 mg/day target—eggs and cruciferous vegetables help close the gap."
     ]
   },
   "carnitine": {
@@ -950,6 +1062,9 @@
       "Dairy (small amounts)",
       "Avocado (trace)",
       "Plants: very little"
+    ],
+    "male": [
+      "L-carnitine is concentrated in muscle and in sperm. Some fertility studies use supplemental doses for sperm motility; a serving of red meat is far below those doses."
     ]
   },
   "betaine": {
@@ -989,6 +1104,14 @@
       "Cola (phosphoric acid)",
       "Processed meats",
       "Fast food (additives)"
+    ],
+    "male": [
+      "Supports bone density and ATP production for energy during training.",
+      "Most men easily meet the 700 mg/day target from protein-rich diets."
+    ],
+    "female": [
+      "Important for bone structure alongside calcium; needs stay at 700 mg/day.",
+      "Excessive phosphorus from processed foods without adequate calcium can undermine bone health."
     ]
   },
   "glycemicIndex": {

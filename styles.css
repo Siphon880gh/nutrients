@@ -5073,6 +5073,19 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   color: #2a4a6e;
 }
 
+.micro-def__sex + .micro-def__sex {
+  margin-top: 0.85rem;
+}
+
+.micro-def__sex--other {
+  color: #6e7781;
+}
+
+.micro-def__sex--other .micro-def__sex-label,
+.micro-def__sex--other .micro-def__sex-icon {
+  color: #8b939e;
+}
+
 .micro-def__empty {
   margin: 0;
   color: #5c5c5c;

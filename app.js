@@ -9230,7 +9230,9 @@
       entry.dashboardTracking.length ||
       entry.foodSources.length ||
       entry.foodSourceGroups.length ||
-      entry.targetReference.length
+      entry.targetReference.length ||
+      entry.male.length ||
+      entry.female.length
     ) {
       return true;
     }
@@ -9256,6 +9258,8 @@
           foodSourceGroups: foodSourceGroupsArray(raw),
           targetReference: stringArray(raw.targetReference),
           brainLongevity: stringArray(raw.brainLongevity),
+          male: stringArray(raw.male),
+          female: stringArray(raw.female),
         },
         microConditionDefFields(raw)
       );
@@ -9399,7 +9403,11 @@
   function microDefListHtml(items, sexId) {
     if (!items.length) return "";
     var meta = microDefSexMeta(sexId);
+    var otherSex = sexId !== demographic;
     return (
+      '<div class="micro-def__sex' +
+      (otherSex ? " micro-def__sex--other" : "") +
+      '">' +
       '<p class="micro-def__sex-label">' +
       '<span class="micro-def__sex-icon" aria-hidden="true">' +
       escapeHtml(meta.icon) +
@@ -9414,8 +9422,26 @@
           return "<li>" + escapeHtml(item) + "</li>";
         })
         .join("") +
-      "</ul>"
+      "</ul>" +
+      "</div>"
     );
+  }
+
+  function microDefSexSectionHtml(def) {
+    if (!def) return "";
+    var male = def.male || [];
+    var female = def.female || [];
+    if (!male.length && !female.length) return "";
+    var order = demographic === "female" ? ["female", "male"] : ["male", "female"];
+    var bySex = { male: male, female: female };
+    var html =
+      '<section class="micro-def__section">' +
+      '<h4 class="micro-def__heading">Sex-specific benefits</h4>';
+    order.forEach(function (sexId) {
+      html += microDefListHtml(bySex[sexId], sexId);
+    });
+    html += "</section>";
+    return html;
   }
 
   function microDefWarningSectionHtml(def) {
@@ -9557,17 +9583,7 @@
         "</section>";
     }
 
-    if (def.male.length || def.female.length) {
-      html += '<section class="micro-def__section">';
-      html += '<h4 class="micro-def__heading">Sex-specific benefits</h4>';
-      if (def.male.length) {
-        html += microDefListHtml(def.male, "male");
-      }
-      if (def.female.length) {
-        html += microDefListHtml(def.female, "female");
-      }
-      html += "</section>";
-    }
+    html += microDefSexSectionHtml(def);
 
     setMicroDefFoodSources(
       def.foodSourceGroups.length || def.foodSources.length
@@ -9825,6 +9841,8 @@
         microDefParagraphsHtml(def.tooHigh) +
         "</section>";
     }
+
+    html += microDefSexSectionHtml(def);
 
     setMicroDefFoodSources(
       def.foodSourceGroups.length || def.foodSources.length
@@ -31864,6 +31882,10 @@
       resetLongevityNavList();
       if (longevityPanelOpen) {
         renderLongevityPanel();
+      }
+      if (microDefModalEl && !microDefModalEl.hidden) {
+        if (activeLongevityDefKey) renderLongevityDefBody(activeLongevityDefKey);
+        else if (activeMicroDefKey) renderMicroDefBody(activeMicroDefKey);
       }
     }
     if (weekTotalOpen && lastWeekTotals) {

@@ -1318,6 +1318,9 @@
       "Fish oil",
       "Krill oil",
       "Algae EPA (supplement)"
+    ],
+    "female": [
+      "EPA is studied with DHA for mood in pregnancy and after birth. It does not replace the DHA the fetus uses for brain and retina."
     ]
   },
   "dha": {
@@ -1341,6 +1344,13 @@
       "Fish oil",
       "Algae DHA",
       "Fortified foods"
+    ],
+    "male": [
+      "DHA is a major fat in sperm membranes. Lower DHA is associated with poorer sperm quality."
+    ],
+    "female": [
+      "DHA builds up in the fetal brain and retina in the third trimester, so pregnancy and breastfeeding are when intake matters most.",
+      "Low-mercury fish or algae are the usual food paths. High-dose supplements in pregnancy should follow clinical guidance."
     ]
   },
   "omega6": {
@@ -1816,6 +1826,14 @@
     ],
     "brainLongevity": [
       "Binds GABA-A and glycine receptors to calm glutamate-driven excitability; also supports astrocyte and mitochondrial antioxidant defense."
+    ],
+    "male": [
+      "Taurine is concentrated in the testes and in seminal fluid. Research links it with sperm motility and with protecting sperm from oxidative stress.",
+      "Larger muscles turn over more taurine, so shellfish, dark poultry, and fish matter more during heavy training."
+    ],
+    "female": [
+      "In pregnancy the fetus depends on taurine from the mother, especially for brain and retina development.",
+      "Small trials in polycystic ovary syndrome have looked at taurine for insulin sensitivity. Food is the practical place to start."
     ]
   },
   "quercetin": {
