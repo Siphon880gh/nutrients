@@ -6372,6 +6372,27 @@ button.dashboard__micro-day-name:focus-visible {
   color: #333;
 }
 
+button.longevity-analysis-report__nutrient-name--btn {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.longevity-analysis-report__nutrient-name--btn:hover {
+  color: #1f3a58;
+  text-decoration: underline;
+}
+
+button.longevity-analysis-report__nutrient-name--btn:focus-visible {
+  outline: 2px solid #3d6b9e;
+  outline-offset: 2px;
+}
+
 .longevity-analysis-report__nutrient-actions {
   display: inline-flex;
   align-items: center;

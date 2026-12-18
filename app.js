@@ -25937,32 +25937,34 @@
     return longevityAnalysisBandForAvg(pct);
   }
 
-  function microAnalysisNutrientInfoIconHtml(entry) {
+  // The nutrient name itself opens the nutrient modal (replaces the old (i) button).
+  function microAnalysisNutrientNameHtml(entry) {
+    var label = (entry && entry.label) || "Untitled";
+    var plain =
+      '<span class="longevity-analysis-report__nutrient-name">' +
+      escapeHtml(label) +
+      "</span>";
     var key = entry && entry.key;
-    if (!key) return "";
+    if (!key) return plain;
     var isLongevity = entry.source === "longevity";
     if (isLongevity) {
-      if (!longevityFieldByKey(key) && !longevityDefLabel(key)) return "";
+      if (!longevityFieldByKey(key) && !longevityDefLabel(key)) return plain;
     } else if (!microDisplayFieldByKey(key) && !microFieldByKey(key)) {
-      return "";
+      return plain;
     }
     var attr = isLongevity ? "data-longevity-def" : "data-micro-def";
-    var label = entry.label || key;
     return (
-      '<button type="button" class="longevity-analysis-report__info-btn" ' +
+      '<button type="button" class="longevity-analysis-report__nutrient-name longevity-analysis-report__nutrient-name--btn" ' +
       attr +
       '="' +
       escapeAttr(key) +
-      '" aria-label="About ' +
+      '" aria-haspopup="dialog" aria-label="' +
       escapeAttr(label) +
-      '" title="About ' +
+      ' — open nutrient details" title="About ' +
       escapeAttr(label) +
       '">' +
-      '<svg class="longevity-analysis-report__info-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">' +
-      '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.2"></circle>' +
-      '<path d="M8 7.1v4.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>' +
-      '<circle cx="8" cy="4.75" r="0.7" fill="currentColor"></circle>' +
-      "</svg></button>"
+      escapeHtml(label) +
+      "</button>"
     );
   }
 
@@ -26515,9 +26517,7 @@
     if (!limiting && entry.pct > 100) {
       entryColor = "longevity-analysis-report__avg--yellow";
     }
-    var actions =
-      microAnalysisNutrientInfoIconHtml(entry) +
-      microAnalysisNutrientSourcesIconHtml(entry);
+    var actions = microAnalysisNutrientSourcesIconHtml(entry);
     var feelCells = showShortfallFeel
       ? microAnalysisFeelCellsHtml(entry, limiting)
       : "";
@@ -26534,9 +26534,7 @@
       excessNonStoredAttr +
       ">" +
       '<span class="longevity-analysis-report__nutrient-main">' +
-      '<span class="longevity-analysis-report__nutrient-name">' +
-      escapeHtml(entry.label || "Untitled") +
-      "</span>" +
+      microAnalysisNutrientNameHtml(entry) +
       (actions
         ? '<span class="longevity-analysis-report__nutrient-actions">' +
           actions +
