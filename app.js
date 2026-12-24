@@ -24142,6 +24142,36 @@
     longevityAnalysisActiveLimitBand = null;
   }
 
+  // After Show faces / Hide faces, jump the scrolling report so the Want more /
+  // Want less bars (where the faces appear) sit just below the sticky toggle bar.
+  function scrollLongevityAnalysisFiltersIntoView() {
+    if (!longevityAnalysisReportEl) return;
+    var wrap = longevityAnalysisReportEl.querySelector(
+      ".longevity-analysis-report__filters-wrap"
+    );
+    if (!wrap) return;
+    var toolbar = longevityAnalysisReportEl.querySelector(
+      ":scope > .longevity-analysis-report__filters-toolbar"
+    );
+    var repRect = longevityAnalysisReportEl.getBoundingClientRect();
+    var wrapTop =
+      wrap.getBoundingClientRect().top -
+      repRect.top +
+      longevityAnalysisReportEl.scrollTop;
+    var stickyOffset = 0;
+    if (toolbar) {
+      // The stuck bar is pulled up over the body's top padding (top: -0.75rem),
+      // so it covers from the body's top edge down through its own height.
+      stickyOffset = toolbar.offsetHeight;
+    } else {
+      stickyOffset =
+        parseFloat(getComputedStyle(longevityAnalysisReportEl).paddingTop) || 0;
+    }
+    var gap = 8;
+    var target = Math.max(0, Math.round(wrapTop - stickyOffset - gap));
+    longevityAnalysisReportEl.scrollTop = target;
+  }
+
   function syncLongevityAnalysisFilterEmojis() {
     if (!longevityAnalysisReportEl) return;
     var wrap = longevityAnalysisReportEl.querySelector(
@@ -49080,6 +49110,7 @@
         hideLongevityAnalysisEmojiHint();
         longevityAnalysisShowFilterEmojis = !longevityAnalysisShowFilterEmojis;
         syncLongevityAnalysisFilterEmojis();
+        scrollLongevityAnalysisFiltersIntoView();
         return;
       }
       var gotoSection = e.target.closest("[data-longevity-analysis-goto]");
