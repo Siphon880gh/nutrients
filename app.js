@@ -24653,11 +24653,6 @@
     );
     if (!aimRow && !limitRow) return "";
     return (
-      '<div class="longevity-analysis-report__filters-wrap' +
-      (longevityAnalysisShowFilterEmojis
-        ? " longevity-analysis-report__filters-wrap--emojis"
-        : "") +
-      '">' +
       '<div class="longevity-analysis-report__filters-toolbar">' +
       '<button type="button" class="longevity-analysis-report__emoji-toggle" data-longevity-analysis-emoji-toggle aria-pressed="' +
       (longevityAnalysisShowFilterEmojis ? "true" : "false") +
@@ -24677,6 +24672,11 @@
       "</button>" +
       miscDeficienciesToggleGroupHtml() +
       "</div>" +
+      '<div class="longevity-analysis-report__filters-wrap' +
+      (longevityAnalysisShowFilterEmojis
+        ? " longevity-analysis-report__filters-wrap--emojis"
+        : "") +
+      '">' +
       aimRow +
       limitRow +
       "</div>"
@@ -27141,6 +27141,31 @@
     }
   }
 
+  // The sticky toggle bar's height changes when it wraps (narrow screens), so
+  // the sticky "feel" column header below it is offset by the measured height.
+  var analysisStickyToolbarObserver = null;
+  function syncAnalysisStickyToolbarHeight() {
+    if (!longevityAnalysisReportEl) return;
+    var toolbar = longevityAnalysisReportEl.querySelector(
+      ":scope > .longevity-analysis-report__filters-toolbar"
+    );
+    var apply = function () {
+      longevityAnalysisReportEl.style.setProperty(
+        "--analysis-sticky-toolbar-height",
+        (toolbar ? toolbar.offsetHeight : 0) + "px"
+      );
+    };
+    if (analysisStickyToolbarObserver) {
+      analysisStickyToolbarObserver.disconnect();
+      analysisStickyToolbarObserver = null;
+    }
+    apply();
+    if (toolbar && typeof ResizeObserver === "function") {
+      analysisStickyToolbarObserver = new ResizeObserver(apply);
+      analysisStickyToolbarObserver.observe(toolbar);
+    }
+  }
+
   function renderAnalysisModal() {
     if (!longevityAnalysisModalEl || !longevityAnalysisReportEl) return;
     hideDiaryCoveragePopover();
@@ -27284,6 +27309,7 @@
     syncAnalysisPeriodNav();
     syncLongevityAnalysisBandFilter();
     syncAnalysisDailyNonstoredNameFilter();
+    syncAnalysisStickyToolbarHeight();
     if (nutrientSimSurface === "requirements-analysis") applyNutrientSimNumbers();
   }
 

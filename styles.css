@@ -6856,7 +6856,8 @@ button.analysis-daily-nonstored__name:focus-visible {
   position: sticky;
   /* The report body pads 0.75rem 1rem. top: 0 sticks below that padding, so
      scrolling rows show through the gutter. Pull the bar over the gutter. */
-  top: -0.75rem;
+  /* Sits just below the sticky toggle bar (Show faces / deficiencies / Excess). */
+  top: calc(-0.75rem + var(--analysis-sticky-toolbar-height, 0px));
   z-index: 5;
   margin: 0 -1rem;
   padding: calc(0.75rem + 0.45rem) 1rem 0.55rem;
@@ -7457,6 +7458,36 @@ button.analysis-daily-nonstored__name:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem 0.65rem;
+}
+
+/* Keep the Show faces / Amino acid deficiencies / Misc deficiencies / Excess
+   toggles in view while the analysis report scrolls. The toolbar is a direct
+   child of the scrolling report body so it stays stuck for the whole report. */
+#longevity-analysis-report > .longevity-analysis-report__filters-toolbar {
+  position: sticky;
+  /* The report body pads 0.75rem 1rem; pull the bar over that gutter. */
+  top: -0.75rem;
+  z-index: 6;
+  /* Cancel the added top padding so the resting layout keeps its spacing. */
+  margin: -0.75rem -1rem -0.05rem;
+  padding: 0.75rem 1rem 0.4rem;
+  background-color: #fff;
+  border-bottom: 1px solid #ecece8;
+  box-shadow:
+    0 -1px 0 #fff,
+    -1px 0 0 #fff,
+    1px 0 0 #fff;
+}
+
+#longevity-analysis-report > .longevity-analysis-report__filters-toolbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 0.75rem;
+  background: #fff;
+  pointer-events: none;
 }
 
 .longevity-analysis-report__filters-toolbar .misc-deficiencies-toggle-group {
