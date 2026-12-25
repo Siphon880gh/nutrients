@@ -23252,9 +23252,6 @@ body.app-simpler-hide-nutrients .dashboard__micro-toggle-group--deficiency {
 
 /* How-to note: mark any day's food column with a color. */
 .day-color-legend__note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
   margin: 0 0 0.5rem;
   padding: 0 0.35rem 0.5rem;
   border-bottom: 1px solid #e6e5e0;
@@ -23263,16 +23260,12 @@ body.app-simpler-hide-nutrients .dashboard__micro-toggle-group--deficiency {
   line-height: 1.35;
 }
 
-.day-color-legend__note-dot {
-  display: inline-block;
-  flex: 0 0 auto;
-  width: 0.95rem;
-  height: 0.95rem;
-  margin-top: 0.1rem;
-  border-radius: 50%;
-  border: 1.5px dashed #9a9a94;
-  background: transparent;
-  box-sizing: border-box;
+.day-color-legend__note-icon {
+  display: inline-flex;
+  vertical-align: middle;
+  margin: -0.2rem 0.05rem;
+  cursor: default;
+  pointer-events: none;
 }
 
 .day-color-legend__list {
