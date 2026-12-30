@@ -38,6 +38,14 @@
       ]
     },
     {
+      "id": "dairyIceCream",
+      "label": "Dairy-Ice Cream",
+      "patterns": [
+        "^Ice Cream Scoop\\b",
+        "^Baskin-Robbins .+ Sundae"
+      ]
+    },
+    {
       "id": "meat",
       "label": "Meat & poultry",
       "patterns": [
