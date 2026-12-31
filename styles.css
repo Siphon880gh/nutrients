@@ -4435,6 +4435,42 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   margin-left: auto;
 }
 
+#micro-sources-modal .modal__header--with-tools,
+#longevity-sources-modal .modal__header--with-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title tools"
+    "subtitle subtitle";
+  align-items: center;
+}
+
+#micro-sources-modal .modal__header-text,
+#longevity-sources-modal .modal__header-text {
+  display: contents;
+}
+
+#micro-sources-modal .modal__title,
+#longevity-sources-modal .modal__title {
+  grid-area: title;
+}
+
+#micro-sources-modal .modal__subtitle,
+#longevity-sources-modal .modal__subtitle {
+  grid-area: subtitle;
+}
+
+#micro-sources-modal .modal__header-tools,
+#longevity-sources-modal .modal__header-tools {
+  grid-area: tools;
+  align-items: center;
+}
+
+#micro-sources-modal .modal__header-tools .food-sources-modal__copy-toggle,
+#longevity-sources-modal .modal__header-tools .food-sources-modal__copy-toggle {
+  margin-left: 0;
+}
+
 .food-sources-modal__copy-status {
   margin: 0;
   padding: 0.45rem 1rem 0;

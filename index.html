@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrients — Week meals</title>
-  <link rel="stylesheet" href="styles.css?t=1798740000">
+  <link rel="stylesheet" href="styles.css?t=1798741300">
 </head>
 <body class="show-daily-intake-icons day-entry-guided">
   <svg class="app-icon-symbols" width="0" height="0" aria-hidden="true" focusable="false">
@@ -3612,7 +3612,13 @@
           <h3 id="micro-sources-modal-title" class="modal__title"></h3>
           <p id="micro-sources-modal-subtitle" class="modal__subtitle">Foods that matched your notes, ranked by amount</p>
         </div>
-        <button type="button" id="micro-sources-fullscreen-toggle" class="modal__tool-btn" aria-pressed="false" aria-label="Read in full screen">Full screen</button>
+        <div class="modal__header-tools">
+          <button type="button" id="micro-sources-copy-buttons-toggle" class="analysis-nonstored-toggle food-sources-modal__copy-toggle" aria-pressed="true" title="Show or hide copy buttons">
+            <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
+            <span class="analysis-nonstored-toggle__label">Copy buttons</span>
+          </button>
+          <button type="button" id="micro-sources-fullscreen-toggle" class="modal__tool-btn" aria-pressed="false" aria-label="Read in full screen">Full screen</button>
+        </div>
       </header>
       <div class="micro-sources-modal__toolbar">
         <label class="micro-sources-modal__label" for="micro-sources-scope">Period</label>
@@ -3627,10 +3633,6 @@
           spellcheck="false"
         >
         <button type="button" id="micro-sources-pct-toggle" class="micro-sources-modal__pct-btn" aria-pressed="false" title="Showing amount. Click to show percent of daily value">Column: Amount</button>
-        <button type="button" id="micro-sources-copy-buttons-toggle" class="analysis-nonstored-toggle food-sources-modal__copy-toggle" aria-pressed="true" title="Show or hide copy buttons">
-          <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
-          <span class="analysis-nonstored-toggle__label">Copy buttons</span>
-        </button>
       </div>
       <div id="micro-sources-body" class="micro-sources-modal__body"></div>
       <footer id="micro-sources-modal-footer" class="modal__footer modal__footer--split">
@@ -3648,7 +3650,13 @@
           <h3 id="longevity-sources-modal-title" class="modal__title"></h3>
           <p id="longevity-sources-modal-subtitle" class="modal__subtitle">Full week (Mon–Sun) — matched foods ranked by amount</p>
         </div>
-        <button type="button" id="longevity-sources-fullscreen-toggle" class="modal__tool-btn" aria-pressed="false" aria-label="Read in full screen">Full screen</button>
+        <div class="modal__header-tools">
+          <button type="button" id="longevity-sources-copy-buttons-toggle" class="analysis-nonstored-toggle food-sources-modal__copy-toggle" aria-pressed="true" title="Show or hide copy buttons">
+            <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
+            <span class="analysis-nonstored-toggle__label">Copy buttons</span>
+          </button>
+          <button type="button" id="longevity-sources-fullscreen-toggle" class="modal__tool-btn" aria-pressed="false" aria-label="Read in full screen">Full screen</button>
+        </div>
       </header>
       <div class="micro-sources-modal__toolbar">
         <label class="micro-sources-modal__label" for="longevity-sources-scope">Period</label>
@@ -3663,10 +3671,6 @@
           spellcheck="false"
         >
         <button type="button" id="longevity-sources-pct-toggle" class="micro-sources-modal__pct-btn" aria-pressed="false" title="Showing amount. Click to show percent of daily value">Column: Amount</button>
-        <button type="button" id="longevity-sources-copy-buttons-toggle" class="analysis-nonstored-toggle food-sources-modal__copy-toggle" aria-pressed="true" title="Show or hide copy buttons">
-          <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
-          <span class="analysis-nonstored-toggle__label">Copy buttons</span>
-        </button>
       </div>
       <div id="longevity-sources-body" class="micro-sources-modal__body"></div>
       <footer id="longevity-sources-modal-footer" class="modal__footer modal__footer--split">
@@ -4466,7 +4470,7 @@
     </details>
   </div>
 
-  <script src="app.js?t=1798740000"></script>
+  <script src="app.js?t=1798741200"></script>
   <script
     src="harness-ai.js"
     defer
