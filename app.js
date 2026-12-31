@@ -1235,6 +1235,13 @@
   var foodSourcesFullscreenToggleBtn = document.getElementById(
     "food-sources-fullscreen-toggle"
   );
+  var foodSourcesCopyFoodBtn = document.getElementById("food-sources-copy-food");
+  var foodSourcesCopyButtonsToggle = document.getElementById(
+    "food-sources-copy-buttons-toggle"
+  );
+  var foodSourcesCopyToastEl = document.getElementById("food-sources-copy-toast");
+  var foodSourcesCopyToastTimer = 0;
+  var foodSourcesShowCopyButtons = true;
   var foodSourcesFullscreen = false;
   var activeFoodSourcesSort = { key: "nutrient", dir: "asc" };
   var activeFoodSourcesFilter = "";
@@ -11998,6 +12005,22 @@
         ? foodSourcesFoodDetail
         : "Food Sources";
     }
+    if (foodSourcesCopyFoodBtn) {
+      foodSourcesCopyFoodBtn.hidden = !detailOn || !foodSourcesShowCopyButtons;
+      if (detailOn) {
+        foodSourcesCopyFoodBtn.setAttribute(
+          "data-food-sources-copy",
+          foodSourcesFoodDetail
+        );
+        foodSourcesCopyFoodBtn.setAttribute(
+          "aria-label",
+          "Copy " + foodSourcesFoodDetail
+        );
+      } else {
+        foodSourcesCopyFoodBtn.setAttribute("data-food-sources-copy", "");
+        foodSourcesCopyFoodBtn.setAttribute("aria-label", "Copy food name");
+      }
+    }
     if (foodSourcesSubtitleEl) {
       foodSourcesSubtitleEl.textContent = detailOn
         ? "1 serving · highest share of daily need first."
@@ -12098,11 +12121,9 @@
     return (
       '<button type="button" class="food-sources-modal__info-btn" data-food-sources-def="' +
       escapeAttr(nutrientKey) +
-      '" aria-label="About ' +
+      '" aria-label="Nutrient Info: ' +
       escapeAttr(label) +
-      '" title="About ' +
-      escapeAttr(label) +
-      '">' +
+      '" title="Nutrient Info">' +
       '<svg class="food-sources-modal__info-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">' +
       '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.2"></circle>' +
       '<path d="M8 7.1v4.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>' +
@@ -12357,6 +12378,83 @@
     foodSourcesBodyEl.innerHTML = html;
   }
 
+  function foodSourcesCopyBtnHtml(foodName) {
+    var name = String(foodName || "").trim();
+    if (!name) return "";
+    return (
+      '<button type="button" class="food-sources-modal__copy-btn" data-food-sources-copy="' +
+      escapeAttr(name) +
+      '" aria-label="Copy ' +
+      escapeAttr(name) +
+      '" title="Copy food name">' +
+      '<svg class="food-sources-modal__copy-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#icon-day-copy"></use></svg>' +
+      "</button>"
+    );
+  }
+
+  function hideFoodSourcesCopyToast() {
+    if (foodSourcesCopyToastTimer) {
+      window.clearTimeout(foodSourcesCopyToastTimer);
+      foodSourcesCopyToastTimer = 0;
+    }
+    if (foodSourcesCopyToastEl) foodSourcesCopyToastEl.hidden = true;
+  }
+
+  function showFoodSourcesCopyToast(message) {
+    if (!foodSourcesCopyToastEl) return;
+    foodSourcesCopyToastEl.textContent = message;
+    foodSourcesCopyToastEl.hidden = false;
+    if (foodSourcesCopyToastTimer) window.clearTimeout(foodSourcesCopyToastTimer);
+    foodSourcesCopyToastTimer = window.setTimeout(hideFoodSourcesCopyToast, 1800);
+  }
+
+  function copyFoodSourcesFoodName(foodName, btn) {
+    var text = String(foodName || "").trim();
+    if (!text) return;
+    function finish(ok) {
+      showFoodSourcesCopyToast(ok ? "Copied" : "Could not copy");
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      finish(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        finish(true);
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function foodSourcesFoodNameHasSelection(foodBtn) {
+    var sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed || !foodBtn) return false;
+    var text = String(sel.toString() || "").replace(/\s+/g, " ").trim();
+    if (!text) return false;
+    if (typeof sel.containsNode === "function") {
+      try {
+        return sel.containsNode(foodBtn, true);
+      } catch (err) {
+        return true;
+      }
+    }
+    return true;
+  }
+
   function openFoodSourcesFoodDetail(foodName) {
     var name = String(foodName || "").trim();
     if (!name) return;
@@ -12416,11 +12514,14 @@
         (row.matched ? "" : " food-sources-modal__row--unmatched") +
         '">' +
         '<td class="food-sources-modal__food">' +
+        '<div class="food-sources-modal__food-main">' +
         '<button type="button" class="food-sources-modal__food-btn" data-food-sources-food="' +
         escapeAttr(row.food) +
         '">' +
         escapeHtml(row.food) +
-        "</button></td>" +
+        "</button>" +
+        foodSourcesCopyBtnHtml(row.food) +
+        "</div></td>" +
         '<td class="food-sources-modal__nutrient">' +
         (hasDef
           ? '<button type="button" class="food-sources-modal__nutrient-btn" data-food-sources-def="' +
@@ -12447,6 +12548,26 @@
 
   function syncFoodSourcesControls() {
     if (foodSourcesFilterEl) foodSourcesFilterEl.value = activeFoodSourcesFilter;
+    setFoodSourcesShowCopyButtons(foodSourcesShowCopyButtons);
+  }
+
+  function setFoodSourcesShowCopyButtons(on) {
+    foodSourcesShowCopyButtons = !!on;
+    if (foodSourcesModalEl) {
+      foodSourcesModalEl.classList.toggle(
+        "food-sources-modal--hide-copy",
+        !foodSourcesShowCopyButtons
+      );
+    }
+    if (foodSourcesCopyButtonsToggle) {
+      foodSourcesCopyButtonsToggle.setAttribute(
+        "aria-pressed",
+        foodSourcesShowCopyButtons ? "true" : "false"
+      );
+    }
+    if (foodSourcesCopyFoodBtn && foodSourcesFoodDetail) {
+      foodSourcesCopyFoodBtn.hidden = !foodSourcesShowCopyButtons;
+    }
   }
 
   function setFoodSourcesFullscreen(on) {
@@ -12539,6 +12660,7 @@
     syncFoodSourcesControls();
     setFoodSourcesFullscreen(false);
     foodSourcesModalEl.hidden = true;
+    hideFoodSourcesCopyToast();
     updateBodyModalOpen();
   }
 
@@ -52560,6 +52682,12 @@
     });
   }
 
+  if (foodSourcesCopyButtonsToggle) {
+    foodSourcesCopyButtonsToggle.addEventListener("click", function () {
+      setFoodSourcesShowCopyButtons(!foodSourcesShowCopyButtons);
+    });
+  }
+
   if (foodSourcesModalEl) {
     foodSourcesModalEl.addEventListener("click", function (e) {
       if (e.target.closest('[data-action="return-to-my-foods"]')) {
@@ -52587,8 +52715,18 @@
         renderFoodSourcesBody();
         return;
       }
+      var copyBtn = e.target.closest("[data-food-sources-copy]");
+      if (copyBtn && foodSourcesModalEl.contains(copyBtn)) {
+        e.preventDefault();
+        copyFoodSourcesFoodName(
+          copyBtn.getAttribute("data-food-sources-copy"),
+          copyBtn
+        );
+        return;
+      }
       var foodBtn = e.target.closest("[data-food-sources-food]");
       if (foodBtn && foodSourcesModalEl.contains(foodBtn)) {
+        if (foodSourcesFoodNameHasSelection(foodBtn)) return;
         e.preventDefault();
         openFoodSourcesFoodDetail(foodBtn.getAttribute("data-food-sources-food"));
         return;

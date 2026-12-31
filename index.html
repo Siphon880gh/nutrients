@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrients — Week meals</title>
-  <link rel="stylesheet" href="styles.css?t=1796220011">
+  <link rel="stylesheet" href="styles.css?t=1796220019">
 </head>
 <body class="show-daily-intake-icons day-entry-guided">
   <svg class="app-icon-symbols" width="0" height="0" aria-hidden="true" focusable="false">
@@ -2171,6 +2171,8 @@
     <span>Saved</span>
   </div>
 
+  <div id="food-sources-copy-toast" class="food-sources-copy-toast" role="status" aria-live="polite" hidden></div>
+
   <div id="recurring-deficiency-banner" class="recurring-deficiency-banner" role="region" aria-label="Recurring nutrient deficiencies warning" hidden>
     <div class="recurring-deficiency-banner__head">
       <span class="recurring-deficiency-banner__badge" aria-hidden="true">!</span>
@@ -3471,7 +3473,12 @@
           <h3 id="food-sources-modal-title" class="modal__title">Food Sources</h3>
           <p id="food-sources-modal-subtitle" class="modal__subtitle">Recommended foods and quantities to easily cover nutritional gaps. These are not all the foods you can enter.</p>
         </div>
-        <button type="button" id="food-sources-fullscreen-toggle" class="modal__tool-btn" aria-pressed="false" aria-label="Read in full screen">Full screen</button>
+        <div class="modal__header-tools">
+          <button type="button" id="food-sources-copy-food" class="food-sources-modal__copy-btn" data-food-sources-copy="" hidden aria-label="Copy food name" title="Copy food name">
+            <svg class="food-sources-modal__copy-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#icon-day-copy"></use></svg>
+          </button>
+          <button type="button" id="food-sources-fullscreen-toggle" class="modal__tool-btn" aria-pressed="false" aria-label="Read in full screen">Full screen</button>
+        </div>
       </header>
       <div class="food-sources-modal__toolbar">
         <label class="micro-sources-modal__label" for="food-sources-filter">Find</label>
@@ -3483,6 +3490,10 @@
           autocomplete="off"
           spellcheck="false"
         >
+        <button type="button" id="food-sources-copy-buttons-toggle" class="analysis-nonstored-toggle food-sources-modal__copy-toggle" aria-pressed="true" title="Show or hide copy buttons">
+          <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
+          <span class="analysis-nonstored-toggle__label">Copy buttons</span>
+        </button>
       </div>
       <div id="food-sources-body" class="food-sources-modal__body"></div>
       <footer id="food-sources-modal-footer" class="modal__footer">
@@ -4365,7 +4376,7 @@
     </details>
   </div>
 
-  <script src="app.js?t=1796220012"></script>
+  <script src="app.js?t=1796220019"></script>
   <script
     src="harness-ai.js"
     defer
