@@ -159,6 +159,11 @@
       "label": "Grape Jelly",
       "pattern": "\\bgrape\\s+jelly\\b|\\bgrape\\s+(?:fruit\\s+)?spread\\b",
       "note": "<p>A typical butter knife's worth of grape jelly is approximately 1–2 teaspoons, depending on how thickly you spread it.</p><table class=\"micro-tip-modal__table\"><thead><tr><th scope=\"col\">Bread</th><th scope=\"col\">Light spread (1 tsp/slice)</th><th scope=\"col\">Moderate spread (1.5 tsp/slice)</th><th scope=\"col\">Generous spread (2 tsp/slice)</th></tr></thead><tbody><tr><td>1 slice</td><td>0.33 tbsp</td><td>0.5 tbsp</td><td>0.67 tbsp</td></tr><tr><td>2 slices</td><td>0.67 tbsp</td><td>1 tbsp</td><td>1.33 tbsp</td></tr><tr><td>3 slices</td><td>1 tbsp</td><td>1.5 tbsp</td><td>2 tbsp</td></tr><tr><td>4 slices</td><td>1.33 tbsp</td><td>2 tbsp</td><td>2.67 tbsp</td></tr></tbody></table>"
+    },
+    {
+      "label": "Kaya",
+      "pattern": "\\bkaya\\b",
+      "note": "Kaya toast is a sweet-and-savory Singaporean and Malaysian breakfast made from crisp toasted bread spread with kaya (a rich coconut-and-egg jam) and cold butter, usually served alongside runny soft-boiled eggs and coffee or tea."
     }
   ]
 }
