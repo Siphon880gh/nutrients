@@ -16064,7 +16064,9 @@ body.day-word-wrap-off .day__input {
   background: rgba(26, 26, 26, 0.72);
 }
 
-#all-food-sources-modal .micro-sources-modal__name {
+#all-food-sources-modal .micro-sources-modal__name,
+#micro-sources-modal .micro-sources-modal__name,
+#longevity-sources-modal .micro-sources-modal__name {
   display: flex;
   align-items: flex-start;
 }
@@ -16074,12 +16076,26 @@ body.day-word-wrap-off .day__input {
 #all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:focus-visible,
 #all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:active,
 #all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copied,
-#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copy-failed {
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copy-failed,
+#micro-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:hover,
+#micro-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:focus,
+#micro-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:focus-visible,
+#micro-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:active,
+#micro-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copied,
+#micro-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copy-failed,
+#longevity-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:hover,
+#longevity-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:focus,
+#longevity-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:focus-visible,
+#longevity-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:active,
+#longevity-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copied,
+#longevity-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copy-failed {
   gap: 0;
   padding: 0.12rem;
 }
 
-#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-label {
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-label,
+#micro-sources-modal .micro-sources-modal__list .food-sources-modal__copy-label,
+#longevity-sources-modal .micro-sources-modal__list .food-sources-modal__copy-label {
   display: none;
 }
 

@@ -10639,6 +10639,14 @@
           escapeHtml(item.name) +
           "</button>" +
           "</div>";
+      } else if (display.copyFoods) {
+        nameHtml =
+          '<div class="food-sources-modal__food-main">' +
+          foodSourcesCopyBtnHtml(item.name) +
+          "<span>" +
+          escapeHtml(item.name) +
+          "</span>" +
+          "</div>";
       }
       html +=
         '<li class="micro-sources-modal__item">' +
@@ -10904,7 +10912,12 @@
         (item.rank != null ? item.rank : idx + 1) +
         "</span>" +
         '<span class="micro-sources-modal__name">' +
+        '<div class="food-sources-modal__food-main">' +
+        foodSourcesCopyBtnHtml(item.name) +
+        "<span>" +
         escapeHtml(item.name) +
+        "</span>" +
+        "</div>" +
         "</span>" +
         calcHtml +
         "</li>";
@@ -11320,6 +11333,7 @@
           dailyDv: longevityPct.dailyDv,
           missingPct: longevityPct.missingPct,
           nutrientLabel: label,
+          copyFoods: true,
         }
       );
     }
@@ -13595,6 +13609,7 @@
       dailyDv: microPct.dailyDv,
       missingPct: microPct.missingPct,
       nutrientLabel: field.label,
+      copyFoods: true,
     });
     microSourcesBodyEl.innerHTML = html;
   }
@@ -53636,6 +53651,15 @@
         renderLongevitySourcesBody();
         return;
       }
+      var copyBtn = e.target.closest("[data-food-sources-copy]");
+      if (copyBtn && longevitySourcesModalEl.contains(copyBtn)) {
+        e.preventDefault();
+        copyAllFoodSourcesFoodName(
+          copyBtn.getAttribute("data-food-sources-copy"),
+          copyBtn
+        );
+        return;
+      }
       handleSourcesModalTitleDefClick(
         e,
         longevitySourcesModalTitleEl,
@@ -53825,6 +53849,15 @@
           sortBtn.getAttribute("data-sources-sort")
         );
         renderMicroSourcesBody();
+        return;
+      }
+      var copyBtn = e.target.closest("[data-food-sources-copy]");
+      if (copyBtn && microSourcesModalEl.contains(copyBtn)) {
+        e.preventDefault();
+        copyAllFoodSourcesFoodName(
+          copyBtn.getAttribute("data-food-sources-copy"),
+          copyBtn
+        );
         return;
       }
       handleSourcesModalTitleDefClick(
