@@ -73,7 +73,12 @@ assert(sample.includes(WITHOUT), "sample JSON keeps the without-skin chicken ste
 const normalized = loadApp(createStorage()).NutrientsPersist.normalizeFoodTextMigrations(
   rulesFile()
 );
-assert(normalized.length === 1 && normalized[0].from === OLD && normalized[0].to === NEXT, "rules file normalizes to the chicken steak rename");
+assert(
+  normalized.some(function (rule) {
+    return rule.from === OLD && rule.to === NEXT;
+  }),
+  "rules file normalizes to the chicken steak rename"
+);
 
 const storage = createStorage({
   nutrients_users: JSON.stringify([
@@ -171,7 +176,7 @@ const storage = createStorage({
 
 const app = loadApp(storage);
 const result = app.NutrientsPersist.applyFoodTextMigrations(rulesFile());
-assert(result.applied === 1, "one rule applied");
+assert(result.applied === normalized.length, "every rename rule applied");
 assert(result.changedKeys.indexOf("nutrients_day_meals") !== -1, "day meals key rewritten");
 assert(result.changedKeys.indexOf("nutrients_users") === -1, "accounts key left alone");
 assert(result.changedKeys.indexOf("nutrients_session") === -1, "session key left alone");

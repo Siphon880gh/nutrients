@@ -42,7 +42,7 @@ const FOOD_PATCHES = {
   "Rice - White 1 cup cooked": 0.02,
   "Hummus 2 tablespoons": 0.02,
   "Chopped Salad Kit with Dressing - Trader Joe's Peanut and Crispy Noodle Salad 1.75 cups": 0.04,
-  "Chopped Salad Kit with Dressing - Taylor Farms Maple Bourbon Bacon 1.75 cups": 0.02,
+  "Chopped Salad Kit with Dressing - Taylor Farms Maple Bourbon Bacon 1.75 cups (Half Bag)": 0.02,
   "Chopped Salad Kit with Dressing - Kroger Southwest Style 1.75 cups": 0.02,
   "Chopped Salad Kit with Dressing - Trader Joe's Southwestern 1.75 cups": 0.02,
   "Butter Salted 1 tablespoon (14.2g)": 0.02,
