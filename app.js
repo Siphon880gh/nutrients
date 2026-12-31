@@ -10574,12 +10574,12 @@
       if (display.interactiveFoods) {
         nameHtml =
           '<div class="food-sources-modal__food-main">' +
+          foodSourcesCopyBtnHtml(item.name) +
           '<button type="button" class="food-sources-modal__food-btn" data-all-food-sources-food="' +
           escapeAttr(item.name) +
           '">' +
           escapeHtml(item.name) +
           "</button>" +
-          foodSourcesCopyBtnHtml(item.name) +
           "</div>";
       }
       html +=

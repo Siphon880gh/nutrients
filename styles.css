@@ -16027,6 +16027,20 @@ body.day-word-wrap-off .day__input {
   align-items: flex-start;
 }
 
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:hover,
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:focus,
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:focus-visible,
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn:active,
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copied,
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-btn.is-copy-failed {
+  gap: 0;
+  padding: 0.12rem;
+}
+
+#all-food-sources-modal .micro-sources-modal__list .food-sources-modal__copy-label {
+  display: none;
+}
+
 #all-food-sources-modal.all-food-sources-modal--detail .micro-sources-modal__toolbar,
 #all-food-sources-modal.all-food-sources-modal--detail #all-food-sources-toolbar {
   display: none;
