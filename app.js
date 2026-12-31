@@ -1190,6 +1190,10 @@
   var microSourcesModalTitleEl = document.getElementById("micro-sources-modal-title");
   var microSourcesScopeEl = document.getElementById("micro-sources-scope");
   var microSourcesPctToggleBtn = document.getElementById("micro-sources-pct-toggle");
+  var microSourcesCopyButtonsToggle = document.getElementById(
+    "micro-sources-copy-buttons-toggle"
+  );
+  var microSourcesShowCopyButtons = true;
   var microSourcesModalSubtitleEl = document.getElementById(
     "micro-sources-modal-subtitle"
   );
@@ -1208,6 +1212,10 @@
   var longevitySourcesPctToggleBtn = document.getElementById(
     "longevity-sources-pct-toggle"
   );
+  var longevitySourcesCopyButtonsToggle = document.getElementById(
+    "longevity-sources-copy-buttons-toggle"
+  );
+  var longevitySourcesShowCopyButtons = true;
   var longevitySourcesFilterEl = document.getElementById("longevity-sources-filter");
   var longevitySourcesBodyEl = document.getElementById("longevity-sources-body");
   var longevitySourcesModalDoneBtn = document.getElementById("longevity-sources-modal-done");
@@ -11340,6 +11348,22 @@
     longevitySourcesBodyEl.innerHTML = html;
   }
 
+  function setLongevitySourcesShowCopyButtons(on) {
+    longevitySourcesShowCopyButtons = !!on;
+    if (longevitySourcesModalEl) {
+      longevitySourcesModalEl.classList.toggle(
+        "food-sources-modal--hide-copy",
+        !longevitySourcesShowCopyButtons
+      );
+    }
+    if (longevitySourcesCopyButtonsToggle) {
+      longevitySourcesCopyButtonsToggle.setAttribute(
+        "aria-pressed",
+        longevitySourcesShowCopyButtons ? "true" : "false"
+      );
+    }
+  }
+
   function syncLongevitySourcesControls() {
     if (longevitySourcesFilterEl) longevitySourcesFilterEl.value = activeLongevitySourcesFilter;
     var lockSpan = activeLongevitySourcesKind === "glycemicLoad";
@@ -11349,6 +11373,7 @@
       longevitySourcesPctToggleBtn,
       activeLongevitySourcesValueMode
     );
+    setLongevitySourcesShowCopyButtons(longevitySourcesShowCopyButtons);
   }
 
   function longevitySourcesDisplayLabel(nutrientKey, kind) {
@@ -13614,9 +13639,26 @@
     microSourcesBodyEl.innerHTML = html;
   }
 
+  function setMicroSourcesShowCopyButtons(on) {
+    microSourcesShowCopyButtons = !!on;
+    if (microSourcesModalEl) {
+      microSourcesModalEl.classList.toggle(
+        "food-sources-modal--hide-copy",
+        !microSourcesShowCopyButtons
+      );
+    }
+    if (microSourcesCopyButtonsToggle) {
+      microSourcesCopyButtonsToggle.setAttribute(
+        "aria-pressed",
+        microSourcesShowCopyButtons ? "true" : "false"
+      );
+    }
+  }
+
   function syncMicroSourcesControls() {
     if (microSourcesFilterEl) microSourcesFilterEl.value = activeMicroSourcesFilter;
     syncSourcesPctToggle(microSourcesPctToggleBtn, activeMicroSourcesValueMode);
+    setMicroSourcesShowCopyButtons(microSourcesShowCopyButtons);
   }
 
   function openMicroSourcesModal(microKey, scope, stackOnDef) {
@@ -53803,6 +53845,12 @@
     });
   }
 
+  if (microSourcesCopyButtonsToggle) {
+    microSourcesCopyButtonsToggle.addEventListener("click", function () {
+      setMicroSourcesShowCopyButtons(!microSourcesShowCopyButtons);
+    });
+  }
+
   if (longevitySourcesScopeEl) {
     longevitySourcesScopeEl.addEventListener("change", function () {
       activeLongevitySourcesScope = longevitySourcesScopeEl.value || "week";
@@ -53819,6 +53867,12 @@
         activeLongevitySourcesValueMode
       );
       renderLongevitySourcesBody();
+    });
+  }
+
+  if (longevitySourcesCopyButtonsToggle) {
+    longevitySourcesCopyButtonsToggle.addEventListener("click", function () {
+      setLongevitySourcesShowCopyButtons(!longevitySourcesShowCopyButtons);
     });
   }
 
