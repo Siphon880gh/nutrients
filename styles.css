@@ -4355,6 +4355,18 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   margin-left: auto;
 }
 
+.food-sources-modal__copy-status {
+  margin: 0;
+  padding: 0.45rem 1rem 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #1f5c3a;
+}
+
+.food-sources-modal__copy-status:empty {
+  display: none;
+}
+
 .food-sources-modal__body {
   padding: 0 1rem 1rem;
   max-height: min(60vh, 32rem);
@@ -4400,9 +4412,11 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   text-align: center;
   vertical-align: middle;
   white-space: nowrap;
+  overflow: visible;
 }
 
 .food-sources-modal__info-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4417,7 +4431,9 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
 }
 
 .food-sources-modal__info-btn:hover,
-.food-sources-modal__info-btn:focus-visible {
+.food-sources-modal__info-btn:focus,
+.food-sources-modal__info-btn:focus-visible,
+.food-sources-modal__info-btn:active {
   color: #7a7a74;
   background: #f2f2ef;
 }
@@ -4429,6 +4445,32 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
 
 .food-sources-modal__info-icon {
   display: block;
+}
+
+.food-sources-modal__info-label {
+  position: absolute;
+  right: calc(100% + 0.28rem);
+  top: 50%;
+  z-index: 3;
+  padding: 0.1rem 0.38rem;
+  border-radius: 4px;
+  background: #f2f2ef;
+  color: #5c5c56;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.12s ease;
+}
+
+.food-sources-modal__info-btn:hover .food-sources-modal__info-label,
+.food-sources-modal__info-btn:focus .food-sources-modal__info-label,
+.food-sources-modal__info-btn:focus-visible .food-sources-modal__info-label,
+.food-sources-modal__info-btn:active .food-sources-modal__info-label {
+  opacity: 1;
 }
 
 .food-sources-modal__table th {
@@ -4492,22 +4534,51 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0;
   flex: 0 0 auto;
   margin: 0.05rem 0 0;
-  width: 1.35rem;
-  height: 1.35rem;
-  padding: 0;
+  min-width: 1.35rem;
+  min-height: 1.35rem;
+  padding: 0.12rem;
   border: 1px solid #c8c8c4;
   border-radius: 4px;
   background: #fff;
   color: #2a4a6e;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .food-sources-modal__copy-btn:hover,
-.food-sources-modal__copy-btn:focus-visible {
+.food-sources-modal__copy-btn:focus,
+.food-sources-modal__copy-btn:focus-visible,
+.food-sources-modal__copy-btn:active,
+.food-sources-modal__copy-btn.is-copied {
+  gap: 0.22rem;
+  padding: 0.1rem 0.4rem;
   border-color: #9eb4cc;
   background: #e8eef4;
+}
+
+.food-sources-modal__copy-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-width 0.16s ease, opacity 0.12s ease;
+}
+
+.food-sources-modal__copy-btn:hover .food-sources-modal__copy-label,
+.food-sources-modal__copy-btn:focus .food-sources-modal__copy-label,
+.food-sources-modal__copy-btn:focus-visible .food-sources-modal__copy-label,
+.food-sources-modal__copy-btn:active .food-sources-modal__copy-label,
+.food-sources-modal__copy-btn.is-copied .food-sources-modal__copy-label,
+.food-sources-modal__copy-btn.is-copy-failed .food-sources-modal__copy-label {
+  max-width: 4.2rem;
+  opacity: 1;
 }
 
 .food-sources-modal__copy-btn:focus-visible {
@@ -4515,25 +4586,16 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   outline-offset: 1px;
 }
 
-.food-sources-copy-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 1.25rem;
-  z-index: 1200;
-  max-width: min(92vw, 28rem);
-  padding: 0.55rem 0.85rem;
-  border: 1px solid #9fc9b7;
-  border-radius: 8px;
-  background: #f0faf5;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-  color: #1f5c53;
-  font-size: 0.85rem;
-  font-weight: 650;
-  transform: translateX(-50%);
+.food-sources-modal__copy-btn.is-copied {
+  border-color: #8fb59a;
+  background: #eef6f0;
+  color: #1f5c3a;
 }
 
-.food-sources-copy-toast[hidden] {
-  display: none !important;
+.food-sources-modal__copy-btn.is-copy-failed {
+  border-color: #d7a3a3;
+  background: #f8eeee;
+  color: #8a3030;
 }
 
 .food-sources-modal__copy-btn[hidden],
