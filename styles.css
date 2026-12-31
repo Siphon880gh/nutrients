@@ -3967,7 +3967,8 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   color: #333;
 }
 
-.micro-sources-modal__pct-missing {
+.micro-sources-modal__pct-missing,
+.micro-sources-modal__pct-serving {
   padding: 0;
   border: 0;
   background: none;
@@ -3979,10 +3980,51 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   text-underline-offset: 0.12em;
 }
 
+.micro-sources-modal__pct-serving:focus-visible,
 .micro-sources-modal__pct-missing:focus-visible {
   outline: 2px solid #3d6b9e;
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+.sources-pct-serving-popover {
+  position: fixed;
+  z-index: 190;
+  min-width: 16rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.7rem 0.75rem 0.8rem;
+  background: #fff;
+  border: 1px solid #d8dce2;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.sources-pct-serving-popover[hidden] {
+  display: none;
+}
+
+.sources-pct-serving-popover__food {
+  margin: 0 0 0.15rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: #222;
+}
+
+.sources-pct-serving-popover__nutrient {
+  margin: 0 0 0.55rem;
+  font-size: 0.74rem;
+  color: #5c5c5c;
+}
+
+.sources-pct-serving-popover__result {
+  margin: 0.6rem 0 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1f3a58;
+}
+
+.sources-pct-serving-popover .add-food-modal__servings-input {
+  width: 4.2rem;
 }
 
 .sources-pct-missing-popover {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrients — Week meals</title>
-  <link rel="stylesheet" href="styles.css?t=1798737000">
+  <link rel="stylesheet" href="styles.css?t=1798738200">
 </head>
 <body class="show-daily-intake-icons day-entry-guided">
   <svg class="app-icon-symbols" width="0" height="0" aria-hidden="true" focusable="false">
@@ -969,6 +969,34 @@
         <p class="dashboard__target-ref-popover-copy">
           <button type="button" class="sources-pct-missing-popover__settings" data-action="open-settings-from-pct-missing">Open Settings</button>
         </p>
+      </div>
+      <div id="sources-pct-serving-popover" class="sources-pct-serving-popover" role="dialog" aria-labelledby="sources-pct-serving-popover-title" hidden>
+        <p id="sources-pct-serving-popover-title" class="sources-pct-serving-popover__food"></p>
+        <p id="sources-pct-serving-popover-nutrient" class="sources-pct-serving-popover__nutrient"></p>
+        <div class="add-food-modal__servings">
+          <label class="import-json-wrap__label" for="sources-pct-serving-input">Servings</label>
+          <div class="add-food-modal__servings-controls">
+            <input type="number" id="sources-pct-serving-input" class="add-food-modal__servings-input" min="0.01" step="any" inputmode="decimal" value="1" aria-label="Servings for this preview">
+            <div class="add-food-modal__servings-steps" role="group" aria-label="Adjust servings by 0.5, 0.33, or 0.25">
+              <div class="add-food-modal__servings-step">
+                <button type="button" class="add-food-modal__servings-nudge" data-action="nudge-sources-pct-servings" data-delta="-0.5" aria-label="Subtract 0.5 servings">−</button>
+                <span class="add-food-modal__servings-step-label">.5</span>
+                <button type="button" class="add-food-modal__servings-nudge" data-action="nudge-sources-pct-servings" data-delta="0.5" aria-label="Add 0.5 servings">+</button>
+              </div>
+              <div class="add-food-modal__servings-step">
+                <button type="button" class="add-food-modal__servings-nudge" data-action="nudge-sources-pct-servings" data-delta="-0.33" aria-label="Subtract 0.33 servings">−</button>
+                <span class="add-food-modal__servings-step-label">.33</span>
+                <button type="button" class="add-food-modal__servings-nudge" data-action="nudge-sources-pct-servings" data-delta="0.33" aria-label="Add 0.33 servings">+</button>
+              </div>
+              <div class="add-food-modal__servings-step">
+                <button type="button" class="add-food-modal__servings-nudge" data-action="nudge-sources-pct-servings" data-delta="-0.25" aria-label="Subtract 0.25 servings">−</button>
+                <span class="add-food-modal__servings-step-label">.25</span>
+                <button type="button" class="add-food-modal__servings-nudge" data-action="nudge-sources-pct-servings" data-delta="0.25" aria-label="Add 0.25 servings">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p id="sources-pct-serving-popover-result" class="sources-pct-serving-popover__result"></p>
       </div>
       <div id="day-food-item-popover" class="day__food-popover" role="dialog" aria-label="Food nutrients" hidden>
         <div id="day-food-item-popover-body" class="day__food-popover-body"></div>
@@ -4430,7 +4458,7 @@
     </details>
   </div>
 
-  <script src="app.js?t=1798737000"></script>
+  <script src="app.js?t=1798738200"></script>
   <script
     src="harness-ai.js"
     defer

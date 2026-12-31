@@ -7509,6 +7509,7 @@
         mode: recurringFoodsValueMode,
         dailyDv: recurringPct.dailyDv,
         missingPct: recurringPct.missingPct,
+        nutrientLabel: recurringFoodsLabel,
         amountLabel: mine ? "Amount" : "Per serving",
         omitTotal: !mine,
       }
@@ -10517,8 +10518,60 @@
     return formatTargetPctNumber((amount / dailyDv) * 100);
   }
 
-  function sourcesPctOfDailyHtml(amount, dailyDv, missingPct) {
-    if (dailyDv) return escapeHtml(formatTargetPctNumber((amount / dailyDv) * 100));
+  function sourcesPctServingBtnHtml(pctText, foodName, nutrientLabel, amount, dailyDv) {
+    var text = String(pctText || "").trim();
+    if (!text || text === "—" || text === "-" || !(dailyDv > 0) || !(amount > 0)) {
+      return escapeHtml(text || "—");
+    }
+    return (
+      '<button type="button" class="micro-sources-modal__pct-serving" data-sources-pct-serving="1"' +
+      ' data-food="' +
+      escapeAttr(foodName || "") +
+      '" data-nutrient="' +
+      escapeAttr(nutrientLabel || "") +
+      '" data-amount="' +
+      escapeAttr(String(amount)) +
+      '" data-daily-dv="' +
+      escapeAttr(String(dailyDv)) +
+      '" aria-haspopup="dialog" aria-label="' +
+      escapeAttr(text + " of daily value. Adjust servings to preview a new percent") +
+      '">' +
+      escapeHtml(text) +
+      "</button>"
+    );
+  }
+
+  function foodDetailPctHtml(row, foodName) {
+    if (!row || row.pct == null || !isFinite(row.pct)) {
+      return escapeHtml((row && row.pctText) || "—");
+    }
+    var kind = row.source === "longevity" ? "longevity" : "micro";
+    var dailyDv = sourcesDailyReference(kind, row.key);
+    if (!(dailyDv > 0) && row.pct > 0 && row.amount > 0) {
+      dailyDv = row.amount / (row.pct / 100);
+    }
+    return sourcesPctServingBtnHtml(
+      row.pctText,
+      foodName,
+      row.label,
+      row.amount,
+      dailyDv
+    );
+  }
+
+  function sourcesPctOfDailyHtml(amount, dailyDv, missingPct, servingMeta) {
+    if (dailyDv) {
+      servingMeta = servingMeta || {};
+      var servingAmount =
+        servingMeta.servingAmount > 0 ? servingMeta.servingAmount : amount;
+      return sourcesPctServingBtnHtml(
+        formatTargetPctNumber((amount / dailyDv) * 100),
+        servingMeta.food,
+        servingMeta.nutrient,
+        servingAmount,
+        dailyDv
+      );
+    }
     if (missingPct) {
       return (
         '<button type="button" class="micro-sources-modal__pct-missing" data-sources-pct-missing="' +
@@ -10543,11 +10596,16 @@
     list.forEach(function (item, idx) {
       total += item.amount;
       var missingPct = display.missingPct || "";
+      var servingMeta = {
+        food: item.name,
+        nutrient: display.nutrientLabel || "",
+        servingAmount: item.perServing,
+      };
       var perHtml = showPct
-        ? sourcesPctOfDailyHtml(item.perServing, dailyDv, missingPct)
+        ? sourcesPctOfDailyHtml(item.perServing, dailyDv, missingPct, servingMeta)
         : escapeHtml(fmtNum(item.perServing) + " " + unit);
       var rowTotalHtml = showPct
-        ? sourcesPctOfDailyHtml(item.amount, dailyDv, missingPct)
+        ? sourcesPctOfDailyHtml(item.amount, dailyDv, missingPct, servingMeta)
         : escapeHtml(fmtNum(item.amount) + " " + unit);
       var calcHtml;
       if (item.hits > 1) {
@@ -11261,6 +11319,7 @@
           mode: activeLongevitySourcesValueMode,
           dailyDv: longevityPct.dailyDv,
           missingPct: longevityPct.missingPct,
+          nutrientLabel: label,
         }
       );
     }
@@ -11444,6 +11503,7 @@
   }
 
   function renderAllFoodSourcesBody() {
+    hideSourcesPctServingPopover();
     if (!allFoodSourcesBodyEl || !activeAllFoodSourcesKey) return;
     var meta = allFoodSourcesMeta(activeAllFoodSourcesKey, activeAllFoodSourcesKind);
     if (!meta) return;
@@ -11489,6 +11549,7 @@
         amountLabel: "Per serving",
         omitTotal: true,
         interactiveFoods: true,
+        nutrientLabel: meta.label,
       }
     );
     allFoodSourcesBodyEl.insertAdjacentHTML(
@@ -11655,7 +11716,7 @@
           : escapeHtml(row.label)) +
         "</td>" +
         '<td class="food-sources-modal__pct">' +
-        escapeHtml(row.pctText) +
+        foodDetailPctHtml(row, allFoodSourcesFoodDetail) +
         "</td>" +
         '<td class="food-sources-modal__amount">' +
         escapeHtml(fmtFoodSourcesAmount(row.amount)) +
@@ -13007,7 +13068,7 @@
           : escapeHtml(row.label)) +
         "</td>" +
         '<td class="food-sources-modal__pct">' +
-        escapeHtml(row.pctText) +
+        foodDetailPctHtml(row, foodSourcesFoodDetail) +
         "</td>" +
         '<td class="food-sources-modal__amount">' +
         escapeHtml(fmtFoodSourcesAmount(row.amount)) +
@@ -13533,6 +13594,7 @@
       mode: activeMicroSourcesValueMode,
       dailyDv: microPct.dailyDv,
       missingPct: microPct.missingPct,
+      nutrientLabel: field.label,
     });
     microSourcesBodyEl.innerHTML = html;
   }
@@ -17197,6 +17259,113 @@
     hideSourcesPctMissingPopover();
     openSettingsModal();
     if (settingsModalEl) settingsModalEl.classList.add("modal--over-sources");
+  }
+
+  var sourcesPctServingPopoverEl = document.getElementById(
+    "sources-pct-serving-popover"
+  );
+  var sourcesPctServingTitleEl = document.getElementById(
+    "sources-pct-serving-popover-title"
+  );
+  var sourcesPctServingNutrientEl = document.getElementById(
+    "sources-pct-serving-popover-nutrient"
+  );
+  var sourcesPctServingInputEl = document.getElementById(
+    "sources-pct-serving-input"
+  );
+  var sourcesPctServingResultEl = document.getElementById(
+    "sources-pct-serving-popover-result"
+  );
+  var sourcesPctServingAnchor = null;
+  var sourcesPctServingState = null;
+
+  function hideSourcesPctServingPopover() {
+    if (!sourcesPctServingPopoverEl) return;
+    sourcesPctServingPopoverEl.hidden = true;
+    sourcesPctServingAnchor = null;
+    sourcesPctServingState = null;
+  }
+
+  function sourcesPctServingFloor(n) {
+    n = Math.round(n * 1000) / 1000;
+    if (!isFinite(n) || n < 0.01) return 0.01;
+    return n;
+  }
+
+  function syncSourcesPctServingPopover() {
+    if (!sourcesPctServingState) return;
+    var servings = sourcesPctServingState.servings;
+    if (sourcesPctServingInputEl) {
+      sourcesPctServingInputEl.value = String(servings);
+    }
+    if (sourcesPctServingPopoverEl) {
+      sourcesPctServingPopoverEl
+        .querySelectorAll('[data-action="nudge-sources-pct-servings"]')
+        .forEach(function (btn) {
+          var delta = parseFloat(btn.getAttribute("data-delta"));
+          btn.disabled = servings <= 0.01 && delta < 0;
+        });
+    }
+    if (sourcesPctServingResultEl) {
+      var pct =
+        (sourcesPctServingState.amount * servings) /
+        sourcesPctServingState.dailyDv *
+        100;
+      sourcesPctServingResultEl.textContent =
+        formatTargetPctNumber(pct) + " DV";
+    }
+  }
+
+  function setSourcesPctServingValue(n) {
+    if (!sourcesPctServingState) return;
+    sourcesPctServingState.servings = sourcesPctServingFloor(n);
+    syncSourcesPctServingPopover();
+  }
+
+  function positionSourcesPctServingPopover(anchor) {
+    if (!sourcesPctServingPopoverEl || !anchor) return;
+    var rect = anchor.getBoundingClientRect();
+    var pop = sourcesPctServingPopoverEl;
+    var width = pop.offsetWidth || 260;
+    var height = pop.offsetHeight || 140;
+    var left = Math.min(
+      Math.max(8, rect.right - width),
+      window.innerWidth - width - 8
+    );
+    var top = rect.bottom + 6;
+    if (top + height > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - height - 6);
+    }
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
+  function showSourcesPctServingPopover(anchor) {
+    if (!sourcesPctServingPopoverEl || !anchor) return;
+    hideSourcesPctMissingPopover();
+    var amount = parseFloat(anchor.getAttribute("data-amount"));
+    var dailyDv = parseFloat(anchor.getAttribute("data-daily-dv"));
+    if (!(amount > 0) || !(dailyDv > 0)) return;
+    sourcesPctServingState = {
+      food: anchor.getAttribute("data-food") || "",
+      nutrient: anchor.getAttribute("data-nutrient") || "",
+      amount: amount,
+      dailyDv: dailyDv,
+      servings: 1,
+    };
+    if (sourcesPctServingTitleEl) {
+      sourcesPctServingTitleEl.textContent =
+        sourcesPctServingState.food || "Food";
+    }
+    if (sourcesPctServingNutrientEl) {
+      sourcesPctServingNutrientEl.textContent =
+        sourcesPctServingState.nutrient || "Nutrient";
+    }
+    sourcesPctServingPopoverEl.hidden = false;
+    sourcesPctServingAnchor = anchor;
+    syncSourcesPctServingPopover();
+    positionSourcesPctServingPopover(anchor);
+    if (sourcesPctServingInputEl) sourcesPctServingInputEl.focus();
   }
 
   function syncSourcesPctToggle(btn, mode) {
@@ -50863,6 +51032,10 @@
       closeMacroRankModal();
       return;
     }
+    if (sourcesPctServingPopoverEl && !sourcesPctServingPopoverEl.hidden) {
+      hideSourcesPctServingPopover();
+      return;
+    }
     if (sourcesPctMissingPopoverEl && !sourcesPctMissingPopoverEl.hidden) {
       hideSourcesPctMissingPopover();
       return;
@@ -53751,7 +53924,59 @@
     ) {
       hideSourcesPctMissingPopover();
     }
+    var servingBtn = e.target.closest("[data-sources-pct-serving]");
+    if (servingBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (
+        sourcesPctServingAnchor === servingBtn &&
+        sourcesPctServingPopoverEl &&
+        !sourcesPctServingPopoverEl.hidden
+      ) {
+        hideSourcesPctServingPopover();
+        return;
+      }
+      showSourcesPctServingPopover(servingBtn);
+      return;
+    }
+    var servingNudge = e.target.closest('[data-action="nudge-sources-pct-servings"]');
+    if (servingNudge && sourcesPctServingState) {
+      e.preventDefault();
+      var delta = parseFloat(servingNudge.getAttribute("data-delta"));
+      if (isFinite(delta) && delta !== 0) {
+        setSourcesPctServingValue(sourcesPctServingState.servings + delta);
+      }
+      return;
+    }
+    if (
+      sourcesPctServingPopoverEl &&
+      !sourcesPctServingPopoverEl.hidden &&
+      !e.target.closest("#sources-pct-serving-popover")
+    ) {
+      hideSourcesPctServingPopover();
+    }
   });
+
+  if (sourcesPctServingInputEl) {
+    sourcesPctServingInputEl.addEventListener("input", function () {
+      if (!sourcesPctServingState) return;
+      var n = parseFloat(sourcesPctServingInputEl.value);
+      if (!isFinite(n)) return;
+      sourcesPctServingState.servings = sourcesPctServingFloor(n);
+      if (sourcesPctServingResultEl) {
+        var pct =
+          (sourcesPctServingState.amount * sourcesPctServingState.servings) /
+          sourcesPctServingState.dailyDv *
+          100;
+        sourcesPctServingResultEl.textContent =
+          formatTargetPctNumber(pct) + " DV";
+      }
+    });
+    sourcesPctServingInputEl.addEventListener("change", function () {
+      if (!sourcesPctServingState) return;
+      setSourcesPctServingValue(parseFloat(sourcesPctServingInputEl.value));
+    });
+  }
 
   if (allFoodSourcesModalEl) {
     allFoodSourcesModalEl.addEventListener("click", function (e) {
