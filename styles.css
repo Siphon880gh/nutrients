@@ -3967,6 +3967,44 @@ body.highlight-adverse-effects .dashboard__micro-acute-btn--adverse .dashboard__
   color: #333;
 }
 
+.micro-sources-modal__pct-missing {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: #2a5f9e;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.micro-sources-modal__pct-missing:focus-visible {
+  outline: 2px solid #3d6b9e;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.sources-pct-missing-popover {
+  z-index: 190;
+}
+
+.sources-pct-missing-popover__settings {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #2a5f9e;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+#settings-modal.modal--over-sources {
+  z-index: 180;
+}
+
 .dashboard__target-ref-popover {
   position: fixed;
   z-index: 120;
@@ -15746,6 +15784,7 @@ body.day-word-wrap-off .day__input {
 #micro-def-modal,
 #micro-sources-modal,
 #longevity-sources-modal,
+#all-food-sources-modal,
 #tdee-hr-zones-modal,
 #tdee-rpe-modal,
 #weight-trend-chart-modal,
@@ -15766,7 +15805,12 @@ body.day-word-wrap-off .day__input {
   background: rgba(26, 26, 26, 0.85);
 }
 
-#micro-def-modal.modal--stacked-food-sources:not(.modal--fullscreen) {
+#micro-def-modal.modal--stacked-all-food {
+  z-index: 160;
+}
+
+#micro-def-modal.modal--stacked-food-sources:not(.modal--fullscreen),
+#micro-def-modal.modal--stacked-all-food:not(.modal--fullscreen) {
   padding: 0.5rem;
 }
 
@@ -15882,7 +15926,8 @@ body.day-word-wrap-off .day__input {
 }
 
 #micro-sources-modal.modal--stacked,
-#longevity-sources-modal.modal--stacked {
+#longevity-sources-modal.modal--stacked,
+#all-food-sources-modal.modal--stacked {
   z-index: 120;
 }
 
@@ -15901,7 +15946,8 @@ body.day-word-wrap-off .day__input {
 
 /* "My food" opened from that nutrient details modal must sit above it. */
 #micro-sources-modal.modal--stacked,
-#longevity-sources-modal.modal--stacked {
+#longevity-sources-modal.modal--stacked,
+#all-food-sources-modal.modal--stacked {
   z-index: 150;
 }
 
@@ -15966,12 +16012,28 @@ body.day-word-wrap-off .day__input {
 }
 
 #micro-sources-modal.modal--stacked .modal__backdrop,
-#longevity-sources-modal.modal--stacked .modal__backdrop {
+#longevity-sources-modal.modal--stacked .modal__backdrop,
+#all-food-sources-modal.modal--stacked .modal__backdrop {
   background: rgba(26, 26, 26, 0.55);
 }
 
-#food-sources-modal.modal--under-def .modal__backdrop {
+#food-sources-modal.modal--under-def .modal__backdrop,
+#all-food-sources-modal.modal--under-def .modal__backdrop {
   background: rgba(26, 26, 26, 0.72);
+}
+
+#all-food-sources-modal .micro-sources-modal__name {
+  display: flex;
+  align-items: flex-start;
+}
+
+#all-food-sources-modal.all-food-sources-modal--detail .micro-sources-modal__toolbar,
+#all-food-sources-modal.all-food-sources-modal--detail #all-food-sources-toolbar {
+  display: none;
+}
+
+#all-food-sources-modal .food-sources-modal__table {
+  width: 100%;
 }
 
 .modal__header-tools {

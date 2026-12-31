@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrients — Week meals</title>
-  <link rel="stylesheet" href="styles.css?t=1796220022">
+  <link rel="stylesheet" href="styles.css?t=1798735200">
 </head>
 <body class="show-daily-intake-icons day-entry-guided">
   <svg class="app-icon-symbols" width="0" height="0" aria-hidden="true" focusable="false">
@@ -963,6 +963,12 @@
       </div>
       <div id="target-ref-popover" class="dashboard__target-ref-popover" role="tooltip" hidden>
         <div id="target-ref-popover-text" class="dashboard__target-ref-popover-text"></div>
+      </div>
+      <div id="sources-pct-missing-popover" class="dashboard__target-ref-popover sources-pct-missing-popover" role="dialog" aria-labelledby="sources-pct-missing-popover-text" hidden>
+        <p id="sources-pct-missing-popover-text" class="dashboard__target-ref-popover-copy"></p>
+        <p class="dashboard__target-ref-popover-copy">
+          <button type="button" class="sources-pct-missing-popover__settings" data-action="open-settings-from-pct-missing">Open Settings</button>
+        </p>
       </div>
       <div id="day-food-item-popover" class="day__food-popover" role="dialog" aria-label="Food nutrients" hidden>
         <div id="day-food-item-popover-body" class="day__food-popover-body"></div>
@@ -2874,6 +2880,14 @@
             </svg>
             <span>My Food</span>
           </button>
+          <button type="button" id="micro-def-all-food-btn" class="modal__tool-btn modal__tool-btn--icon" hidden aria-label="Show all food ranked by amount">
+            <svg class="modal__tool-btn-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+              <rect x="2" y="3" width="12" height="2" rx="0.5"></rect>
+              <rect x="2" y="7" width="9" height="2" rx="0.5"></rect>
+              <rect x="2" y="11" width="6" height="2" rx="0.5"></rect>
+            </svg>
+            <span>All Food</span>
+          </button>
           <button type="button" id="micro-def-fullscreen-toggle" class="modal__tool-btn" aria-pressed="false" aria-label="Read in full screen">Full screen</button>
         </div>
       </header>
@@ -3622,6 +3636,46 @@
       <footer id="longevity-sources-modal-footer" class="modal__footer modal__footer--split">
         <button type="button" id="longevity-sources-modal-done" class="modal__secondary">Done</button>
         <button type="button" id="longevity-sources-find-other" class="modal__done">Try other food</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="all-food-sources-modal" class="modal" hidden>
+    <div class="modal__backdrop" data-action="close-all-food-sources-modal"></div>
+    <div class="modal__panel modal__panel--wide" role="dialog" aria-modal="true" aria-labelledby="all-food-sources-modal-title">
+      <header class="modal__header modal__header--with-tools">
+        <div class="modal__header-text">
+          <h3 id="all-food-sources-modal-title" class="modal__title"></h3>
+          <p id="all-food-sources-modal-subtitle" class="modal__subtitle">All foods ranked by amount, most to least</p>
+        </div>
+        <div class="modal__header-tools">
+          <button type="button" id="all-food-sources-copy-food" class="food-sources-modal__copy-btn" data-food-sources-copy="" hidden aria-label="Copy food name" title="Copy food name">
+            <svg class="food-sources-modal__copy-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#icon-day-copy"></use></svg>
+            <span class="food-sources-modal__copy-label">Copy</span>
+          </button>
+        </div>
+      </header>
+      <div class="micro-sources-modal__toolbar" id="all-food-sources-toolbar">
+        <label class="micro-sources-modal__label" for="all-food-sources-filter">Find</label>
+        <input
+          type="search"
+          id="all-food-sources-filter"
+          class="micro-sources-modal__filter"
+          placeholder="Filter by food name"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button type="button" id="all-food-sources-pct-toggle" class="micro-sources-modal__pct-btn" aria-pressed="false" title="Showing amount. Click to show percent of daily value">Column: Amount</button>
+        <button type="button" id="all-food-sources-copy-buttons-toggle" class="analysis-nonstored-toggle food-sources-modal__copy-toggle" aria-pressed="true" title="Show or hide copy buttons">
+          <span class="analysis-nonstored-toggle__switch" aria-hidden="true"></span>
+          <span class="analysis-nonstored-toggle__label">Copy buttons</span>
+        </button>
+      </div>
+      <p id="all-food-sources-copy-status" class="food-sources-modal__copy-status" role="status" aria-live="polite"></p>
+      <div id="all-food-sources-body" class="micro-sources-modal__body"></div>
+      <footer id="all-food-sources-modal-footer" class="modal__footer">
+        <button type="button" id="all-food-sources-food-back" class="modal__secondary" data-action="return-to-all-food-list" hidden>← All Food</button>
+        <button type="button" id="all-food-sources-modal-done" class="modal__done">Done</button>
       </footer>
     </div>
   </div>
@@ -4376,7 +4430,7 @@
     </details>
   </div>
 
-  <script src="app.js?t=1796220022"></script>
+  <script src="app.js?t=1798735200"></script>
   <script
     src="harness-ai.js"
     defer

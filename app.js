@@ -493,6 +493,7 @@
   var microDefModalBackBtn = document.getElementById("micro-def-modal-back");
   var microDefModalDoneBtn = document.getElementById("micro-def-modal-done");
   var microDefModalSourcesBtn = document.getElementById("micro-def-sources-btn");
+  var microDefModalAllFoodBtn = document.getElementById("micro-def-all-food-btn");
   var microDefFullscreenToggleBtn = document.getElementById(
     "micro-def-fullscreen-toggle"
   );
@@ -1231,6 +1232,48 @@
   var longevitySourcesFindOtherBtn = document.getElementById(
     "longevity-sources-find-other"
   );
+  var allFoodSourcesModalEl = document.getElementById("all-food-sources-modal");
+  var allFoodSourcesModalTitleEl = document.getElementById(
+    "all-food-sources-modal-title"
+  );
+  var allFoodSourcesModalSubtitleEl = document.getElementById(
+    "all-food-sources-modal-subtitle"
+  );
+  var allFoodSourcesFilterEl = document.getElementById("all-food-sources-filter");
+  var allFoodSourcesPctToggleBtn = document.getElementById(
+    "all-food-sources-pct-toggle"
+  );
+  var allFoodSourcesBodyEl = document.getElementById("all-food-sources-body");
+  var allFoodSourcesModalDoneBtn = document.getElementById(
+    "all-food-sources-modal-done"
+  );
+  var allFoodSourcesCopyFoodBtn = document.getElementById(
+    "all-food-sources-copy-food"
+  );
+  var allFoodSourcesCopyButtonsToggle = document.getElementById(
+    "all-food-sources-copy-buttons-toggle"
+  );
+  var allFoodSourcesCopyStatusEl = document.getElementById(
+    "all-food-sources-copy-status"
+  );
+  var allFoodSourcesToolbarEl = document.getElementById("all-food-sources-toolbar");
+  var allFoodSourcesFoodBackBtn = document.getElementById(
+    "all-food-sources-food-back"
+  );
+  var allFoodSourcesModalFooterEl = document.getElementById(
+    "all-food-sources-modal-footer"
+  );
+  var activeAllFoodSourcesKey = null;
+  var activeAllFoodSourcesKind = "micro";
+  var activeAllFoodSourcesSort = { key: "amount", dir: "desc" };
+  var activeAllFoodSourcesFilter = "";
+  var activeAllFoodSourcesValueMode = "amount";
+  var allFoodSourcesStackedOnDef = false;
+  var allFoodSourcesCache = [];
+  var allFoodSourcesFoodDetail = null;
+  var allFoodSourcesShowCopyButtons = true;
+  var allFoodSourcesCopyStatusTimer = 0;
+  var allFoodSourcesUnderDef = null;
   var foodSourcesModalFooterEl = document.getElementById("food-sources-modal-footer");
   var foodSourcesFullscreenToggleBtn = document.getElementById(
     "food-sources-fullscreen-toggle"
@@ -7454,16 +7497,18 @@
         ".";
       displayList = displayList.slice(0, 80);
     }
+    var recurringPct = sourcesPctDisplay(
+      recurringFoodsKind === "longevity" ? "longevity" : "micro",
+      recurringFoodsKey
+    );
     recurringFoodsBodyEl.innerHTML = nutrientSourcesListHtml(
       displayList,
       recurringFoodsUnit,
       recurringFoodsSort,
       {
         mode: recurringFoodsValueMode,
-        dailyDv: sourcesDailyReference(
-          recurringFoodsKind === "longevity" ? "longevity" : "micro",
-          recurringFoodsKey
-        ),
+        dailyDv: recurringPct.dailyDv,
+        missingPct: recurringPct.missingPct,
         amountLabel: mine ? "Amount" : "Per serving",
         omitTotal: !mine,
       }
@@ -9891,7 +9936,9 @@
         microDefModalBackBtn.textContent =
           defModalReturnSources.kind === "food"
             ? foodSourcesDetailBackLabel(defModalReturnSources.foodDetail)
-            : "← My food";
+            : defModalReturnSources.kind === "allFood"
+              ? foodSourcesDetailBackLabel(defModalReturnSources.foodDetail)
+              : "← My food";
       }
     }
     if (microDefModalFooterEl) {
@@ -9917,9 +9964,16 @@
         "modal--stacked-food-sources",
         kind === "foodSources"
       );
+      microDefModalEl.classList.toggle(
+        "modal--stacked-all-food",
+        kind === "allFoodSources"
+      );
     }
     if (kind === "foodSources") {
       setFoodSourcesStackedOnDef(true);
+    }
+    if (kind === "allFoodSources") {
+      setAllFoodSourcesUnderDef(true);
     }
   }
 
@@ -10084,9 +10138,20 @@
     var target = defModalSourcesTarget();
     if (!target) {
       microDefModalSourcesBtn.hidden = true;
+      if (microDefModalAllFoodBtn) microDefModalAllFoodBtn.hidden = true;
       return;
     }
     microDefModalSourcesBtn.hidden = false;
+    if (microDefModalAllFoodBtn) {
+      microDefModalAllFoodBtn.hidden = false;
+      microDefModalAllFoodBtn.setAttribute("data-def-sources-modal", target.modal);
+      microDefModalAllFoodBtn.setAttribute("data-def-sources-key", target.key);
+      if (target.kind) {
+        microDefModalAllFoodBtn.setAttribute("data-def-sources-kind", target.kind);
+      } else {
+        microDefModalAllFoodBtn.removeAttribute("data-def-sources-kind");
+      }
+    }
     microDefModalSourcesBtn.setAttribute("data-def-sources-modal", target.modal);
     microDefModalSourcesBtn.setAttribute("data-def-sources-key", target.key);
     if (target.scope) {
@@ -10151,7 +10216,13 @@
     setDefModalReturnSources(null);
     setDefModalStackedForm(null);
     if (microDefModalSourcesBtn) microDefModalSourcesBtn.hidden = true;
+    if (microDefModalAllFoodBtn) microDefModalAllFoodBtn.hidden = true;
     updateBodyModalOpen();
+    if (returnTo.kind === "allFood") {
+      setAllFoodSourcesUnderDef(false);
+      restoreAllFoodSourcesFromDef(returnTo);
+      return;
+    }
     if (returnTo.kind === "food") {
       setFoodSourcesStackedOnDef(false);
       foodSourcesFoodDetail = returnTo.foodDetail || null;
@@ -10198,6 +10269,7 @@
     setDefModalReturnSources(null);
     setDefModalStackedForm(null);
     if (microDefModalSourcesBtn) microDefModalSourcesBtn.hidden = true;
+    if (microDefModalAllFoodBtn) microDefModalAllFoodBtn.hidden = true;
     updateBodyModalOpen();
     if (stackedForm === "micro" && microFormEl) {
       var microInput = microFormEl.querySelector(
@@ -10213,6 +10285,16 @@
       setFoodSourcesStackedOnDef(false);
       if (foodSourcesModalEl && !foodSourcesModalEl.hidden && foodSourcesModalDoneBtn) {
         foodSourcesModalDoneBtn.focus();
+      }
+    } else if (stackedForm === "allFoodSources") {
+      setAllFoodSourcesUnderDef(false);
+      restoreAllFoodUnderDef();
+      if (
+        allFoodSourcesModalEl &&
+        !allFoodSourcesModalEl.hidden &&
+        allFoodSourcesModalDoneBtn
+      ) {
+        allFoodSourcesModalDoneBtn.focus();
       }
     }
     if (microDefStackedOnRecurring) {
@@ -10299,6 +10381,9 @@
     if (microSourcesModalEl && !microSourcesModalEl.hidden) closeMicroSourcesModal();
     if (longevitySourcesModalEl && !longevitySourcesModalEl.hidden) {
       closeLongevitySourcesModal();
+    }
+    if (allFoodSourcesModalEl && !allFoodSourcesModalEl.hidden) {
+      closeAllFoodSourcesModal();
     }
     if (macroRankModalEl && !macroRankModalEl.hidden) closeMacroRankModal();
     if (foodSourcesModalEl && !foodSourcesModalEl.hidden) {
@@ -10432,6 +10517,18 @@
     return formatTargetPctNumber((amount / dailyDv) * 100);
   }
 
+  function sourcesPctOfDailyHtml(amount, dailyDv, missingPct) {
+    if (dailyDv) return escapeHtml(formatTargetPctNumber((amount / dailyDv) * 100));
+    if (missingPct) {
+      return (
+        '<button type="button" class="micro-sources-modal__pct-missing" data-sources-pct-missing="' +
+        escapeAttr(missingPct) +
+        '" aria-haspopup="dialog" aria-label="Percent of daily value needs more Settings information">—</button>'
+      );
+    }
+    return "—";
+  }
+
   function nutrientSourcesListHtml(list, unit, sort, display) {
     display = display || {};
     var showPct = display.mode === "pct";
@@ -10445,32 +10542,45 @@
       '<ol class="micro-sources-modal__list">';
     list.forEach(function (item, idx) {
       total += item.amount;
-      var perText = showPct
-        ? sourcesPctOfDailyText(item.perServing, dailyDv)
-        : fmtNum(item.perServing) + " " + unit;
-      var rowTotalText = showPct
-        ? sourcesPctOfDailyText(item.amount, dailyDv)
-        : fmtNum(item.amount) + " " + unit;
+      var missingPct = display.missingPct || "";
+      var perHtml = showPct
+        ? sourcesPctOfDailyHtml(item.perServing, dailyDv, missingPct)
+        : escapeHtml(fmtNum(item.perServing) + " " + unit);
+      var rowTotalHtml = showPct
+        ? sourcesPctOfDailyHtml(item.amount, dailyDv, missingPct)
+        : escapeHtml(fmtNum(item.amount) + " " + unit);
       var calcHtml;
       if (item.hits > 1) {
         calcHtml =
           '<span class="micro-sources-modal__calc">' +
           '<span class="micro-sources-modal__per">' +
-          escapeHtml(perText) +
+          perHtml +
           "</span>" +
           '<span class="micro-sources-modal__times">× ' +
           item.hits +
           "</span>" +
           '<span class="micro-sources-modal__eq">=</span>' +
           '<span class="micro-sources-modal__row-total">' +
-          escapeHtml(rowTotalText) +
+          rowTotalHtml +
           "</span></span>";
       } else {
         calcHtml =
           '<span class="micro-sources-modal__calc">' +
           '<span class="micro-sources-modal__row-total">' +
-          escapeHtml(rowTotalText) +
+          rowTotalHtml +
           "</span></span>";
+      }
+      var nameHtml = escapeHtml(item.name);
+      if (display.interactiveFoods) {
+        nameHtml =
+          '<div class="food-sources-modal__food-main">' +
+          '<button type="button" class="food-sources-modal__food-btn" data-all-food-sources-food="' +
+          escapeAttr(item.name) +
+          '">' +
+          escapeHtml(item.name) +
+          "</button>" +
+          foodSourcesCopyBtnHtml(item.name) +
+          "</div>";
       }
       html +=
         '<li class="micro-sources-modal__item">' +
@@ -10478,7 +10588,7 @@
         (item.rank != null ? item.rank : idx + 1) +
         "</span>" +
         '<span class="micro-sources-modal__name">' +
-        escapeHtml(item.name) +
+        nameHtml +
         "</span>" +
         calcHtml +
         "</li>";
@@ -11139,16 +11249,18 @@
     if (activeLongevitySourcesKind === "glycemicLoad") {
       html += glycemicLoadSourcesListHtml(displayList, activeLongevitySourcesSort);
     } else {
+      var longevityPct = sourcesPctDisplay(
+        activeLongevitySourcesKind,
+        activeLongevitySourcesKey
+      );
       html += nutrientSourcesListHtml(
         displayList,
         unit,
         activeLongevitySourcesSort,
         {
           mode: activeLongevitySourcesValueMode,
-          dailyDv: sourcesDailyReference(
-            activeLongevitySourcesKind,
-            activeLongevitySourcesKey
-          ),
+          dailyDv: longevityPct.dailyDv,
+          missingPct: longevityPct.missingPct,
         }
       );
     }
@@ -11235,6 +11347,541 @@
     if (stackedOnDef && microDefModalEl && !microDefModalEl.hidden) {
       focusMicroDefModal();
     }
+  }
+
+  function allFoodSourcesMeta(key, kind) {
+    if (kind === "glycemicLoad") {
+      return { label: "Glycemic load", unit: "GL", dvKind: "longevity", dvKey: "glycemicLoad" };
+    }
+    if (kind === "micro") {
+      var microField = microFieldByKey(key) || microDisplayFieldByKey(key);
+      if (!microField) return null;
+      return {
+        label: microField.label,
+        unit: microField.unit || "",
+        dvKind: "micro",
+        dvKey: key,
+      };
+    }
+    var longevityField = longevityFieldByKey(key);
+    if (longevityField) {
+      return {
+        label: longevityField.label,
+        unit: longevityField.unit || "",
+        dvKind: "longevity",
+        dvKey: key,
+      };
+    }
+    var fallbackMicro = microFieldByKey(key) || microDisplayFieldByKey(key);
+    if (fallbackMicro) {
+      return {
+        label: fallbackMicro.label,
+        unit: fallbackMicro.unit || "",
+        dvKind: "micro",
+        dvKey: key,
+      };
+    }
+    return {
+      label: longevityDefLabel(key) || key,
+      unit: "",
+      dvKind: "longevity",
+      dvKey: key,
+    };
+  }
+
+  function keywordDefinitionByNameKey(nameKey) {
+    var i;
+    for (i = 0; i < keywords.length; i++) {
+      if ((keywords[i].name || "").trim().toLowerCase() === nameKey) {
+        return keywords[i];
+      }
+    }
+    return null;
+  }
+
+  function allFoodSourcesAmount(kw, key, kind) {
+    if (!kw) return null;
+    if (kind === "glycemicLoad") {
+      var source = kw;
+      if (source.carbs == null || source.carbs === "") {
+        var named = keywordDefinitionByNameKey((kw.name || "").trim().toLowerCase());
+        if (named) source = named;
+      }
+      var gi = parseFloat(source.longevity && source.longevity.glycemicIndex);
+      var carbs = parseMacro(source.carbs);
+      if (isNaN(gi) || gi <= 0 || !carbs) return null;
+      return (gi * carbs) / 100;
+    }
+    return nutrientAmountFromKeyword(kw, key);
+  }
+
+  function rebuildAllFoodSourcesCache() {
+    allFoodSourcesCache = [];
+    if (!activeAllFoodSourcesKey) return;
+    var seen = {};
+    foodSourcesMatchCatalog().forEach(function (kw) {
+      var name = (kw.name || "").trim();
+      if (!name) return;
+      var nameKey = name.toLowerCase();
+      if (seen[nameKey]) return;
+      var amount = allFoodSourcesAmount(
+        kw,
+        activeAllFoodSourcesKey,
+        activeAllFoodSourcesKind
+      );
+      if (!(amount > 0)) return;
+      seen[nameKey] = true;
+      allFoodSourcesCache.push({
+        name: name,
+        amount: amount,
+        hits: 1,
+        perServing: amount,
+      });
+    });
+    allFoodSourcesCache.sort(function (a, b) {
+      return b.amount - a.amount;
+    });
+  }
+
+  function renderAllFoodSourcesBody() {
+    if (!allFoodSourcesBodyEl || !activeAllFoodSourcesKey) return;
+    var meta = allFoodSourcesMeta(activeAllFoodSourcesKey, activeAllFoodSourcesKind);
+    if (!meta) return;
+    if (allFoodSourcesModalTitleEl) {
+      allFoodSourcesModalTitleEl.textContent = meta.label + " — All Food";
+    }
+    if (allFoodSourcesModalSubtitleEl) {
+      allFoodSourcesModalSubtitleEl.textContent =
+        activeAllFoodSourcesValueMode === "pct"
+          ? "All foods ranked by % DV, most to least"
+          : "All foods ranked by amount, most to least";
+    }
+    if (allFoodSourcesFoodDetail) {
+      renderAllFoodSourcesFoodDetail();
+      return;
+    }
+    syncAllFoodSourcesChrome();
+    if (!allFoodSourcesCache.length) {
+      allFoodSourcesBodyEl.innerHTML =
+        '<p class="micro-sources-modal__empty">No foods with ' +
+        escapeHtml(meta.label) +
+        " amounts to rank.</p>";
+      return;
+    }
+    var displayList = prepareSourcesList(
+      allFoodSourcesCache,
+      activeAllFoodSourcesFilter,
+      activeAllFoodSourcesSort
+    );
+    if (!displayList.length) {
+      allFoodSourcesBodyEl.innerHTML = sourcesFilterEmptyHtml(activeAllFoodSourcesFilter);
+      return;
+    }
+    var allFoodPct = sourcesPctDisplay(meta.dvKind, meta.dvKey);
+    allFoodSourcesBodyEl.innerHTML = nutrientSourcesListHtml(
+      displayList,
+      meta.unit,
+      activeAllFoodSourcesSort,
+      {
+        mode: activeAllFoodSourcesValueMode,
+        dailyDv: allFoodPct.dailyDv,
+        missingPct: allFoodPct.missingPct,
+        amountLabel: "Per serving",
+        omitTotal: true,
+        interactiveFoods: true,
+      }
+    );
+    allFoodSourcesBodyEl.insertAdjacentHTML(
+      "beforeend",
+      '<p class="micro-sources-modal__total">' +
+        displayList.length +
+        " food" +
+        (displayList.length === 1 ? "" : "s") +
+        "</p>"
+    );
+  }
+
+  function syncAllFoodSourcesControls() {
+    if (allFoodSourcesFilterEl) {
+      allFoodSourcesFilterEl.value = activeAllFoodSourcesFilter;
+    }
+    syncSourcesPctToggle(allFoodSourcesPctToggleBtn, activeAllFoodSourcesValueMode);
+    setAllFoodSourcesShowCopyButtons(allFoodSourcesShowCopyButtons);
+  }
+
+  function setAllFoodSourcesShowCopyButtons(on) {
+    allFoodSourcesShowCopyButtons = !!on;
+    if (allFoodSourcesModalEl) {
+      allFoodSourcesModalEl.classList.toggle(
+        "food-sources-modal--hide-copy",
+        !allFoodSourcesShowCopyButtons
+      );
+    }
+    if (allFoodSourcesCopyButtonsToggle) {
+      allFoodSourcesCopyButtonsToggle.setAttribute(
+        "aria-pressed",
+        allFoodSourcesShowCopyButtons ? "true" : "false"
+      );
+    }
+    if (allFoodSourcesCopyFoodBtn && allFoodSourcesFoodDetail) {
+      allFoodSourcesCopyFoodBtn.hidden = !allFoodSourcesShowCopyButtons;
+    }
+  }
+
+  function clearAllFoodSourcesCopyStatus() {
+    if (allFoodSourcesCopyStatusTimer) {
+      window.clearTimeout(allFoodSourcesCopyStatusTimer);
+      allFoodSourcesCopyStatusTimer = 0;
+    }
+    if (allFoodSourcesCopyStatusEl) allFoodSourcesCopyStatusEl.textContent = "";
+  }
+
+  function showAllFoodSourcesCopyStatus(message) {
+    if (!allFoodSourcesCopyStatusEl) return;
+    allFoodSourcesCopyStatusEl.textContent = message;
+    if (allFoodSourcesCopyStatusTimer) {
+      window.clearTimeout(allFoodSourcesCopyStatusTimer);
+    }
+    allFoodSourcesCopyStatusTimer = window.setTimeout(
+      clearAllFoodSourcesCopyStatus,
+      2200
+    );
+  }
+
+  function copyAllFoodSourcesFoodName(foodName, btn) {
+    var text = String(foodName || "").trim();
+    if (!text) return;
+    function finish(ok) {
+      setFoodSourcesCopyBtnCopied(btn, !!ok);
+      showAllFoodSourcesCopyStatus(ok ? "Copied " + text : "Could not copy " + text);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      finish(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        finish(true);
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function syncAllFoodSourcesChrome() {
+    var detailOn = !!allFoodSourcesFoodDetail;
+    var meta = allFoodSourcesMeta(activeAllFoodSourcesKey, activeAllFoodSourcesKind);
+    if (allFoodSourcesModalEl) {
+      allFoodSourcesModalEl.classList.toggle("all-food-sources-modal--detail", detailOn);
+    }
+    if (allFoodSourcesToolbarEl) allFoodSourcesToolbarEl.hidden = detailOn;
+    if (allFoodSourcesFoodBackBtn) {
+      allFoodSourcesFoodBackBtn.hidden = !detailOn;
+    }
+    if (allFoodSourcesModalFooterEl) {
+      allFoodSourcesModalFooterEl.classList.toggle("modal__footer--split", detailOn);
+    }
+    if (allFoodSourcesCopyFoodBtn) {
+      allFoodSourcesCopyFoodBtn.hidden = !detailOn || !allFoodSourcesShowCopyButtons;
+      if (detailOn) {
+        allFoodSourcesCopyFoodBtn.setAttribute(
+          "data-food-sources-copy",
+          allFoodSourcesFoodDetail
+        );
+        allFoodSourcesCopyFoodBtn.setAttribute(
+          "aria-label",
+          "Copy " + allFoodSourcesFoodDetail
+        );
+      } else {
+        allFoodSourcesCopyFoodBtn.setAttribute("data-food-sources-copy", "");
+        allFoodSourcesCopyFoodBtn.setAttribute("aria-label", "Copy food name");
+      }
+    }
+    if (allFoodSourcesModalTitleEl) {
+      allFoodSourcesModalTitleEl.textContent = detailOn
+        ? allFoodSourcesFoodDetail
+        : (meta ? meta.label : "") + " — All Food";
+    }
+    if (allFoodSourcesModalSubtitleEl) {
+      allFoodSourcesModalSubtitleEl.textContent = detailOn
+        ? "1 serving · highest share of daily need first."
+        : activeAllFoodSourcesValueMode === "pct"
+          ? "All foods ranked by % DV, most to least"
+          : "All foods ranked by amount, most to least";
+    }
+  }
+
+  function renderAllFoodSourcesFoodDetail() {
+    if (!allFoodSourcesBodyEl) return;
+    syncAllFoodSourcesChrome();
+    var nutrients = foodSourcesNutrientRowsForFood(allFoodSourcesFoodDetail);
+    if (!nutrients.length) {
+      allFoodSourcesBodyEl.innerHTML =
+        '<p class="food-sources-modal__empty">No nutrient amounts stored for this food.</p>';
+      return;
+    }
+    var html =
+      '<table class="food-sources-modal__table food-sources-modal__table--nutrients">' +
+      "<thead><tr>" +
+      "<th scope=\"col\">Nutrient</th>" +
+      "<th scope=\"col\">% of daily need</th>" +
+      "<th scope=\"col\">Amount</th>" +
+      '<th scope="col" class="food-sources-modal__info-col"><span class="visually-hidden">About nutrient</span></th>' +
+      "</tr></thead><tbody>";
+    nutrients.forEach(function (row) {
+      var hasDef = foodSourcesNutrientHasDef(row.key);
+      html +=
+        "<tr>" +
+        "<td>" +
+        (hasDef
+          ? '<button type="button" class="food-sources-modal__nutrient-btn" data-food-sources-def="' +
+            escapeAttr(row.key) +
+            '">' +
+            escapeHtml(row.label) +
+            "</button>"
+          : escapeHtml(row.label)) +
+        "</td>" +
+        '<td class="food-sources-modal__pct">' +
+        escapeHtml(row.pctText) +
+        "</td>" +
+        '<td class="food-sources-modal__amount">' +
+        escapeHtml(fmtFoodSourcesAmount(row.amount)) +
+        (row.unit ? " " + escapeHtml(row.unit) : "") +
+        "</td>" +
+        '<td class="food-sources-modal__info-col">' +
+        foodSourcesDefIconHtml(row.key, row.label) +
+        "</td></tr>";
+    });
+    html +=
+      "</tbody></table>" +
+      '<p class="food-sources-modal__count">' +
+      nutrients.length +
+      " nutrient" +
+      (nutrients.length === 1 ? "" : "s") +
+      "</p>";
+    allFoodSourcesBodyEl.innerHTML = html;
+  }
+
+  function openAllFoodSourcesFoodDetail(foodName) {
+    var name = String(foodName || "").trim();
+    if (!name) return;
+    allFoodSourcesFoodDetail = name;
+    if (foodSourcesSampleCatalog) {
+      renderAllFoodSourcesBody();
+      return;
+    }
+    ensureFoodSourcesSampleCatalog(function () {
+      if (allFoodSourcesFoodDetail === name) renderAllFoodSourcesBody();
+    });
+  }
+
+  function closeAllFoodSourcesFoodDetail() {
+    allFoodSourcesFoodDetail = null;
+    renderAllFoodSourcesBody();
+    if (allFoodSourcesFilterEl) allFoodSourcesFilterEl.focus();
+  }
+
+  function allFoodSourcesReturnState() {
+    return {
+      kind: "allFood",
+      key: activeAllFoodSourcesKey,
+      sourcesKind: activeAllFoodSourcesKind,
+      filter: activeAllFoodSourcesFilter,
+      sort: {
+        key: activeAllFoodSourcesSort.key,
+        dir: activeAllFoodSourcesSort.dir,
+      },
+      valueMode: activeAllFoodSourcesValueMode,
+      foodDetail: allFoodSourcesFoodDetail,
+      stackedOnDef: allFoodSourcesStackedOnDef,
+      underDef: allFoodSourcesUnderDef,
+    };
+  }
+
+  function openAllFoodSourcesNutrientDef(key) {
+    if (!key || !allFoodSourcesModalEl || allFoodSourcesModalEl.hidden) return;
+    if (!foodSourcesNutrientHasDef(key)) return;
+    if (allFoodSourcesStackedOnDef && microDefModalEl && !microDefModalEl.hidden) {
+      allFoodSourcesUnderDef = {
+        microKey: activeMicroDefKey,
+        longevityKey: activeLongevityDefKey,
+      };
+      microDefModalEl.hidden = true;
+    }
+    var returnTo = allFoodSourcesReturnState();
+    if (microDisplayFieldByKey(key)) {
+      openMicroDefModal(key, returnTo, "allFoodSources");
+    } else {
+      openLongevityDefModal(key, returnTo, "allFoodSources");
+    }
+  }
+
+  function setAllFoodSourcesUnderDef(on) {
+    if (allFoodSourcesModalEl) {
+      allFoodSourcesModalEl.classList.toggle("modal--under-def", !!on);
+    }
+  }
+
+  function restoreAllFoodUnderDef() {
+    if (!allFoodSourcesUnderDef) return;
+    var under = allFoodSourcesUnderDef;
+    allFoodSourcesUnderDef = null;
+    if (under.microKey) {
+      openMicroDefModal(under.microKey);
+    } else if (under.longevityKey) {
+      openLongevityDefModal(under.longevityKey);
+    }
+    if (allFoodSourcesModalEl) {
+      allFoodSourcesModalEl.hidden = false;
+      setAllFoodSourcesStackedOnDef(true);
+    }
+  }
+
+  function restoreAllFoodSourcesFromDef(returnTo) {
+    if (!returnTo) return;
+    activeAllFoodSourcesKey = returnTo.key;
+    activeAllFoodSourcesKind = returnTo.sourcesKind || "micro";
+    activeAllFoodSourcesFilter = returnTo.filter || "";
+    activeAllFoodSourcesSort =
+      returnTo.sort && returnTo.sort.key
+        ? { key: returnTo.sort.key, dir: returnTo.sort.dir }
+        : defaultSourcesSortForKey("amount");
+    activeAllFoodSourcesValueMode = returnTo.valueMode === "pct" ? "pct" : "amount";
+    allFoodSourcesFoodDetail = returnTo.foodDetail || null;
+    setAllFoodSourcesStackedOnDef(!!returnTo.stackedOnDef);
+    if (returnTo.underDef) {
+      allFoodSourcesUnderDef = returnTo.underDef;
+      restoreAllFoodUnderDef();
+    }
+    syncAllFoodSourcesControls();
+    if (allFoodSourcesModalEl) allFoodSourcesModalEl.hidden = false;
+    if (allFoodSourcesCache.length) {
+      renderAllFoodSourcesBody();
+    } else {
+      ensureFoodSourcesSampleCatalog(function () {
+        if (!activeAllFoodSourcesKey || !allFoodSourcesModalEl || allFoodSourcesModalEl.hidden) {
+          return;
+        }
+        rebuildAllFoodSourcesCache();
+        renderAllFoodSourcesBody();
+      });
+    }
+    updateBodyModalOpen();
+    if (allFoodSourcesFoodDetail && allFoodSourcesFoodBackBtn) {
+      allFoodSourcesFoodBackBtn.focus();
+    } else if (allFoodSourcesModalDoneBtn) {
+      allFoodSourcesModalDoneBtn.focus();
+    }
+  }
+
+  function setAllFoodSourcesStackedOnDef(on) {
+    allFoodSourcesStackedOnDef = !!on;
+    if (allFoodSourcesModalEl) {
+      allFoodSourcesModalEl.classList.toggle("modal--stacked", !!on);
+    }
+  }
+
+  function openAllFoodSourcesModal(nutrientKey, kind, stackOnDef) {
+    if (!allFoodSourcesModalEl || !nutrientKey) return;
+    var resolvedKind = kind || "micro";
+    var meta = allFoodSourcesMeta(nutrientKey, resolvedKind);
+    if (!meta) return;
+
+    closeOtherModalsForSources({
+      keepDefModal: !!stackOnDef,
+      keepFormModals: !!stackOnDef && !!defModalStackedForm,
+    });
+    activeAllFoodSourcesKey = nutrientKey;
+    activeAllFoodSourcesKind = resolvedKind;
+    activeAllFoodSourcesSort = defaultSourcesSortForKey("amount");
+    activeAllFoodSourcesFilter = "";
+    activeAllFoodSourcesValueMode = "amount";
+    allFoodSourcesCache = [];
+    allFoodSourcesFoodDetail = null;
+    allFoodSourcesUnderDef = null;
+    clearAllFoodSourcesCopyStatus();
+    syncAllFoodSourcesControls();
+    setAllFoodSourcesStackedOnDef(!!stackOnDef);
+    syncAllFoodSourcesChrome();
+    if (allFoodSourcesModalTitleEl) {
+      allFoodSourcesModalTitleEl.textContent = meta.label + " — All Food";
+    }
+    if (allFoodSourcesBodyEl) {
+      allFoodSourcesBodyEl.innerHTML =
+        '<p class="micro-sources-modal__empty">Loading foods…</p>';
+    }
+    allFoodSourcesModalEl.hidden = false;
+    updateBodyModalOpen();
+    ensureFoodSourcesSampleCatalog(function () {
+      if (!activeAllFoodSourcesKey || allFoodSourcesModalEl.hidden) return;
+      rebuildAllFoodSourcesCache();
+      renderAllFoodSourcesBody();
+    });
+    if (allFoodSourcesFilterEl) allFoodSourcesFilterEl.focus();
+  }
+
+  function closeAllFoodSourcesModal() {
+    if (!allFoodSourcesModalEl) return;
+    var stackedOnDef = allFoodSourcesStackedOnDef;
+    activeAllFoodSourcesKey = null;
+    activeAllFoodSourcesKind = "micro";
+    activeAllFoodSourcesSort = defaultSourcesSortForKey("amount");
+    activeAllFoodSourcesFilter = "";
+    activeAllFoodSourcesValueMode = "amount";
+    allFoodSourcesCache = [];
+    allFoodSourcesFoodDetail = null;
+    allFoodSourcesUnderDef = null;
+    clearAllFoodSourcesCopyStatus();
+    syncAllFoodSourcesControls();
+    allFoodSourcesModalEl.hidden = true;
+    allFoodSourcesModalEl.classList.remove("all-food-sources-modal--detail");
+    setAllFoodSourcesStackedOnDef(false);
+    setAllFoodSourcesUnderDef(false);
+    updateBodyModalOpen();
+    if (stackedOnDef && microDefModalEl && !microDefModalEl.hidden) {
+      if (microDefModalAllFoodBtn && !microDefModalAllFoodBtn.hidden) {
+        microDefModalAllFoodBtn.focus();
+      } else {
+        focusMicroDefModal();
+      }
+    }
+  }
+
+  function openAllFoodFromDefModal() {
+    if (!microDefModalAllFoodBtn || microDefModalAllFoodBtn.hidden) return;
+    var key = microDefModalAllFoodBtn.getAttribute("data-def-sources-key");
+    var modal = microDefModalAllFoodBtn.getAttribute("data-def-sources-modal");
+    if (!key) return;
+    var kind =
+      modal === "micro"
+        ? "micro"
+        : microDefModalAllFoodBtn.getAttribute("data-def-sources-kind") || "longevity";
+    openAllFoodSourcesModal(key, kind, true);
+  }
+
+  function handleAllFoodSourcesClick(e) {
+    var btn = e.target.closest("[data-all-food-sources]");
+    if (!btn) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    openAllFoodSourcesModal(
+      btn.getAttribute("data-all-food-sources"),
+      btn.getAttribute("data-all-food-sources-kind") || "micro"
+    );
+    return true;
   }
 
   function foodSourcesNutrientMeta(key) {
@@ -12651,6 +13298,7 @@
     setDefModalReturnSources(null);
     setDefModalStackedForm(null);
     if (microDefModalSourcesBtn) microDefModalSourcesBtn.hidden = true;
+    if (microDefModalAllFoodBtn) microDefModalAllFoodBtn.hidden = true;
     setFoodSourcesStackedOnDef(false);
 
     activeFoodSourcesFilter = foodFilter;
@@ -12774,6 +13422,22 @@
     restoreMyFoodSourcesModal(state);
   }
 
+  function allFoodSourcesIconHtml(nutrientKey, kind) {
+    if (!nutrientKey) return "";
+    return (
+      '<button type="button" class="dashboard__micro-sources-btn" data-all-food-sources="' +
+      escapeAttr(nutrientKey) +
+      '" data-all-food-sources-kind="' +
+      escapeAttr(kind || "micro") +
+      '" aria-label="Show all food ranked by amount" title="All Food">' +
+      '<svg class="dashboard__micro-sources-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
+      '<rect x="2" y="3" width="12" height="2" rx="0.5"></rect>' +
+      '<rect x="2" y="7" width="9" height="2" rx="0.5"></rect>' +
+      '<rect x="2" y="11" width="6" height="2" rx="0.5"></rect>' +
+      "</svg></button>"
+    );
+  }
+
   function longevitySourcesIconHtml(nutrientKey, kind, defaultDayId) {
     var dayAttr = defaultDayId
       ? ' data-longevity-sources-day="' + escapeAttr(defaultDayId) + '"'
@@ -12790,7 +13454,8 @@
       '<rect x="1" y="8" width="3" height="7" rx="0.5"></rect>' +
       '<rect x="6.5" y="4" width="3" height="11" rx="0.5"></rect>' +
       '<rect x="12" y="1" width="3" height="14" rx="0.5"></rect>' +
-      "</svg></button>"
+      "</svg></button>" +
+      allFoodSourcesIconHtml(nutrientKey, kind)
     );
   }
 
@@ -12863,9 +13528,11 @@
       return;
     }
 
+    var microPct = sourcesPctDisplay("micro", activeMicroSourcesKey);
     html += nutrientSourcesListHtml(displayList, field.unit, activeMicroSourcesSort, {
       mode: activeMicroSourcesValueMode,
-      dailyDv: sourcesDailyReference("micro", activeMicroSourcesKey),
+      dailyDv: microPct.dailyDv,
+      missingPct: microPct.missingPct,
     });
     microSourcesBodyEl.innerHTML = html;
   }
@@ -12939,7 +13606,8 @@
       '<rect x="1" y="8" width="3" height="7" rx="0.5"></rect>' +
       '<rect x="6.5" y="4" width="3" height="11" rx="0.5"></rect>' +
       '<rect x="12" y="1" width="3" height="14" rx="0.5"></rect>' +
-      "</svg></button>"
+      "</svg></button>" +
+      allFoodSourcesIconHtml(microKey, "micro")
     );
   }
 
@@ -15394,6 +16062,7 @@
       (microDefModalEl && !microDefModalEl.hidden) ||
       (microSourcesModalEl && !microSourcesModalEl.hidden) ||
       (longevitySourcesModalEl && !longevitySourcesModalEl.hidden) ||
+      (allFoodSourcesModalEl && !allFoodSourcesModalEl.hidden) ||
       (macroRankModalEl && !macroRankModalEl.hidden) ||
       (foodSourcesModalEl && !foodSourcesModalEl.hidden) ||
       (phosphorusBinderModalEl && !phosphorusBinderModalEl.hidden) ||
@@ -16293,6 +16962,9 @@
     if (longevitySourcesModalEl && !longevitySourcesModalEl.hidden) {
       closeLongevitySourcesModal();
     }
+    if (allFoodSourcesModalEl && !allFoodSourcesModalEl.hidden) {
+      closeAllFoodSourcesModal();
+    }
     if (foodSourcesModalEl && !foodSourcesModalEl.hidden) closeFoodSourcesModal();
 
     activeMacroRankDayId = dayId;
@@ -16427,10 +17099,104 @@
   }
 
   function sourcesDailyReference(kind, key) {
-    if (kind === "micro") return dailyDv(key) || iomBwMinDaily(key) || 0;
+    if (kind === "micro") {
+      var dv = dailyDv(key);
+      if (dv) return dv;
+      if (iomBwMinMgPerKg(key)) return iomBwMinDaily(key) || 0;
+      var studyMin = studyMinMicroRef(key);
+      if (studyMin) return studyMin.amount;
+      var studyMax = studyMaxMicroRef(key);
+      if (studyMax) return studyMax.amount;
+      return 0;
+    }
     if (kind === "macro" && key === "protein") return dailyProteinTargetG() || 0;
     if (kind === "longevity") return dailyLongevityDv(key) || 0;
     return 0;
+  }
+
+  function sourcesDailyReferenceMissing(kind, key) {
+    if (kind !== "micro" || !key) return "";
+    if (dailyDv(key)) return "";
+    if (iomBwMinMgPerKg(key) && !getBodyWeightKg()) return "weight";
+    return "";
+  }
+
+  function sourcesPctDisplay(kind, key) {
+    return {
+      dailyDv: sourcesDailyReference(kind, key),
+      missingPct: sourcesDailyReferenceMissing(kind, key),
+    };
+  }
+
+  var sourcesPctMissingPopoverEl = document.getElementById(
+    "sources-pct-missing-popover"
+  );
+  var sourcesPctMissingPopoverTextEl = document.getElementById(
+    "sources-pct-missing-popover-text"
+  );
+  var sourcesPctMissingPopoverAnchor = null;
+
+  function hideSourcesPctMissingPopover() {
+    if (!sourcesPctMissingPopoverEl) return;
+    sourcesPctMissingPopoverEl.hidden = true;
+    sourcesPctMissingPopoverAnchor = null;
+  }
+
+  function sourcesPctMissingMessage(reason) {
+    if (reason === "weight") {
+      return "Percent of daily value for this nutrient uses an IOM body-weight minimum. Set your body weight in Settings to calculate it.";
+    }
+    return "Percent of daily value needs more information in Settings.";
+  }
+
+  function positionSourcesPctMissingPopover(anchor) {
+    if (!sourcesPctMissingPopoverEl || !anchor) return;
+    var rect = anchor.getBoundingClientRect();
+    var pop = sourcesPctMissingPopoverEl;
+    var width = pop.offsetWidth || 240;
+    var height = pop.offsetHeight || 80;
+    var left = Math.min(
+      Math.max(8, rect.left),
+      window.innerWidth - width - 8
+    );
+    var top = rect.bottom + 6;
+    if (top + height > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - height - 6);
+    }
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
+  function showSourcesPctMissingPopover(anchor) {
+    if (!sourcesPctMissingPopoverEl || !anchor) return;
+    var reason = anchor.getAttribute("data-sources-pct-missing") || "";
+    if (sourcesPctMissingPopoverTextEl) {
+      sourcesPctMissingPopoverTextEl.textContent = sourcesPctMissingMessage(reason);
+    }
+    sourcesPctMissingPopoverEl.hidden = false;
+    sourcesPctMissingPopoverAnchor = anchor;
+    positionSourcesPctMissingPopover(anchor);
+  }
+
+  function refreshOpenSourcesPctViews() {
+    if (allFoodSourcesModalEl && !allFoodSourcesModalEl.hidden) {
+      renderAllFoodSourcesBody();
+    }
+    if (microSourcesModalEl && !microSourcesModalEl.hidden) {
+      renderMicroSourcesBody();
+    }
+    if (longevitySourcesModalEl && !longevitySourcesModalEl.hidden) {
+      renderLongevitySourcesBody();
+    }
+    if (recurringFoodsModalEl && !recurringFoodsModalEl.hidden) {
+      renderRecurringFoodsModal();
+    }
+  }
+
+  function openSettingsFromPctMissing() {
+    hideSourcesPctMissingPopover();
+    openSettingsModal();
+    if (settingsModalEl) settingsModalEl.classList.add("modal--over-sources");
   }
 
   function syncSourcesPctToggle(btn, mode) {
@@ -30891,7 +31657,9 @@
     readSettingsMacroSplitFromInput();
     readSettingsWeightFromInput();
     settingsModalEl.hidden = true;
+    settingsModalEl.classList.remove("modal--over-sources");
     updateBodyModalOpen();
+    refreshOpenSourcesPctViews();
     renderDashboard();
     if (microRequirementsOpen) {
       renderMicroRequirements();
@@ -49115,6 +49883,20 @@
         nonStoredHelp.setAttribute("aria-expanded", expanded ? "false" : "true");
         return;
       }
+      var allFoodSourcesBtn = e.target.closest("[data-all-food-sources]");
+      if (
+        allFoodSourcesBtn &&
+        longevityAnalysisReportEl &&
+        longevityAnalysisReportEl.contains(allFoodSourcesBtn)
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        openAllFoodSourcesModal(
+          allFoodSourcesBtn.getAttribute("data-all-food-sources"),
+          allFoodSourcesBtn.getAttribute("data-all-food-sources-kind") || "micro"
+        );
+        return;
+      }
       var longevitySourcesBtn = e.target.closest("[data-longevity-sources]");
       if (
         longevitySourcesBtn &&
@@ -50079,6 +50861,26 @@
     }
     if (macroRankModalEl && !macroRankModalEl.hidden) {
       closeMacroRankModal();
+      return;
+    }
+    if (sourcesPctMissingPopoverEl && !sourcesPctMissingPopoverEl.hidden) {
+      hideSourcesPctMissingPopover();
+      return;
+    }
+    if (
+      microDefModalEl &&
+      !microDefModalEl.hidden &&
+      defModalStackedForm === "allFoodSources"
+    ) {
+      closeMicroDefModal();
+      return;
+    }
+    if (allFoodSourcesModalEl && !allFoodSourcesModalEl.hidden) {
+      if (allFoodSourcesFoodDetail) {
+        closeAllFoodSourcesFoodDetail();
+        return;
+      }
+      closeAllFoodSourcesModal();
       return;
     }
     if (microSourcesModalEl && !microSourcesModalEl.hidden) {
@@ -52486,6 +53288,7 @@
   function handleMicroDefClick(e) {
     if (e.target.closest("[data-micro-sources]")) return;
     if (e.target.closest("[data-longevity-sources]")) return;
+    if (e.target.closest("[data-all-food-sources]")) return;
     if (e.target.closest("[data-micro-daily-intake]")) return;
     if (e.target.closest("[data-micro-acute]")) return;
     if (e.target.closest(".dashboard__target-ref")) return;
@@ -52503,6 +53306,7 @@
   function handleMicroPanelSourcesClick(e) {
     if (handleMicroDailyIntakeClick(e)) return;
     if (handleMicroAcuteToxicityClick(e)) return;
+    if (handleAllFoodSourcesClick(e)) return;
     var longevityBtn = e.target.closest("[data-longevity-sources]");
     if (longevityBtn) {
       e.preventDefault();
@@ -52575,6 +53379,7 @@
     dashboardLongevityContentEl.addEventListener("click", function (e) {
       if (handleMicroDailyIntakeClick(e)) return;
       if (handleMicroAcuteToxicityClick(e)) return;
+      if (handleAllFoodSourcesClick(e)) return;
       if (e.target.closest('[data-action="open-phosphorus-binder-modal"]')) {
         openPhosphorusBinderModal();
         return;
@@ -52878,6 +53683,118 @@
     microDefModalSourcesBtn.addEventListener("click", function (e) {
       e.preventDefault();
       openSourcesFromDefModal();
+    });
+  }
+
+  if (microDefModalAllFoodBtn) {
+    microDefModalAllFoodBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      openAllFoodFromDefModal();
+    });
+  }
+
+  if (allFoodSourcesModalDoneBtn) {
+    allFoodSourcesModalDoneBtn.addEventListener("click", closeAllFoodSourcesModal);
+  }
+
+  if (allFoodSourcesPctToggleBtn) {
+    allFoodSourcesPctToggleBtn.addEventListener("click", function () {
+      activeAllFoodSourcesValueMode =
+        activeAllFoodSourcesValueMode === "pct" ? "amount" : "pct";
+      syncSourcesPctToggle(allFoodSourcesPctToggleBtn, activeAllFoodSourcesValueMode);
+      renderAllFoodSourcesBody();
+    });
+  }
+
+  if (allFoodSourcesFilterEl) {
+    allFoodSourcesFilterEl.addEventListener("input", function () {
+      activeAllFoodSourcesFilter = allFoodSourcesFilterEl.value || "";
+      renderAllFoodSourcesBody();
+    });
+  }
+
+    if (allFoodSourcesCopyButtonsToggle) {
+    allFoodSourcesCopyButtonsToggle.addEventListener("click", function () {
+      setAllFoodSourcesShowCopyButtons(!allFoodSourcesShowCopyButtons);
+    });
+  }
+
+  if (allFoodSourcesFoodBackBtn) {
+    allFoodSourcesFoodBackBtn.addEventListener("click", closeAllFoodSourcesFoodDetail);
+  }
+
+  document.addEventListener("click", function (e) {
+    var missingBtn = e.target.closest("[data-sources-pct-missing]");
+    if (missingBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (
+        sourcesPctMissingPopoverAnchor === missingBtn &&
+        sourcesPctMissingPopoverEl &&
+        !sourcesPctMissingPopoverEl.hidden
+      ) {
+        hideSourcesPctMissingPopover();
+        return;
+      }
+      showSourcesPctMissingPopover(missingBtn);
+      return;
+    }
+    if (e.target.closest('[data-action="open-settings-from-pct-missing"]')) {
+      e.preventDefault();
+      openSettingsFromPctMissing();
+      return;
+    }
+    if (
+      sourcesPctMissingPopoverEl &&
+      !sourcesPctMissingPopoverEl.hidden &&
+      !e.target.closest("#sources-pct-missing-popover")
+    ) {
+      hideSourcesPctMissingPopover();
+    }
+  });
+
+  if (allFoodSourcesModalEl) {
+    allFoodSourcesModalEl.addEventListener("click", function (e) {
+      if (e.target.closest('[data-action="close-all-food-sources-modal"]')) {
+        closeAllFoodSourcesModal();
+        return;
+      }
+      if (e.target.closest('[data-action="return-to-all-food-list"]')) {
+        closeAllFoodSourcesFoodDetail();
+        return;
+      }
+      var sortBtn = e.target.closest("[data-sources-sort]");
+      if (sortBtn && allFoodSourcesModalEl.contains(sortBtn)) {
+        activeAllFoodSourcesSort = nextSourcesSort(
+          activeAllFoodSourcesSort,
+          sortBtn.getAttribute("data-sources-sort")
+        );
+        renderAllFoodSourcesBody();
+        return;
+      }
+      var copyBtn = e.target.closest("[data-food-sources-copy]");
+      if (copyBtn && allFoodSourcesModalEl.contains(copyBtn)) {
+        e.preventDefault();
+        copyAllFoodSourcesFoodName(
+          copyBtn.getAttribute("data-food-sources-copy"),
+          copyBtn
+        );
+        return;
+      }
+      var foodBtn = e.target.closest("[data-all-food-sources-food]");
+      if (foodBtn && allFoodSourcesModalEl.contains(foodBtn)) {
+        if (foodSourcesFoodNameHasSelection(foodBtn)) return;
+        e.preventDefault();
+        openAllFoodSourcesFoodDetail(
+          foodBtn.getAttribute("data-all-food-sources-food")
+        );
+        return;
+      }
+      var defBtn = e.target.closest("[data-food-sources-def]");
+      if (defBtn && allFoodSourcesModalEl.contains(defBtn)) {
+        e.preventDefault();
+        openAllFoodSourcesNutrientDef(defBtn.getAttribute("data-food-sources-def"));
+      }
     });
   }
 
