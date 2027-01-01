@@ -271,7 +271,12 @@
     {
       "id": "recipes",
       "label": "Recipes",
-      "patterns": ["^Recipe\\s*-"]
+      "patterns": ["^Recipe\\s*-"],
+      "sourcePatterns": ["^Recipes app id "],
+      "notesPatterns": [
+        "^(?:Recipe|Restaurant-style dish|Packaged food) from the Recipes app \\(id ",
+        "^Added from the Recipes app(?: |[.]|$)"
+      ]
     },
     {
       "id": "beansTofu",

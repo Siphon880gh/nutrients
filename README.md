@@ -156,7 +156,7 @@ Use qa skill that's found locally and make sure the food definitions have Mangan
 
 ## Categorize Food Definitions Tool
 
-Use `.agents/skills/categorize-food-definitions.json` to find food names that match no category in `definitions-food-categories.json`, then assign them to an existing category (extend patterns) or a new category.
+Use `.agents/skills/categorize-food-definitions.json` to find food names that match no category in `definitions-food-categories.json`, then assign them to an existing category (extend patterns) or a new category. Categories can also define `sourcePatterns` (and `notesPatterns` for foods without a source); the Recipes category uses these to collect Recipes-app foods without adding a prefix to their names.
 
 Helper: `node scripts/list-uncategorized-foods.js [--json] [foods.json]`
 

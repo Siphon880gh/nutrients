@@ -67,7 +67,7 @@ refreshAll()           → highlights + dashboard (macros, micros, longevity)
 - Row actions use `data-action`: `up` | `down` | `delete` | `micros` | `longevity` | `import` | `position` (move-to-position modal).
 - After building rows: toggles `#keywords-empty` (no foods at all), `#keywords-filter-empty` + hides `#keywords-table` (filtered to zero), then `updateKeywordReorderUi` / `updateKeywordCaloriesUi` / `updateKeywordsPaginationUi`.
 
-**Search / category / pagination** — the toolbar `#keywords-search` (+ `#keywords-search-clear`) sets `keywordsFilterQuery` via `setKeywordsFilterQuery` (case-insensitive substring on name; resets to page 0). **Categories** (`#keywords-category-open` → `#keywords-category-modal`) sets `keywordsCategoryFilter` via `setKeywordsCategoryFilter` from `definitions-food-categories.json` (first matching regex pattern wins; sentinel `__uncategorized__` for unmatched names). Active category shows `#keywords-category-chip` with clear (×); modal Clear filter / chip clear exits category filter view. Modal lists each category with a count; **Uncategorized** shows its count (click reveal expands the unmatched food names; **Filter** applies the uncategorized view). `#keywords-page-size` (10/25/50/100/All) persists to settings `keywordsPageSize`; First/Prev/Next/Last (`#keywords-page-*`) call `goKeywordsPage`. `keywordsFilteredIndices` maps visible rows back to real `keywords[]` indices, so editing/import/position operations always use the true index.
+**Search / category / pagination** — the toolbar `#keywords-search` (+ `#keywords-search-clear`) sets `keywordsFilterQuery` via `setKeywordsFilterQuery` (case-insensitive substring on name; resets to page 0). **Categories** (`#keywords-category-open` → `#keywords-category-modal`) sets `keywordsCategoryFilter` via `setKeywordsCategoryFilter` from `definitions-food-categories.json` (matching `sourcePatterns` first, then first matching name regex wins; sentinel `__uncategorized__` for unmatched names). Active category shows `#keywords-category-chip` with clear (×); modal Clear filter / chip clear exits category filter view. Modal lists each category with a count; **Uncategorized** shows its count (click reveal expands the unmatched food names; **Filter** applies the uncategorized view). `#keywords-page-size` (10/25/50/100/All) persists to settings `keywordsPageSize`; First/Prev/Next/Last (`#keywords-page-*`) call `goKeywordsPage`. `keywordsFilteredIndices` maps visible rows back to real `keywords[]` indices, so editing/import/position operations always use the true index.
 
 **Sort A–Z** — `sortKeywordsAlphabetically` (bound to `#sort-foods-alphabetically` and `#sort-foods-alphabetically-top`): `syncAllFieldsFromDom` first (don’t lose in-progress edits), sort by lowercased trimmed name (blanks last), reset to page 0, save + re-render.
 
@@ -291,7 +291,11 @@ Fetched at boot by `loadFoodCategoriesDefinitions` (parallel with micro/longevit
 |-------|------|
 | `id` | Stable filter key stored in `keywordsCategoryFilter` |
 | `label` | Shown in the modal list and active chip |
-| `patterns` | Case-insensitive regex strings; **first matching category wins** |
+| `patterns` | Case-insensitive regex strings matched against the food name; **first matching category wins** |
+| `sourcePatterns` | Optional case-insensitive regex strings matched against the food's `source` field. Checked before any name patterns |
+| `notesPatterns` | Optional case-insensitive regex strings matched against `notes`, only when the food has no source. Checked before any name patterns |
+
+The **Recipes** category uses `sourcePatterns` `^Recipes app id ` and does not add a prefix to food names; its old `^Recipe` name pattern remains only for older saved names. Saved and imported foods in the app do not keep `source`, so built-in foods (including edited ones) use the source of the original definition, and other foods fall back to the provenance sentence in their notes. In the food-definitions table, foods in this category show a small muted "recipe" tag with the tooltip "From Recipes app".
 
 Foods that match no pattern are **Uncategorized** (filter sentinel `KEYWORDS_CATEGORY_UNCATEGORIZED` / `__uncategorized__`). Modal shows the uncategorized count; reveal expands names; Filter applies that view.
 

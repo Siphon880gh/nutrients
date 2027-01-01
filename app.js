@@ -9153,8 +9153,16 @@
           /* skip invalid pattern */
         }
       }
-      if (!patterns.length) continue;
-      out.push({ id: id, label: label, patterns: patterns });
+      var sourcePatterns = compileCategoryPatterns(raw.sourcePatterns);
+      var notesPatterns = compileCategoryPatterns(raw.notesPatterns);
+      if (!patterns.length && !sourcePatterns.length && !notesPatterns.length) continue;
+      out.push({
+        id: id,
+        label: label,
+        patterns: patterns,
+        sourcePatterns: sourcePatterns,
+        notesPatterns: notesPatterns,
+      });
     }
     return out;
   }
@@ -9186,6 +9194,69 @@
     return null;
   }
 
+  function compileCategoryPatterns(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (pattern) {
+      var text = pattern != null ? String(pattern) : "";
+      if (!text) return;
+      try {
+        out.push(new RegExp(text, "i"));
+      } catch (e) {
+        /* skip invalid pattern */
+      }
+    });
+    return out;
+  }
+
+  // Saved and imported keyword objects drop the food's "source" field.
+  // Built-in foods get it back from the original definition by their original name.
+  var builtinSourceItems = null;
+  var builtinSourceByName = new Map();
+  function keywordCategorySource(kw) {
+    if (!kw) return "";
+    if (typeof kw.source === "string" && kw.source) return kw.source;
+    if (kw.id == null) return "";
+    var original = builtinFoodNameById[String(kw.id)];
+    if (typeof original !== "string") return "";
+    if (builtinSourceItems !== builtinFoodItems) {
+      builtinSourceItems = builtinFoodItems;
+      builtinSourceByName = new Map();
+      builtinFoodItems.forEach(function (item) {
+        if (item && item.name != null && typeof item.source === "string") {
+          builtinSourceByName.set(String(item.name).trim(), item.source);
+        }
+      });
+    }
+    return builtinSourceByName.get(String(original).trim()) || "";
+  }
+
+  function foodCategoryMatch(name, source, notes) {
+    var text = name != null ? String(name) : "";
+    var src = source != null ? String(source) : "";
+    var note = notes != null ? String(notes) : "";
+    var i, pi, cat;
+    // Source rules win over name rules so every Recipes-app food lands in Recipes.
+    for (i = 0; i < foodCategories.length; i++) {
+      cat = foodCategories[i];
+      if (src) {
+        for (pi = 0; pi < cat.sourcePatterns.length; pi++) {
+          if (cat.sourcePatterns[pi].test(src)) return cat.id;
+        }
+      } else if (note) {
+        for (pi = 0; pi < cat.notesPatterns.length; pi++) {
+          if (cat.notesPatterns[pi].test(note)) return cat.id;
+        }
+      }
+    }
+    return foodCategoryIdForName(text);
+  }
+
+  function foodCategoryIdForKeyword(kw) {
+    var name = kw && kw.name ? String(kw.name) : "";
+    return foodCategoryMatch(name, keywordCategorySource(kw), kw && kw.notes);
+  }
+
   function foodCategoryById(id) {
     for (var i = 0; i < foodCategories.length; i++) {
       if (foodCategories[i].id === id) return foodCategories[i];
@@ -9204,8 +9275,7 @@
 
   function keywordMatchesCategory(kw) {
     if (!keywordsCategoryFilter) return true;
-    var name = kw && kw.name ? String(kw.name) : "";
-    var categoryId = foodCategoryIdForName(name);
+    var categoryId = foodCategoryIdForKeyword(kw);
     if (keywordsCategoryFilter === KEYWORDS_CATEGORY_UNCATEGORIZED) {
       return !categoryId;
     }
@@ -9220,7 +9290,7 @@
     }
     for (var ki = 0; ki < keywords.length; ki++) {
       var name = keywords[ki] && keywords[ki].name ? String(keywords[ki].name) : "";
-      var categoryId = foodCategoryIdForName(name);
+      var categoryId = foodCategoryIdForKeyword(keywords[ki]);
       if (!categoryId) {
         uncategorized.push(name.trim() || "(unnamed)");
       } else if (counts[categoryId] != null) {
@@ -37916,6 +37986,9 @@
           : isPristineBuiltinKeyword(kw)
             ? ""
             : '<span class="keywords__owner-tag keywords__owner-tag--edited" title="Built-in you edited. Restore built-ins undoes it.">Edited</span>') +
+        (foodCategoryIdForKeyword(kw) === "recipes"
+          ? '<span class="keywords__recipe-tag" title="From Recipes app" aria-label="From Recipes app" role="img">recipe</span>'
+          : "") +
         "</td>" +
         macroCellsHtml +
         '<td class="keywords__micros-cell">' +

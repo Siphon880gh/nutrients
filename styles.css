@@ -20646,6 +20646,26 @@ body.print-preview .day__backdrop {
   color: #8a5a00;
 }
 
+.keywords__name:has(.keywords__recipe-tag) {
+  position: relative;
+}
+
+.keywords__name .keywords__input--name:has(+ .keywords__recipe-tag),
+.keywords__name .keywords__input--name:has(+ .keywords__owner-tag + .keywords__recipe-tag) {
+  padding-right: 3.2rem;
+}
+
+.keywords__recipe-tag {
+  position: absolute;
+  top: 50%;
+  right: 1.1rem;
+  transform: translateY(-50%);
+  font-size: 0.66rem;
+  font-style: italic;
+  color: #777;
+  cursor: default;
+}
+
 .day__layer-tabs {
   display: flex;
   gap: 0;

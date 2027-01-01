@@ -39,14 +39,37 @@ function compileCategories(data) {
         /* skip invalid */
       }
     }
-    if (!patterns.length) continue;
-    out.push({ id, label, patterns });
+    const extra = {};
+    for (const key of ["sourcePatterns", "notesPatterns"]) {
+      extra[key] = [];
+      const list = Array.isArray(raw[key]) ? raw[key] : [];
+      for (const patternText of list) {
+        if (patternText == null || String(patternText) === "") continue;
+        try {
+          extra[key].push(new RegExp(String(patternText), "i"));
+        } catch (e) {
+          /* skip invalid */
+        }
+      }
+    }
+    if (!patterns.length && !extra.sourcePatterns.length && !extra.notesPatterns.length) continue;
+    out.push({ id, label, patterns, ...extra });
   }
   return out;
 }
 
-function categoryIdForName(name, categories) {
+function categoryIdForName(name, categories, food) {
   const text = name != null ? String(name) : "";
+  const source = food && typeof food.source === "string" ? food.source : "";
+  const notes = food && typeof food.notes === "string" ? food.notes : "";
+  // Source rules (or notes rules when there is no source) take precedence over name rules.
+  for (const cat of categories) {
+    if (source) {
+      for (const re of cat.sourcePatterns) if (re.test(source)) return cat.id;
+    } else if (notes) {
+      for (const re of cat.notesPatterns) if (re.test(notes)) return cat.id;
+    }
+  }
   for (const cat of categories) {
     for (const re of cat.patterns) {
       if (re.test(text)) return cat.id;
@@ -76,7 +99,7 @@ function main() {
   const uncategorized = [];
   for (const food of foods) {
     const name = food && food.name != null ? String(food.name) : "";
-    const id = categoryIdForName(name, categories);
+    const id = categoryIdForName(name, categories, food);
     if (!id) {
       uncategorized.push(name.trim() || "(unnamed)");
     } else if (counts[id] != null) {

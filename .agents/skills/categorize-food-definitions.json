@@ -45,6 +45,8 @@
       "id — stable camelCase or short slug (e.g. cereal, bread); used as keywordsCategoryFilter value",
       "label — human label shown in the Categories modal / chip",
       "patterns — case-insensitive regex strings; first matching category in array order wins",
+      "sourcePatterns — optional case-insensitive regex strings matched against the food's source, before any name patterns (Recipes uses ^Recipes app id )",
+      "notesPatterns — optional case-insensitive regex strings matched against notes when the food has no source; same precedence as sourcePatterns",
       "Foods matching no pattern are Uncategorized"
     ]
   },
