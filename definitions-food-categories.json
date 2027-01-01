@@ -8,7 +8,7 @@
     {
       "id": "fruit",
       "label": "Fruit",
-      "patterns": ["^Fruit\\s*-"]
+      "patterns": ["^Fruit\\s*-", "^Jamba - Açaí Primo Bowl\\b", "^Fruit Salad, fresh\\b"]
     },
     {
       "id": "bread",
@@ -19,7 +19,13 @@
         "^Wonder Classic White Bread",
         "^Saltines",
         "^Kroger Saltines",
-        "^Wheat Thins"
+        "^Wheat Thins",
+        "^Chipotle - Flour Tortilla\\b",
+        "^Boston Market - Cornbread\\b",
+        "^The Cheesecake Factory - Sourdough Baguette\\b",
+        "^Stonefire Grill - Breadstick\\b",
+        "^Urbane Cafe - Focaccia Bread Wedge\\b",
+        "^Sky Flakes Crackers\\b"
       ]
     },
     {
@@ -34,7 +40,9 @@
         "^Greek Yogurt",
         "^Chobani",
         "^Yoplait",
-        "^Butter Salted"
+        "^Butter Salted",
+        "^Chipotle - Queso Blanco\\b",
+        "^Galbani String Cheese\\b"
       ]
     },
     {
@@ -54,7 +62,13 @@
         "^Beef Liver",
         "^Lamb Liver",
         "^Ham slice",
-        "^Costco Rotisserie"
+        "^Costco Rotisserie",
+        "^Chipotle - Barbacoa\\b",
+        "^Yoshinoya - (?:Original Beef|Teriyaki Chicken)\\b",
+        "^Dickey's - (?:Pulled Pork|Beef Brisket)\\b",
+        "^Boston Market - Quarter White Rotisserie Chicken\\b",
+        "^Stonefire Grill - Baby Back Ribs\\b",
+        "^Pork Belly\\b"
       ]
     },
     {
@@ -65,7 +79,11 @@
         "^Canned Cod Liver",
         "^Shrimp",
         "^Nori",
-        "Seaweed"
+        "Seaweed",
+        "^Stonefire Grill - Fresh Salmon Filet\\b",
+        "^Tender Greens - Grilled Salmon\\b",
+        "^Tuna, Yellowfin\\b",
+        "^Scallops\\b"
       ]
     },
     {
@@ -91,7 +109,10 @@
         "^Sweet Potato",
         "^Yukon Gold",
         "^Smashed Potatoes",
-        "^Sprouts\\b"
+        "^Sprouts\\b",
+        "^Panda Express - Mixed Veggies\\b",
+        "^Boston Market - (?:Fresh Steamed Vegetables|Sweet Corn)\\b",
+        "^Asparagus, cooked\\b"
       ]
     },
     {
@@ -100,7 +121,9 @@
       "patterns": [
         "^Rice\\s*-",
         "^Leaf Wrapped Sticky Rice",
-        "^Quinoa\\b"
+        "^Quinoa\\b",
+        "^Panda Express - Fried Rice\\b",
+        "^Urban Plates - White & Red Quinoa\\b"
       ]
     },
     {
@@ -118,7 +141,10 @@
         "^First Street Trail Mix",
         "^Hummus\\b",
         "^Guacamole\\b",
-        "^Avocado\\b"
+        "^Avocado\\b",
+        "^Planters Honey Roasted Peanuts\\b",
+        "^Blue Diamond Almonds\\b",
+        "^Kar's .*Trail Mix\\b"
       ]
     },
     {
@@ -145,7 +171,10 @@
         "^Tajin\\b",
         "^Apple cider vinegar",
         "^AM Shot - Apple Cider Vinegar",
-        "^White vinegar"
+        "^White vinegar",
+        "^Dickey's - Barbecue Sauce\\b",
+        "^Boston Market - Poultry Gravy\\b",
+        "^Tapatío Hot Sauce\\b"
       ]
     },
     {
@@ -155,7 +184,10 @@
         "^Energy Drink",
         "^Health Drink",
         "^Jamba Juice",
-        "^Drink - Simply"
+        "^Drink - Simply",
+        "^Phoenix Organic Lemonade\\b",
+        "^(?:Diet )?Pepsi\\b",
+        "^Minute Maid Apple Juice\\b"
       ]
     },
     {
@@ -167,7 +199,12 @@
         "^Premier Protein",
         "^Orgain\\b",
         "^Isopure\\b",
-        "^Ensure\\b"
+        "^Ensure\\b",
+        "^Jamba - (?:Whey|Soy) Protein Boost\\b",
+        "^Muscle Milk\\b",
+        "^Levels Grass-Fed Whey Protein\\b",
+        "^Universal Animal Meal Protein Powder\\b",
+        "^Huel Ready-to-Drink\\b"
       ]
     },
     {
@@ -176,7 +213,11 @@
       "patterns": [
         "^Junk Food\\s*-",
         "^Popcorn\\s*-",
-        "^Mexican-style tortilla chips"
+        "^Mexican-style tortilla chips",
+        "^Panda Express - Fortune Cookie\\b",
+        "^Urban Plates - Chocolate Vanilla Cake\\b",
+        "^Sheetz - Fryz Biggz Cup\\b",
+        "^Danisa Traditional Butter Cookies\\b"
       ]
     },
     {
@@ -200,7 +241,20 @@
         "^Hong Kong",
         "^Golden Deli",
         "^Canned - Mac n cheese",
-        "^Canned - Ravioli"
+        "^Canned - Ravioli",
+        "^Arby's - Double Roast Beef Sandwich\\b",
+        "^Panda Express - Grilled Teriyaki Chicken\\b",
+        "^Chipotle - Chicken Burrito(?: |$)",
+        "^Baja Fresh - ",
+        "^WaBa Grill - ",
+        "^Jersey Mike's - ",
+        "^P\\.F\\. Chang's - Pork Dumplings\\b",
+        "^Dickey's - Mac & Cheese\\b",
+        "^Urban Plates - (?:Beet Salad|Grilled Steak Sandwich)\\b",
+        "^The Cheesecake Factory - (?:Four Cheese Pasta|SkinnyLicious Hamburger)\\b",
+        "^Urbane Cafe - (?:The Ahi Tuna Salad|BBQ Tri Tip Sandwich|Salmon Bowl)\\b",
+        "^Tender Greens - Chipotle Barbecue Chicken Salad\\b",
+        "^Spaghetti with Meat in Tomato Sauce\\b"
       ]
     },
     {
