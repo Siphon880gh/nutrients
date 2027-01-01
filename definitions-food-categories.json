@@ -187,7 +187,8 @@
         "^Drink - Simply",
         "^Phoenix Organic Lemonade\\b",
         "^(?:Diet )?Pepsi\\b",
-        "^Minute Maid Apple Juice\\b"
+        "^Minute Maid Apple Juice\\b",
+        "^Thai tea\\b"
       ]
     },
     {
